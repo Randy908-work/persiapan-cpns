@@ -88,5 +88,15 @@ for(const [w,h] of [[360,740],[390,844],[768,1024],[1366,768],[1920,1080]]){awai
 ok('E tidak ada scroll samping di 360–1920 px (5 halaman)',!res.some(x=>x.startsWith('GAGAL E')));
 await p.setViewportSize({width:390,height:844});await p.goto(U+'?tamu#to-kilat-1');await p.waitForTimeout(150);await p.screenshot({path:'/tmp/hp-tryout.png',fullPage:true});
 await p.goto(U+'?tamu#to-skd-1');await p.waitForTimeout(150);await p.screenshot({path:'/tmp/hp-hasil.png',fullPage:false});
+// D tampilan: sidebar di laptop, navigasi bawah di HP, panel nomor soal, reduced motion
+await p.setViewportSize({width:1366,height:800});await p.goto(U+'?tamu#beranda');await p.waitForTimeout(150);
+ok('D laptop: navigasi jadi bilah samping',await p.evaluate(()=>{const r=document.getElementById('nav').getBoundingClientRect();return r.left===0&&r.height>=700&&r.width<300}));
+await p.goto(U+'?tamu#to-twk-1');await p.waitForTimeout(150);await p.click('#startTO');await p.waitForTimeout(150);
+ok('D laptop: panel nomor soal tampil di samping saat tryout',await p.evaluate(()=>{const a=document.querySelector('.qside');return !!a&&a.getBoundingClientRect().width>200}));
+await p.setViewportSize({width:390,height:844});await p.goto(U+'?tamu#beranda');await p.waitForTimeout(150);
+ok('D HP: navigasi bawah 5 menu',await p.evaluate(()=>{const n=document.getElementById('nav'),r=n.getBoundingClientRect();return r.bottom===innerHeight&&n.querySelectorAll('[data-n]').length===5}));
+await p.emulateMedia({reducedMotion:'reduce'});await p.goto(U+'?tamu#tryout');await p.waitForTimeout(150);
+ok('D prefers-reduced-motion mematikan animasi',await p.evaluate(()=>getComputedStyle(document.querySelector('#app>main')).animationName==='none'&&getComputedStyle(document.querySelector('.bar i')||document.body).animationName==='none'));
+await p.emulateMedia({reducedMotion:'no-preference'});
 ok('Tidak ada error JavaScript',errs.length===0,errs.join(' | '));
 console.log(res.join('\n'));await b.close()})().catch(e=>{console.log(res.join('\n'));console.error(e);process.exit(1)});

@@ -3,9 +3,10 @@
 # Firebase di uji ini TIRUAN (modul palsu di browser), tidak menyentuh Firebase produksi.
 set -e
 cd "$(dirname "$0")/.."
+if (exec 3<>/dev/tcp/127.0.0.1/8765) 2>/dev/null; then echo "Port 8765 sudah dipakai program lain. Hentikan dulu (misalnya: pkill -f 'http.server 8765') agar uji tidak memakai file lama."; exit 1; fi
 D=$(mktemp -d)
 bash tests/mk.sh index.html "$D/index.html"
-(cd "$D" && python3 -m http.server 8765 >/dev/null 2>&1) & SRV=$!
+python3 -m http.server 8765 -d "$D" >/dev/null 2>&1 & SRV=$!
 trap 'kill $SRV' EXIT
 sleep 1
 echo "== Bank soal =="; node tests/bank.js "$D/index.html"
