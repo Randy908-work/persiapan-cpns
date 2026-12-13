@@ -986,19 +986,41 @@ function allCards(){
 }
 const GEAR='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
 
+const UPD_UMUM=["bpk","formasi","pelamar"]; // kartu umum yang disembunyikan saat mode jurusan
+function jurusanTxt(p){return [p.jurusan,p.jurusan2].filter(Boolean).join(" + ")}
+function jurCard(){
+  const prof=P.profil||{},mine=formasiSaya(),tot=mine.reduce((a,x)=>a+x.f.n,0);
+  const ins=[...new Set(mine.map(x=>x.f.ins))];
+  const sisa=Math.max(0,daysTo(new Date(FORMASI.tutup+"T23:59:00+07:00").getTime()));
+  const pem=FORMASI.list.find(f=>f.ins==="BPK"&&/^Pemeriksa Ahli Pertama/.test(f.jab));
+  const pemNo=pem&&cocokFormasi(pem,prof).v===0;
+  const top=mine.slice(0,12);
+  return {id:"jur",custom:false,tag:"Jurusan Anda",date:fmtTgl(FORMASI.dicek),title:`Formasi untuk <mark>${esc(jurusanTxt(prof)||prof.jenjang)}</mark>`,html:()=>`
+<div class="ubig"><div><b>${mine.length}</b><span>jabatan cocok</span></div><div><b>${tot.toLocaleString("id-ID")}</b><span>formasi di ${ins.length} instansi</span></div><div><b>${sisa}</b><span>hari lagi pendaftaran tutup</span></div></div>
+${top.length?`<table class="ut"><tr><th>Instansi · Jabatan</th><th>Formasi</th></tr>${top.map(x=>`<tr><td><b>${esc(x.f.ins)}</b> · ${esc(x.f.jab)}${x.f.unit?" ("+esc(x.f.unit)+")":""}${x.v===1?` <span class="tagc maybe">cek</span>`:""}</td><td>${x.f.n}</td></tr>`).join("")}${mine.length>top.length?`<tr><td>${mine.length-top.length} jabatan lainnya</td><td>${mine.slice(12).reduce((a,x)=>a+x.f.n,0)}</td></tr>`:""}</table>`:`<p>Belum ada formasi yang cocok di instansi yang dipantau (${Object.keys(FORMASI.instansi).join(", ")}).</p>`}
+<ul class="ul">${pemNo?`<li>Jabatan terbesar BPK, <b>Pemeriksa Ahli Pertama</b> (570 formasi), <b>tidak</b> menerima jurusan Anda. Di BPK, fokus ke jabatan yang tercantum di atas.</li>`:""}
+<li>Label <b>cek</b> berarti nama prodi atau datanya belum pasti cocok. Pastikan nama prodi di ijazah tercantum di pengumuman.</li>
+<li>Syarat usia dan IPK berbeda per instansi (misalnya Kemenkeu maksimal 28 tahun, BIN IPK minimal 3,30). Lihat detail sebelum memilih.</li>
+<li>Satu pelamar hanya boleh memilih satu jabatan di satu instansi.</li></ul>
+<button class="btn pri full" data-go="#formasi" style="margin-top:12px">Lihat detail, syarat, dan sumber</button>`};
+}
 function updates(){
   setNav("update");
-  const cards=allCards().filter(c=>!c.hidden);
-  app(`<header class="top slim"><div class="wrap"><div class="hello"><h1 style="margin:0">Update Terkini</h1><button class="iconbtn" data-go="#pengaturan-kartu" aria-label="Edit kartu" style="background:rgba(255,255,255,.18);color:#fff;box-shadow:none">${GEAR}</button></div><p style="margin-top:6px">Kabar seleksi CPNS 2026 dalam bentuk kartu ringkas. Ketuk ikon roda gigi untuk menambah atau mengubah kartu.</p></div></header>
+  const prof=P.profil||{};
+  const mode=!!(prof.jurusan||prof.jenjang)&&!CFG.updUmum;
+  let cards=allCards().filter(c=>!c.hidden);
+  if(mode)cards=[jurCard()].concat(cards.filter(c=>c.custom||!UPD_UMUM.includes(c.id)));
+  app(`<header class="top slim"><div class="wrap"><div class="hello"><h1 style="margin:0">Update Terkini</h1><button class="iconbtn" data-go="#pengaturan-kartu" aria-label="Edit kartu" style="background:rgba(255,255,255,.18);color:#fff;box-shadow:none">${GEAR}</button></div><p style="margin-top:6px">${mode?`Kabar seleksi CPNS 2026 yang relevan untuk ${esc(jurusanTxt(prof)||prof.jenjang)}.`:"Kabar seleksi CPNS 2026 dalam bentuk kartu ringkas. Ketuk ikon roda gigi untuk menambah atau mengubah kartu."}</p></div></header>
   <main class="wrap" style="padding-top:14px">
-  ${formasiCard()}
   <div class="seg">${cards.map(u=>`<button data-u="${u.id}">${esc(u.tag)}</button>`).join("")}</div>
   ${cards.map(u=>`<article class="upd" id="u-${u.id}">
     <div class="uhead"><span class="ubrand">${esc(u.tag)}</span>${u.date?`<span class="ubadge">UPDATE ${esc(u.date.toUpperCase())}</span>`:""}</div>
     <h3 class="utitle">${u.title}</h3>
     <div class="ubody">${u.note?`<div class="unote">${mkInline(u.note)}</div>`:""}${u.html()}</div></article>`).join("")||`<div class="card empty"><b>Semua kartu disembunyikan.</b><p class="mut">Tampilkan lagi lewat Pengaturan.</p></div>`}
-  <p class="mut">Info di halaman ini diisi manual dan tidak memperbarui diri sendiri. Selalu cocokkan dengan pengumuman resmi.</p>
+  <p class="mut">Info di halaman ini diisi manual dan dicek setiap Senin. Selalu cocokkan dengan pengumuman resmi.</p>
+  ${prof.jenjang?`<button class="ch" id="updMode">${mode?"Tampilkan juga info umum (semua jurusan)":"Tampilkan hanya info untuk jurusan saya"}</button>`:""}
   </main>`);
+  if($("updMode"))$("updMode").onclick=()=>{CFG.updUmum=!CFG.updUmum;save();updates()};
   document.querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>$("u-"+b.dataset.u).scrollIntoView({behavior:"smooth",block:"start"}));
 }
 
@@ -1586,7 +1608,7 @@ function home(){
   </div></header>
   <main class="wrap lift">
     <div class="card target">${ring(t/TGT(),"var(--brand)",Math.min(t,99)+"/"+TGT())}<div class="txt"><b>${t>=TGT()?"Target hari ini tercapai!":"Target harian"}</b><span>${t>=TGT()?"Mantap. Tambah lagi kalau masih kuat.":`Jawab ${TGT()} soal hari ini. Sisa ${TGT()-t} soal.`}</span></div></div>
-    <button class="alert" data-go="#update"><div><b>${daysTo(DL_DAFTAR)>0?`Pendaftaran CPNS 2026 tutup ${daysTo(DL_DAFTAR)} hari lagi`:`SKD CPNS 2026 dimulai ${Math.max(0,daysTo(DL_SKD))} hari lagi`}</b><small>BPK membuka 952 formasi. Lihat Update Terkini.</small></div><span class="go" style="margin-left:auto;flex:none;width:36px;height:36px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center">${CHEV}</span></button>
+    <button class="alert" data-go="#update"><div><b>${daysTo(DL_DAFTAR)>0?`Pendaftaran CPNS 2026 tutup ${daysTo(DL_DAFTAR)} hari lagi`:`SKD CPNS 2026 dimulai ${Math.max(0,daysTo(DL_SKD))} hari lagi`}</b><small>${(()=>{const m=(P.profil||{}).jenjang?formasiSaya():null;return m?`${m.length} jabatan, ${m.reduce((a,x)=>a+x.f.n,0).toLocaleString("id-ID")} formasi untuk jurusan Anda. Lihat Update.`:"BPK membuka 952 formasi. Lihat Update Terkini."})()}</small></div><span class="go" style="margin-left:auto;flex:none;width:36px;height:36px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center">${CHEV}</span></button>
     ${cont}
     <button class="setc" data-go="#statistik"><span class="ico" style="background:var(--tiubg);color:var(--tiu)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><div class="t"><b>Statistik belajar</b><span class="mut">Akurasi per materi dan aktivitas 7 hari</span></div><span class="arr">${CHEV}</span></button>
     <h2>Materi per subtes</h2>
