@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Belajar SKD CPNS</title>
+<meta name="claude:search" content="Web belajar pribadi untuk SKD CPNS dengan tiga subtes: TWK, TIU, dan TKP. Setiap subtes punya ringkasan materi yang bisa dibuka per bab dan latihan soal satu per satu dengan kunci serta pembahasan. Tampilan sederhana bernuansa merah putih, nyaman dibuka di HP, dan progres tersimpan di perangkat.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#141011);--soft:light-dark(#f6f1ef,#1f191a);--ink:light-dark(#1b1516,#f2ecea);--mut:light-dark(#6b5f60,#b3a7a8);
+--line:light-dark(#e7dcd9,#3a2f30);--red:light-dark(#b3201c,#ff7a70);--redbg:light-dark(#fbe7e4,#3a1c1b);
+--ok:light-dark(#17703f,#6fd39b);--okbg:light-dark(#e2f4e9,#16301f);--bad:light-dark(#b3201c,#ff8f86);--badbg:light-dark(#fbe7e4,#3a1c1b);
+--hero:#b3201c;--heroink:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+a{color:var(--red)}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+header{background:var(--hero);color:var(--heroink)}
+header .wrap{padding-top:18px;padding-bottom:20px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px;opacity:.95}
+.flag{width:22px;height:15px;border-radius:2px;background:linear-gradient(#fff 0 50%,#ffd5d1 50%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.6)}
+h1{font-size:clamp(30px,7vw,44px);line-height:1.08;margin:14px 0 6px;font-weight:800}
+header p{margin:0;opacity:.92;max-width:34em}
+.back{background:none;border:0;color:inherit;font:inherit;font-weight:600;padding:10px 0;min-height:44px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+.facts div{background:rgba(255,255,255,.14);border-radius:12px;padding:10px 12px}
+.facts b{display:block;font-size:22px;line-height:1.1}
+.facts span{font-size:13px;opacity:.9}
+main .wrap{padding-top:18px;padding-bottom:60px}
+.cards{display:grid;gap:12px}
+.card{display:block;width:100%;text-align:left;background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:16px;color:var(--ink);font:inherit;cursor:pointer}
+.card:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.card .code{font-weight:800;font-size:28px;color:var(--red);line-height:1}
+.card .name{font-weight:600;margin-top:2px}
+.card .meta{color:var(--mut);font-size:14px;margin-top:6px}
+.meter{height:6px;background:var(--line);border-radius:9px;overflow:hidden;margin-top:10px}
+.meter i{display:block;height:100%;background:var(--red)}
+h2{font-size:20px;margin:26px 0 8px}
+.note{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:14px;color:var(--mut)}
+.tabs{display:flex;gap:6px;background:rgba(255,255,255,.14);padding:4px;border-radius:12px;margin-top:14px}
+.tabs button{flex:1;min-height:44px;border:0;border-radius:9px;background:none;color:#fff;font:inherit;font-weight:600;cursor:pointer}
+.tabs button[aria-selected=true]{background:#fff;color:var(--hero)}
+details{border:1px solid var(--line);border-radius:14px;margin:10px 0;background:var(--bg)}
+summary{list-style:none;cursor:pointer;padding:14px 16px;font-weight:600;display:flex;justify-content:space-between;gap:10px;align-items:center;min-height:52px}
+summary::-webkit-details-marker{display:none}
+summary .chk{font-size:12px;font-weight:600;color:var(--ok);background:var(--okbg);padding:2px 8px;border-radius:99px;white-space:nowrap}
+summary::after{content:"+";font-size:22px;color:var(--red);line-height:1}
+details[open] summary::after{content:"–"}
+.body{padding:0 16px 14px}
+.body ul{padding-left:1.1em;margin:6px 0}
+.body li{margin:6px 0}
+.body h3{font-size:15px;margin:14px 0 4px;color:var(--red)}
+.src{font-size:13px;color:var(--mut);margin-top:8px}
+.warn{background:var(--redbg);border-radius:10px;padding:10px 12px;font-size:14px;margin:10px 0}
+.pair{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.pair b{font-weight:600}
+.pair span{color:var(--mut)}
+.done-btn{margin-top:10px}
+.btn{min-height:44px;padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff}
+.btn:disabled{opacity:.4;cursor:default}
+.set{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.set .meta{color:var(--mut);font-size:14px}
+.qhead{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:14px;color:var(--mut)}
+.tag{display:inline-block;background:var(--redbg);color:var(--red);font-weight:600;font-size:13px;padding:2px 10px;border-radius:99px}
+.q{white-space:pre-line;font-size:17px;margin:12px 0 14px}
+.opt{display:flex;gap:10px;width:100%;text-align:left;border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer;min-height:48px}
+.opt b{flex:none;width:1.4em}
+.opt.key{background:var(--okbg);border-color:var(--ok)}
+.opt.wrong{background:var(--badbg);border-color:var(--bad)}
+.opt:disabled{cursor:default}
+.verdict{font-weight:800;margin:14px 0 6px}
+.verdict.ok{color:var(--ok)}.verdict.no{color:var(--bad)}
+.exp{background:var(--soft);border-radius:12px;padding:12px 14px;white-space:pre-line}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:16px}
+.dots{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.dot{width:36px;height:36px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.dot.ok{background:var(--okbg);border-color:var(--ok)}.dot.no{background:var(--badbg);border-color:var(--bad)}
+.dot.cur{outline:2px solid var(--red);outline-offset:1px}
+.score{font-size:48px;font-weight:800;line-height:1;color:var(--red);margin:8px 0}
+.bars .row{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.bars .track{height:10px;background:var(--line);border-radius:9px;overflow:hidden}
+.bars .track i{display:block;height:100%;background:var(--red)}
+.hide{display:none}
+footer{color:var(--mut);font-size:13px;margin-top:30px}
+@media (prefers-reduced-motion:no-preference){.meter i,.bars .track i{transition:width .3s}}
+</style>
+</head>
+<body>
+<header><div class="wrap" id="head"></div></header>
+<main><div class="wrap" id="view"></div></main>
+
+<script>
+{
+/* ============ KONTEN MATERI ============ */
+const SUB = {
+twk:{code:"TWK",name:"Tes Wawasan Kebangsaan",info:"30 soal · nilai maks 150 · ambang 2024: 65",
+sections:[
+{id:"twk-pancasila",title:"Pancasila: nilai, fungsi, butir sila",html:`
+<h3>Tingkatan nilai</h3><ul>
+<li><b>Nilai dasar</b> = lima sila. <b>Nilai instrumental</b> = UUD dan peraturan. <b>Nilai praksis</b> = pelaksanaan nyata.</li>
+<li>Notonegoro: nilai material, vital, kerohanian.</li></ul>
+<h3>Causa (asal mula) Pancasila</h3><ul>
+<li><b>Materialis</b>: adat, budaya, agama bangsa. <b>Formalis</b>: rumusan Pembukaan (peran BPUPKI). <b>Efisien</b>: PPKI mengesahkan. <b>Finalis</b>: tujuan menjadi dasar negara.</li></ul>
+<h3>Fungsi dan kata kuncinya</h3><ul>
+<li><b>Dasar negara</b>: acuan penyelenggaraan negara, kebijakan, peraturan.</li>
+<li><b>Ideologi</b>: gagasan arah mencapai tujuan. Terbuka: nilai dasar tetap, instrumental dan praksis menyesuaikan zaman.</li>
+<li><b>Pandangan hidup</b>: pedoman perilaku sehari-hari.</li>
+<li><b>Kepribadian bangsa</b>: ciri khas sikap mental. <b>Jiwa bangsa</b>: lahir bersama bangsa.</li>
+<li><b>Sumber segala sumber hukum</b>: semua peraturan berlandaskan Pancasila (Pancasila bukan bagian hierarki).</li>
+<li><b>Perjanjian luhur</b>: kesepakatan final pendiri bangsa, 18 Agustus 1945.</li></ul>
+<div class="warn">Jebakan: “pedoman perilaku masyarakat” = pandangan hidup, bukan dasar negara. “Acuan kebijakan atau peraturan” = dasar negara.</div>
+<h3>Peta butir sila (Tap MPR I/2003)</h3><ul>
+<li><b>Sila 1</b>: kebebasan dan toleransi ibadah, tidak memaksakan agama.</li>
+<li><b>Sila 2</b>: harkat martabat, tidak diskriminatif, tenggang rasa, kegiatan kemanusiaan, menolong korban bencana, hormat bangsa lain.</li>
+<li><b>Sila 3</b>: kepentingan bangsa di atas pribadi dan golongan, rela berkorban, cinta tanah air, bangga produk dan bahasa.</li>
+<li><b>Sila 4</b>: musyawarah mufakat, tidak memaksakan kehendak, menerima hasil musyawarah.</li>
+<li><b>Sila 5</b>: gotong royong, adil, seimbang hak dan kewajiban, tidak boros atau pamer, tidak merugikan kepentingan umum, kerja keras.</li></ul>
+<div class="warn">Pola jawaban: pilih opsi yang paling langsung menyentuh inti sila yang ditanya. Opsi “positif tapi sila lain” adalah pengecoh. Gotong royong: pakai butir resmi (sila 5).</div>
+<div class="src">Al Faiz 2026 Tema 1 (PDF 10–35), Alman hlm. 12–13</div>`},
+{id:"twk-pembukaan",title:"UUD 1945: Pembukaan dan amandemen",html:`
+<ul>
+<li><b>Alinea I</b>: kemerdekaan hak segala bangsa, penjajahan harus dihapuskan (dasar politik luar negeri anti-penjajahan).</li>
+<li><b>Alinea II</b>: perjuangan sampai di depan pintu gerbang; cita-cita negara merdeka, bersatu, berdaulat, adil, makmur.</li>
+<li><b>Alinea III</b>: kemerdekaan atas berkat rahmat Allah dan keinginan luhur; pernyataan kemerdekaan.</li>
+<li><b>Alinea IV</b>: tujuan negara (melindungi, memajukan kesejahteraan umum, mencerdaskan, ikut ketertiban dunia), bentuk republik berkedaulatan rakyat, rumusan Pancasila.</li>
+<li>4 pokok pikiran: negara persatuan, keadilan sosial, kedaulatan rakyat, Ketuhanan dan kemanusiaan.</li>
+<li>Pembukaan tidak diubah. Amandemen: I 1999, II 2000, III 2001, IV 2002.</li></ul>
+<div class="src">Al Faiz 2026 Tema 2 (PDF 36–57)</div>`},
+{id:"twk-lembaga",title:"Pasal kunci dan lembaga negara",html:`
+<h3>Presiden dan MPR</h3><ul>
+<li>Ps 1: negara kesatuan berbentuk republik; kedaulatan di tangan rakyat menurut UUD; negara hukum.</li>
+<li>MPR (Ps 2–3): DPR + DPD; mengubah dan menetapkan UUD; melantik Presiden/Wapres. Bukan lagi lembaga tertinggi.</li>
+<li>Ps 6A: dipilih langsung sepasang, diusulkan parpol; menang bila &gt;50% suara dan ≥20% suara di lebih dari separuh provinsi.</li>
+<li>Ps 7: masa jabatan 5 tahun, dapat dipilih kembali satu kali. Ps 7C: Presiden tidak dapat membekukan atau membubarkan DPR.</li>
+<li>Ps 7A–7B pemberhentian: usul DPR (≥2/3 hadir) → diputus MK → MPR memutus paling lambat 30 hari.</li>
+<li>Ps 10 kekuasaan tertinggi AD/AL/AU; Ps 12 keadaan bahaya; Ps 17 menteri bertanggung jawab kepada Presiden.</li></ul>
+<h3>Persetujuan vs pertimbangan (sering dijebak)</h3>
+<div class="pair"><b>Persetujuan DPR</b><span>Ps 11 perang, damai, perjanjian internasional; Ps 22 Perppu (tidak disetujui → dicabut)</span></div>
+<div class="pair"><b>Pertimbangan DPR</b><span>Ps 13 mengangkat dan menerima duta; Ps 14(2) amnesti dan abolisi</span></div>
+<div class="pair"><b>Pertimbangan MA</b><span>Ps 14(1) grasi dan rehabilitasi</span></div>
+<h3>DPR, DPD, BPK</h3><ul>
+<li>DPR Ps 20: membentuk UU; RUU dibahas bersama Presiden; disetujui tapi tidak disahkan 30 hari → sah. Ps 20A: fungsi legislasi, anggaran, pengawasan; hak interpelasi, angket, menyatakan pendapat.</li>
+<li>DPD Ps 22C–22D: dipilih per provinsi; mengajukan dan ikut membahas RUU otonomi daerah, pemekaran, SDA, perimbangan keuangan; memberi pertimbangan RUU APBN, pajak, pendidikan, agama.</li>
+<li>Ps 22E pemilu: luber jurdil tiap 5 tahun, diselenggarakan KPU.</li>
+<li>Ps 23: APBN ditetapkan tiap tahun dengan UU. BPK (23E–23G) memeriksa keuangan negara, hasil ke DPR/DPD/DPRD; anggota dipilih DPR dengan pertimbangan DPD.</li></ul>
+<h3>Kekuasaan kehakiman</h3>
+<div class="pair"><b>MA (Ps 24A)</b><span>Kasasi; menguji peraturan di bawah UU terhadap UU</span></div>
+<div class="pair"><b>KY (Ps 24B)</b><span>Mengusulkan hakim agung; menjaga kehormatan dan perilaku hakim</span></div>
+<div class="pair"><b>MK (Ps 24C)</b><span>Putusan final: uji UU terhadap UUD, sengketa kewenangan lembaga, pembubaran parpol, hasil pemilu; wajib memutus pendapat DPR soal pelanggaran Presiden. 9 hakim: 3 MA, 3 DPR, 3 Presiden</span></div>
+<div class="pair"><b>KPK</b><span>UU 30/2002 jo. 19/2019; 5 pimpinan dipilih DPR, diangkat Presiden</span></div>
+<div class="pair"><b>Ombudsman vs PTUN</b><span>Ombudsman mengawasi pelayanan publik (rekomendasi); PTUN mengadili sengketa TUN (putusan mengikat)</span></div>
+<h3>Hak, kewajiban, dan lain-lain</h3><ul>
+<li>Ps 27(3) dan 30(1): bela negara adalah hak dan kewajiban. Ps 28A–28J: HAM (Bab XA, Perubahan Kedua); 28J wajib menghormati HAM orang lain.</li>
+<li>Ps 29(2) kemerdekaan beragama; Ps 31 anggaran pendidikan min. 20%; Ps 33 perekonomian; Ps 34 fakir miskin dipelihara negara.</li>
+<li>Ps 37 perubahan UUD: usul ≥1/3 anggota MPR, sidang ≥2/3, putusan 50%+1; bentuk NKRI tidak dapat diubah.</li>
+<li>Hierarki UU 12/2011: UUD → Tap MPR → UU/Perppu → PP → Perpres → Perda Prov → Perda Kab/Kota.</li></ul>
+<div class="warn">Pengecoh paling sering: menukar MA↔MK, DPR↔MPR, persetujuan↔pertimbangan. Kesalahan buku: grasi bukan pertimbangan DPR (yang benar MA); pilkada ada di Pasal 18(4).</div>
+<div class="src">Al Faiz 2026 Tema 2, Alman Pilar (PDF 77–84); pasal dicek ke naskah resmi 5-12-2026</div>`},
+{id:"twk-nkri",title:"NKRI, sejarah perumusan, lambang negara",html:`
+<h3>Urutan perumusan dasar negara</h3><ul>
+<li>Janji Koiso 7-9-1944 → Maklumat Gunseikan 29-4-1945 membentuk BPUPKI → dilantik 28-5-1945.</li>
+<li>Sidang I BPUPKI 29 Mei–1 Juni 1945 (dasar negara): Yamin 29-5, Soepomo 31-5, Soekarno 1-6.</li>
+<li>Rapat gabungan 22-6-1945 → Panitia Sembilan → Piagam Jakarta.</li>
+<li>Sidang II BPUPKI 10–16 Juli 1945: rancangan Hukum Dasar.</li>
+<li>PPKI 7/9-8; Jepang menyerah 15-8; Proklamasi 17-8; PPKI 18-8 mengesahkan UUD, memilih Presiden dan Wapres.</li>
+<li>Tujuh kata Piagam Jakarta diganti “Yang Maha Esa” → nilai persatuan, musyawarah, toleransi.</li></ul>
+<h3>Garuda Pancasila</h3><ul>
+<li>Bintang (sila 1), rantai (2), beringin (3), kepala banteng (4), padi-kapas (5).</li>
+<li>Bulu: 17 sayap, 8 ekor, 19 pangkal ekor, 45 leher. Dirancang Sultan Hamid II, diresmikan 11-2-1950.</li>
+<li>Bhinneka Tunggal Ika dari kakawin Sutasoma karya Mpu Tantular.</li></ul>
+<h3>Pergerakan nasional</h3><ul>
+<li>Budi Utomo 20-5-1908 (STOVIA, Soetomo; gagasan Wahidin), awalnya pendidikan dan sosial budaya.</li>
+<li>Indische Partij 1912, Tiga Serangkai, partai politik pertama.</li>
+<li>SDI (ekonomi, melindungi pedagang pribumi) → SI 1912 (Tjokroaminoto, ke arah politik).</li>
+<li>PNI 1927 (Soekarno): nonkooperasi.</li></ul>
+<div class="src">Al Faiz 2026 Tema 4 (PDF 82–105), Alman</div>`},
+{id:"twk-nasionalisme",title:"Nasionalisme",html:`
+<ul>
+<li><b>Nasionalisme</b>: kesetiaan karena kesamaan + mempertahankan identitas nasional.</li>
+<li><b>Patriotisme</b>: rela berkorban, aksi nyata. <b>Cinta tanah air</b>: rasa bangga dan sayang. <b>Bela negara</b>: tugas formal mempertahankan negara.</li>
+<li>Identitas nasional: kelengkapan negara (bahasa, bendera, lambang, lagu, UUD), budaya, sikap (gotong royong, toleransi).</li>
+<li>Kongres Pemuda I (30 Apr–2 Mei 1926, ketua M. Tabrani): gagal sepakat bahasa (Tabrani: “bahasa Indonesia”, Yamin: Melayu).</li>
+<li>Kongres Pemuda II 27–28 Okt 1928 di Batavia → Sumpah Pemuda.</li>
+<li>Topik yang sering masuk: hak pilih sesuai hati nurani, hoaks (saring dulu), politik luar negeri bebas aktif (mediator damai), nasionalisme inklusif (tidak merendahkan bangsa lain).</li></ul>
+<div class="warn">Heuristik: Al Faiz lebih sering memilih opsi yang paling langsung ke inti soal; Alman sering memilih opsi paling umum. Utamakan yang menjawab kata kunci di pertanyaan.</div>
+<div class="src">Al Faiz 2026 Tema 3 (PDF 58–81), Alman (PDF 37–53)</div>`},
+{id:"twk-integritas",title:"Integritas: 9 nilai dan etika ASN",html:`
+<div class="pair"><b>Jujur</b><span>terbuka, tidak bohong atau curang</span></div>
+<div class="pair"><b>Disiplin</b><span>patuh aturan, tepat waktu, komitmen pada yang ditetapkan</span></div>
+<div class="pair"><b>Tanggung jawab</b><span>menanggung akibat, memperbaiki kesalahan</span></div>
+<div class="pair"><b>Kerja keras</b><span>gigih, tekun, tidak asal-asalan</span></div>
+<div class="pair"><b>Mandiri</b><span>tidak bergantung pada orang lain</span></div>
+<div class="pair"><b>Sederhana</b><span>bersahaja, tidak berlebihan</span></div>
+<div class="pair"><b>Peduli</b><span>memperhatikan kepentingan orang lain</span></div>
+<div class="pair"><b>Berani</b><span>tidak gentar ancaman</span></div>
+<div class="pair"><b>Adil</b><span>tidak pandang bulu, sesuai kewenangan</span></div>
+<h3>Etika ASN</h3><ul>
+<li>Gratifikasi terkait jabatan = suap (UU 31/1999 jo. 20/2001). Bansos yang bukan hak harus ditolak. Hindari konflik kepentingan.</li>
+<li>Asas penyelenggaraan negara (UU 28/1999): kepastian hukum, tertib, kepentingan umum, keterbukaan, proporsionalitas, profesionalitas, akuntabilitas.</li>
+<li>Integritas–sila: sila 4 = jujur dan terbuka dalam musyawarah; sila 5 = transparan anggaran, sederhana.</li></ul>
+<div class="warn">Soal tokoh: tentukan nilai dari kata kerja kunci di narasi, bukan dari ketenaran tokoh.</div>
+<div class="src">Al Faiz 2026 Tema 5 (PDF 106–126), Alman (PDF 19–36)</div>`},
+{id:"twk-belanegara",title:"Bela negara",html:`
+<ul>
+<li>Dasar: Ps 27(3), Ps 30(1)–(2) sishankamrata (TNI dan Polri komponen utama).</li>
+<li>Definisi UU 3/2002: <b>sikap dan perilaku</b> warga negara yang dijiwai kecintaan kepada NKRI berdasarkan Pancasila dan UUD 1945.</li>
+<li>5 nilai dasar: cinta tanah air; kesadaran berbangsa dan bernegara (menghargai keragaman); setia pada Pancasila; rela berkorban; kemampuan awal bela negara (fisik dan psikis).</li>
+<li>Bentuk fisik (militer) dan nonfisik (pendidikan, profesi, taat hukum, bayar pajak, produk dalam negeri, literasi digital, menjaga lingkungan).</li>
+<li>Ancaman per bidang: ideologi, politik, ekonomi, sosial, budaya, wilayah (Sipadan-Ligitan lepas 2002 karena effective occupation; Natuna).</li>
+<li>Era digital: UU ITE, saring sebelum membagikan, pertahanan siber.</li></ul>
+<div class="src">Al Faiz 2026 Tema 6 (PDF 127–148), Alman (PDF 54–68)</div>`},
+{id:"twk-bahasa",title:"Bahasa negara: ejaan, kalimat, paragraf",html:`
+<h3>Ejaan (EYD V)</h3><ul>
+<li>Kapital: nama geografi + nama (Pantai Bira) tetapi “ke pantai”; jabatan kapital bila diikuti nama (Bupati Gowa); bangsa Belanda, bahasa Indonesia; hari Senin.</li>
+<li>Koma: perincian 3 unsur; sebelum tetapi/melainkan/sedangkan; setelah anak kalimat yang mendahului induk (bukan sebaliknya); setelah Oleh karena itu/Jadi/Dengan demikian.</li>
+<li>Kata depan dipisah (di pasar), awalan di- disambung (dibuat). Bentuk terikat disambung (antarkalimat, nonformal).</li>
+<li>Kata baku: risiko, kontinu, teknologi, antre, apotek, atlet, praktik, analisis, nasihat, jadwal, karier.</li></ul>
+<h3>Kalimat efektif</h3><ul>
+<li>Ada subjek dan predikat; subjek tidak diawali kata depan.</li>
+<li>Kesejajaran bentuk (mempelajari, menghadiri, mengumpulkan).</li>
+<li>Hemat: hindari “para peserta-peserta”, “agar supaya”, “naik ke atas”, “sangat … sekali”.</li>
+<li>Konjungsi ganda salah: “meskipun …, namun”, “karena …, maka”, “dengan …, maka”.</li></ul>
+<h3>Paragraf</h3><ul>
+<li>Deduktif (kalimat utama di awal), induktif (di akhir, sering “Dengan demikian/Jadi”), campuran, ineratif (tengah).</li>
+<li>Gagasan utama bersifat umum dan mencakup semua kalimat; jangan pilih rincian atau contoh.</li>
+<li>Nilai cerpen: religius, sosial (relasi), moral (sifat pribadi), budaya, ekonomi.</li></ul>
+<div class="src">Al Faiz 2026 Tema 7–8 (PDF 149–183), Alman (PDF 85–96)</div>`}
+]},
+tiu:{code:"TIU",name:"Tes Intelegensia Umum",info:"35 soal · nilai maks 175 · ambang 2024: 80",
+sections:[
+{id:"tiu-pecahan",title:"Pecahan, desimal, persen",html:`<ul>
+<li>Urutan operasi: kurung → pangkat → kali/bagi dari kiri → tambah/kurang.</li>
+<li>Ubah ke satu bentuk dulu. Bagi pecahan = kali kebalikan.</li>
+<li>Hafalkan: ½=0,5; ¼=0,25; ⅕=0,2; ⅛=0,125; ⅓≈0,333; ⅙≈0,167; ¾=0,75.</li>
+<li>Persen sebagai pecahan: 12,5%=⅛; 37,5%=⅜; 62,5%=⅝; 33⅓%=⅓; 16⅔%=⅙.</li>
+<li>Trik: pemfaktoran ab+ac=a(b+c); selisih kuadrat a²−b²=(a+b)(a−b); n²−(n−1)(n+1)=1.</li>
+<li>Cek digit akhir atau estimasi untuk membuang opsi.</li></ul>
+<div class="src">Al Faiz 2026 (PDF 184–201), trik dari Al Faiz 2024</div>`},
+{id:"tiu-xy",title:"Hubungan X dan Y (perbandingan kuantitatif)",html:`<ul>
+<li>Hitung nilai X dan Y, sederhanakan rasio, lalu uji tiap opsi (2X &gt; 3Y, X = 2Y, …).</li>
+<li>“Tidak dapat ditentukan” hanya bila nilai bergantung variabel bebas. Bila angkanya pasti, opsi ini hampir selalu pengecoh.</li>
+<li>Bisa berupa soal cerita (kecepatan, harga, waktu kerja).</li></ul>
+<div class="src">Al Faiz 2026 (PDF 202–221)</div>`},
+{id:"tiu-deret",title:"Pola bilangan (deret)",html:`<ul>
+<li>Urutan cek: selisih → selisih kedua → rasio → pisah suku ganjil/genap → kelompok tiga.</li>
+<li>Contoh pola: 7, 14, 12, 24, 22, 44 (×2, −2); 120, 120, 60, 20, 5, 1 (÷1, ÷2, ÷3, ÷4, ÷5); 2, 8, 5, 20, 14 (×4, −3, ×4, −6).</li></ul>
+<div class="src">Al Faiz 2026 (PDF 283–297)</div>`},
+{id:"tiu-perbandingan",title:"Perbandingan senilai dan tak senilai",html:`<ul>
+<li>Senilai: naik-naik (harga per unit, luas dan cat). Tak senilai: naik-turun (pekerja dan hari, kecepatan dan waktu): n₁×t₁ = n₂×t₂.</li>
+<li>Contoh: 6 saluran 3,5 jam → 4 saluran = 6×3,5÷4 = 5,25 jam.</li>
+<li>Pekerja berhenti di tengah: hitung sisa pekerjaan (orang×hari) lalu bagi.</li>
+<li>Jebakan: satuan (lusin = 12), kebutuhan barang dibulatkan ke atas, “berapa tambahan” vs “berapa total”.</li></ul>
+<div class="src">Al Faiz 2026 (PDF 298–321), Alman (PDF 181–193)</div>`},
+{id:"tiu-tabel",title:"Tabel",html:`<ul>
+<li>Baca pertanyaan dan syarat dulu → tandai baris yang lolos → hitung hanya yang perlu → eliminasi opsi.</li>
+<li>Tipe: seleksi bersyarat, peringkat rata-rata, selisih terbesar, diskon, keuntungan bersih, bobot nilai.</li></ul>
+<div class="src">Al Faiz 2026 (PDF 392–407)</div>`},
+{id:"tiu-analogi",title:"Analogi kata dan kalimat",html:`<ul>
+<li>Buat kalimat penghubung untuk pasangan pertama, lalu uji ke opsi.</li>
+<li>Relasi umum: sinonim, antonim, jenis–golongan, sebab–akibat, pelaku–alat, satuan (massa:kilogram = suhu:celsius), tempat (bank:uang = lumbung:padi), tugas akhir (doktor:disertasi = sarjana:skripsi).</li>
+<li>Pola 2025: akibat bila terus-menerus (dingin → beku = ombak → abrasi), tahap proses (hamil → melahirkan = memasak → menyajikan).</li>
+<li>Analogi kalimat: bedakan bagian tubuh asli (elang: sayap, paruh) dari aksesori (kuda: pelana).</li></ul>
+<div class="src">Al Faiz 2026 (PDF 222–243), Alman (PDF 110)</div>`},
+{id:"tiu-polakalimat",title:"Pola kalimat (S-P-O-Pel-K)",html:`<ul>
+<li>Objek bisa menjadi subjek saat kalimat dipasifkan; pelengkap tidak.</li>
+<li>Verba ber-, ter-, menjadi, merupakan, adalah diikuti pelengkap (menjadi ketua, beranggotakan lima orang).</li>
+<li>Keterangan diawali kata depan atau menjawab kapan/di mana/bagaimana/mengapa.</li>
+<li>Pola sering diuji: SPO, SPK, SP-Pel, SPOK, SPO-Pel (membelikan adiknya kalung).</li></ul>
+<div class="src">Al Faiz 2026 (PDF 244–256)</div>`},
+{id:"tiu-silogisme",title:"Silogisme dan logika",html:`<ul>
+<li>Setara: p→q ≡ ~q→~p ≡ ~p∨q. Tidak setara: q→p dan ~p→~q.</li>
+<li>Sah: modus ponens, modus tollens, silogisme (p→q, q→r ⇒ p→r).</li>
+<li>Ingkaran: ~(semua p) = ada yang tidak p; ~(p∧q) = ~p∨~q; ~(p→q) = p∧~q.</li>
+<li>Bila satu premis “sebagian”, kesimpulan “sebagian”; bila satu premis negatif, kesimpulan negatif.</li>
+<li>Gaya SKD 2023–2025: bila premis tidak cukup, jawaban biasanya opsi dengan kata <b>“mungkin”</b> yang tidak bertentangan. Bila ada kesimpulan pasti, pilih yang pasti.</li></ul>
+<div class="warn">Al Faiz (PDF 260) menulis “Semua A adalah B; sebagian B adalah C ⇒ sebagian A adalah C”. Ini tidak sah. Jawabannya: tidak dapat disimpulkan.</div>
+<div class="src">Al Faiz 2026 (PDF 257–282), Alman (PDF 117–130)</div>`},
+{id:"tiu-analitis",title:"Penalaran analitis",html:`<ul>
+<li>Tulis kondisi paling pasti dulu (posisi tetap, ujung), lalu kondisi relatif; gambar diagram.</li>
+<li>Duduk melingkar: kanan/kiri dari sudut pandang orang yang menghadap pusat.</li>
+<li>“Pasti benar”: cek semua kemungkinan. “Mungkin benar”: cukup satu susunan.</li></ul>
+<div class="src">Al Faiz 2026 (PDF 367–391), Alman (PDF 131–146)</div>`},
+{id:"tiu-figural",title:"Figural",html:`<ul>
+<li>9 kotak: pola bisa horizontal, vertikal, diagonal. Pola khas: kolom 3 = gabungan kolom 1 + 2; garis yang berimpit hilang (XOR); rotasi 90°.</li>
+<li>Serial: gerak tetap, rotasi 45°/90°, atau berulang tiap n gambar.</li>
+<li>Analogi: terapkan transformasi gambar 1→2 ke gambar 3. Cek arah, posisi, warna.</li>
+<li>Ketidaksamaan: yang berbeda sering karena pencerminan, bukan rotasi.</li>
+<li>Lewati bila tidak terlihat dalam ±40 detik.</li></ul>
+<div class="warn">Latihan figural sebaiknya langsung dari buku: Al Faiz PDF 322–366, Alman PDF 203–228.</div>`},
+{id:"tiu-strategi",title:"Strategi TIU",html:`<ul>
+<li>Ambang 80 = minimal 16 benar dari 35.</li>
+<li>Kerjakan dulu yang cepat (pecahan, deret, perbandingan, silogisme, analogi); tunda soal cerita panjang, analitis, figural rumit.</li>
+<li>Tidak ada nilai minus: jangan ada soal kosong.</li></ul>`}
+]},
+tkp:{code:"TKP",name:"Tes Karakteristik Pribadi",info:"45 soal · skor 1–5 per opsi · maks 225 · ambang 2024: 166",
+sections:[
+{id:"tkp-lensa",title:"Cara menilai opsi (lensa BerAKHLAK)",html:`<ul>
+<li>BerAKHLAK: Berorientasi pelayanan, Akuntabel, Kompeten, Harmonis, Loyal, Adaptif, Kolaboratif.</li>
+<li><b>Skor 5</b>: bertindak langsung pada akar masalah, sesuai aturan tetapi luwes, empatik, proaktif, melibatkan pihak yang tepat, tugas utama dulu lalu membantu.</li>
+<li><b>Skor 4</b>: baik tetapi kurang lengkap. <b>Skor 3</b>: pasif, menunggu, normatif.</li>
+<li><b>Skor 1–2</b>: menghindar, melempar tanggung jawab, kaku, kepentingan pribadi, emosional, melanggar aturan.</li>
+<li>Prinsip peran: pilih tindakan sesuai jabatan di soal (staf tidak mengubah kebijakan).</li></ul>
+<div class="warn">Kunci resmi BKN tidak dipublikasikan. Skor di buku adalah penilaian penulis.</div>`},
+{id:"tkp-pelayanan",title:"Pelayanan publik",html:`
+<div class="pair"><b>Sedang melayani, datang tamu penting</b><span>Selesaikan cepat layanan yang berjalan, lalu layani tamu</span></div>
+<div class="pair"><b>Pemohon minta didahulukan, ada kasus darurat</b><span>Tenangkan dengan ramah, jelaskan prioritas darurat</span></div>
+<div class="pair"><b>Lansia atau difabel sulit menjangkau loket</b><span>Datangi dan layani langsung</span></div>
+<div class="pair"><b>Ambulans lewat saat kerja bakti</b><span>Hentikan kerja, arahkan ambulans</span></div>
+<div class="pair"><b>Usul jam layanan diperpanjang, staf lelah</b><span>Sif bergilir atau layanan daring</span></div>
+<div class="pair"><b>Warga sakit akibat pembakaran sampah</b><span>Edukasi + solusi bersama (bank sampah)</span></div>
+<div class="src">UU 25/2009; Al Faiz 2026 (PDF 410–428)</div>`},
+{id:"tkp-profesional",title:"Profesionalisme",html:`
+<div class="pair"><b>Dua agenda bentrok</b><span>Prioritaskan yang mengikat atau bertenggat, komunikasikan, atur ulang urusan pribadi</span></div>
+<div class="pair"><b>Rekan membocorkan rahasia kantor</b><span>Tegur sopan, ingatkan kode etik; laporkan bila berulang</span></div>
+<div class="pair"><b>Kinerja turun, tim menunggu arahan</b><span>Identifikasi akar masalah lalu bertindak</span></div>
+<div class="pair"><b>Penempatan jauh</b><span>Terima dan rencanakan keuangan</span></div>
+<div class="pair"><b>Tugas di luar keahlian</b><span>Pelajari SOP dan referensi</span></div>
+<div class="pair"><b>Ditegur karena kurang disiplin</b><span>Akui, perbaiki segera</span></div>
+<div class="pair"><b>Urusan keluarga mendadak</b><span>Koordinasikan atau serahkan tugas, minta bantuan kerabat</span></div>
+<div class="src">Al Faiz 2026 (PDF 429–446), Alman (PDF 233)</div>`},
+{id:"tkp-jejaring",title:"Jejaring kerja",html:`
+<div class="pair"><b>Rekan ditertawakan karena logat</b><span>Tegur yang menertawakan, tekankan saling menghargai</span></div>
+<div class="pair"><b>Dua rekan berselisih</b><span>Tegur sopan agar berhenti, tidak memihak</span></div>
+<div class="pair"><b>Kantor terpecah kelompok</b><span>Berhubungan baik dengan semua</span></div>
+<div class="pair"><b>Rekan sakit, pekerjaannya tertunda</b><span>Bantu setelah tugas utama selesai, koordinasi atasan</span></div>
+<div class="pair"><b>Baru mutasi</b><span>Aktif ikut kegiatan, perkenalkan diri</span></div>
+<div class="pair"><b>Rekan lebih ahli</b><span>Akui dan belajar darinya</span></div>
+<div class="pair"><b>Kritik Anda menyinggung</b><span>Minta maaf di luar forum, jelaskan maksud</span></div>
+<div class="src">Al Faiz 2026 (PDF 447–462)</div>`},
+{id:"tkp-tik",title:"Teknologi informasi dan komunikasi",html:`
+<div class="pair"><b>Senior menolak sistem baru</b><span>Jelaskan manfaat dengan data, dampingi</span></div>
+<div class="pair"><b>Kemampuan teknologi terbatas, tugas mendesak</b><span>Belajar cepat, minta bimbingan, tetap selesaikan</span></div>
+<div class="pair"><b>Risiko kebocoran dokumen</b><span>Enkripsi, autentikasi dua faktor, atur hak akses</span></div>
+<div class="pair"><b>Layanan daring rumit bagi warga</b><span>Perbaiki tampilan + beri panduan</span></div>
+<div class="pair"><b>Teknologi bisa disalahgunakan</b><span>Aturan penggunaan + edukasi, bukan melarang total</span></div>
+<div class="src">Al Faiz 2026 (PDF 463–478)</div>`},
+{id:"tkp-sosbud",title:"Sosial budaya",html:`
+<div class="pair"><b>Warga baru jarang bergaul</b><span>Sapa dan ajak terlibat</span></div>
+<div class="pair"><b>Bertugas di daerah dengan adat berbeda</b><span>Hormati dan ikut kegiatan sosial, tetap menjalankan ibadah sendiri</span></div>
+<div class="pair"><b>Acara wajib, ada staf beda kepercayaan</b><span>Beri alternatif tanpa diskriminasi</span></div>
+<div class="pair"><b>Warga menolak bansos untuk keluarga tertentu</b><span>Musyawarah dan verifikasi data transparan</span></div>
+<div class="pair"><b>Kegiatan Anda mengganggu tetangga</b><span>Minta maaf dan ubah kebiasaan</span></div>
+<div class="src">Al Faiz 2026 (PDF 479–496)</div>`},
+{id:"tkp-radikal",title:"Anti radikalisme",html:`
+<div class="pair"><b>Diajak organisasi terlarang</b><span>Tolak tegas tapi santun, ingatkan, laporkan bila perlu</span></div>
+<div class="pair"><b>Kelompok bicara intoleran</b><span>Ajak dialog, edukasi, libatkan tokoh</span></div>
+<div class="pair"><b>Hoaks atau ide radikal di grup</b><span>Klarifikasi dengan sumber resmi, laporkan konten</span></div>
+<div class="pair"><b>Rekan memaksakan pandangan ekstrem</b><span>Tegur, dialog, laporkan bila berlanjut</span></div>
+<div class="pair"><b>Rekrutmen radikal di kampus</b><span>Laporkan + kampanye kontra-narasi</span></div>
+<div class="src">Al Faiz 2026 (PDF 497–514)</div>`},
+{id:"tkp-strategi",title:"Strategi TKP",html:`<ul>
+<li>Buang dulu opsi yang pasif atau menghindar, lalu bandingkan sisanya berpasangan.</li>
+<li>Pilih yang menyelesaikan masalah segera dan menjaga hubungan serta aturan.</li>
+<li>Waspadai opsi “terlalu baik” yang melampaui wewenang.</li>
+<li>“Melapor ke atasan” tinggi untuk ancaman serius (radikal, korupsi), rendah untuk masalah ringan.</li>
+<li>Target rata-rata ≥4 per soal (≥180) agar aman di atas ambang 166.</li></ul>`}
+]}
+};
+
+/* ============ SOAL LATIHAN ============ */
+const SETS = {twk:[
+{id:"twk-dasar-1",title:"TWK Dasar · Set 1",desc:"10 soal fakta dan konsep",qs:[
+{t:"Pilar Negara",q:"Pengambilan keputusan melalui musyawarah untuk mencapai mufakat merupakan pengamalan sila ...",o:["Ketuhanan Yang Maha Esa","Persatuan Indonesia","Kerakyatan yang dipimpin oleh hikmat kebijaksanaan dalam permusyawaratan/perwakilan","Keadilan sosial bagi seluruh rakyat Indonesia","Kemanusiaan yang adil dan beradab"],k:2,e:"Sila keempat mengatur musyawarah dan perwakilan. Pilihan D (keadilan sosial) menarik, tetapi tidak menjelaskan musyawarah.",s:"Catatan materi TWK: peta butir sila"},
+{t:"Pilar Negara",q:"Kewenangan Mahkamah Konstitusi untuk menguji undang-undang terhadap UUD 1945 diatur dalam ...",o:["Pasal 24","Pasal 24A","Pasal 24B","Pasal 24C","Pasal 25A"],k:3,e:"Pasal 24C mengatur Mahkamah Konstitusi, termasuk menguji UU terhadap UUD 1945. Pasal 24A untuk Mahkamah Agung, 24B untuk Komisi Yudisial, 25A tentang wilayah negara.",s:"Catatan materi TWK: kekuasaan kehakiman"},
+{t:"Pilar Negara",q:"Semboyan Bhinneka Tunggal Ika berasal dari ...",o:["Kitab Negarakertagama karya Mpu Prapanca","Kakawin Sutasoma karya Mpu Tantular","Kakawin Arjunawiwaha karya Mpu Kanwa","Kitab Pararaton","Kakawin Bharatayuddha karya Mpu Sedah dan Mpu Panuluh"],k:1,e:"Semboyan berasal dari kakawin Sutasoma karya Mpu Tantular. Negarakertagama ditulis Prapanca.",s:"Catatan materi TWK: Garuda Pancasila"},
+{t:"Nasionalisme",q:"Kongres Pemuda II yang melahirkan Sumpah Pemuda dilaksanakan pada ...",o:["27–28 Oktober 1928 di Batavia","30 April–2 Mei 1926 di Batavia","20 Mei 1908 di Batavia","28 Oktober 1928 di Bandung","17 Agustus 1945 di Jakarta"],k:0,e:"Kongres Pemuda II berlangsung 27–28 Oktober 1928 di Batavia, yang sekarang bernama Jakarta. Pilihan B adalah waktu Kongres Pemuda I.",s:"Catatan materi TWK: Nasionalisme"},
+{t:"Bela Negara",q:"Warga yang rutin ikut kerja bakti membersihkan sungai dan menanam pohon di lingkungannya melakukan bela negara pada aspek ...",o:["militer","ekonomi","lingkungan","teknologi","budaya"],k:2,e:"Menjaga lingkungan termasuk bela negara pada aspek lingkungan. Aspek lain: militer, ekonomi, teknologi, budaya.",s:"Catatan materi TWK: Bela negara (bentuk nonfisik)"},
+{t:"Integritas",q:"Rina menyelesaikan seluruh laporan kegiatannya sendiri tanpa menunggu bantuan rekan, meskipun tugas itu cukup sulit.\n\nNilai integritas yang paling tampak dari sikap Rina adalah ...",o:["mandiri","peduli","sederhana","adil","berani"],k:0,e:"Mandiri berarti menyelesaikan tugas tanpa bergantung pada orang lain. Peduli berfokus pada perhatian kepada orang lain.",s:"Catatan materi TWK: 9 nilai integritas"},
+{t:"Bahasa Negara",q:"Kalimat yang efektif adalah ...",o:["Semua peserta-peserta diminta hadir tepat waktu.","Semua peserta diminta hadir tepat waktu.","Semua para peserta diminta hadir tepat waktu.","Semua peserta diminta agar supaya hadir tepat waktu.","Dengan adanya aturan baru, maka semua peserta diminta hadir tepat waktu."],k:1,e:"Pilihan A, C, dan D mengandung kata mubazir (pengulangan jamak, “semua para”, “agar supaya”). Pilihan E memakai konjungsi ganda “dengan ... maka”.",s:"Catatan materi TWK: kalimat efektif"},
+{t:"Bahasa Negara",q:"Kata baku yang tepat untuk melengkapi kalimat berikut adalah ...\n\n“Setiap keputusan memiliki ... masing-masing.”",o:["resiko","resico","risico","risiko","rasiko"],k:3,e:"Bentuk baku menurut KBBI adalah “risiko”.",s:"Catatan materi TWK: kata baku"},
+{t:"Pilar Negara",q:"Ketentuan tentang hak asasi manusia dalam UUD 1945 diatur dalam ...",o:["Bab X Pasal 26–28, hasil Perubahan Pertama","Bab XA Pasal 28A–28J, hasil Perubahan Pertama","Bab XI Pasal 29, hasil Perubahan Kedua","Bab X Pasal 27–28, hasil Perubahan Ketiga","Bab XA Pasal 28A–28J, hasil Perubahan Kedua"],k:4,e:"Ketentuan HAM ada di Bab XA, Pasal 28A sampai 28J, hasil Perubahan Kedua (2000).",s:"Catatan materi TWK: hak dan kewajiban"},
+{t:"Pilar Negara",q:"Jumlah bulu ekor burung Garuda Pancasila sebanyak 8 helai melambangkan ...",o:["tanggal proklamasi kemerdekaan","bulan proklamasi, yaitu Agustus","tahun proklamasi 1945","jumlah pulau besar di Indonesia","delapan arah mata angin"],k:1,e:"Angka 8 pada bulu ekor Garuda melambangkan bulan Agustus. 17 bulu sayap = tanggal, 19 dan 45 = tahun 1945.",s:"Catatan materi TWK: Garuda Pancasila"}
+]},
+{id:"twk-hots-1",title:"TWK HOTS · Set 1",desc:"10 soal gaya HOTS, rujukan Al Faiz 2026",qs:[
+{t:"Pilar Negara",q:"Perhatikan pernyataan tentang proses perumusan dasar negara berikut!\n(1) Maklumat Gunseikan 29 April 1945 memuat janji kemerdekaan kedua dari Jepang sekaligus membentuk BPUPKI.\n(2) Sidang pertama BPUPKI (29 Mei–1 Juni 1945) membahas secara khusus calon dasar negara.\n(3) Piagam Jakarta dirumuskan oleh Panitia Sembilan dalam sidang kedua BPUPKI pada 10–16 Juli 1945.\n(4) Pada 18 Agustus 1945, PPKI mengesahkan rancangan Hukum Dasar beserta Pembukaannya dan memilih Presiden dan Wakil Presiden.\n\nPernyataan yang benar ditunjukkan oleh nomor ...",o:["(1), (2), dan (3)","(1), (2), dan (4)","(1), (3), dan (4)","(2), (3), dan (4)","(1), (2), (3), dan (4)"],k:1,e:"Pernyataan (3) salah. Piagam Jakarta dirumuskan Panitia Sembilan setelah rapat gabungan 22 Juni 1945, bukan pada sidang kedua. Sidang kedua BPUPKI (10–16 Juli) merumuskan rancangan Hukum Dasar. Pernyataan (1), (2), dan (4) sesuai urutan sejarah.",s:"Al Faiz 2026, Tema 4 Pilar NKRI (PDF hal. 82–84)"},
+{t:"Pilar Negara",q:"Dalam rapat desa, kepala desa menetapkan sendiri lokasi pembangunan tanpa memberi kesempatan warga menyampaikan pendapat.\n\nLambang pada perisai Garuda Pancasila yang maknanya paling tepat dijadikan pengingat untuk memperbaiki tindakan tersebut adalah ...",o:["Bintang, karena menggambarkan cahaya penerang menuju kebenaran","Rantai, karena menggambarkan persatuan dan kesatuan perempuan dan laki-laki","Pohon beringin, karena menggambarkan bangsa yang beraneka ragam tetap bersatu","Padi dan kapas, karena menggambarkan pemerataan kebutuhan dasar","Kepala banteng, karena menggambarkan sifat suka berkumpul sehingga bangsa harus rajin bermusyawarah dalam mengambil keputusan"],k:4,e:"Tindakan kepala desa melanggar sila keempat (kerakyatan dan permusyawaratan). Lambangnya kepala banteng. Pilihan lain sesuai sila lain: bintang (sila 1), rantai (sila 2), beringin (sila 3), padi dan kapas (sila 5).",s:"Al Faiz 2026, Tema 4 Pilar NKRI (PDF hal. 85)"},
+{t:"Pilar Negara",q:"Seorang pelatih menyusun bahan tentang makna alinea Pembukaan UUD 1945.\n\nPernyataan yang sesuai dengan makna alinea Pembukaan UUD 1945 adalah ...",o:["Alinea pertama memuat tujuan nasional, yaitu melindungi segenap bangsa dan memajukan kesejahteraan umum","Alinea kedua memuat pengakuan bahwa kemerdekaan adalah karunia Tuhan Yang Maha Kuasa","Alinea ketiga menegaskan bahwa kemerdekaan bukan semata-mata hasil perjuangan manusia, tetapi juga berkat rahmat Tuhan","Alinea keempat memuat cita-cita negara yang merdeka, bersatu, berdaulat, adil, dan makmur","Alinea keempat menegaskan hak segala bangsa untuk merdeka dan menolak penjajahan"],k:2,e:"Pilihan C benar. A tertukar: tujuan nasional ada di alinea IV. B tertukar: karunia Tuhan ada di alinea III. D tertukar: cita-cita merdeka, bersatu, berdaulat, adil, makmur ada di alinea II. E tertukar: hak segala bangsa ada di alinea I.",s:"Al Faiz 2026, Tema 2 Implementasi UUD 1945 (PDF hal. 36–37)"},
+{t:"Nasionalisme",q:"Pada Kongres Pemuda I (30 April–2 Mei 1926), ketua kongres, Muhammad Tabrani, berbeda pendapat dengan Mohammad Yamin tentang bahasa persatuan.\n\nPernyataan yang paling tepat tentang perbedaan itu dan kaitannya dengan Sumpah Pemuda adalah ...",o:["Tabrani berpendapat bahasa persatuan sebaiknya bernama bahasa Indonesia, sedangkan Yamin mengusulkan bahasa Melayu; ikrar ketiga Sumpah Pemuda 1928 kemudian menyebut bahasa persatuan, bahasa Indonesia","Tabrani mengusulkan bahasa Melayu, sedangkan Yamin bersikeras memakai bahasa Indonesia; Sumpah Pemuda 1928 tidak menyebut bahasa sama sekali","Keduanya sepakat memakai bahasa Melayu; Kongres I gagal semata-mata karena perbedaan pendapat tentang kedudukan perempuan","Keduanya sepakat memakai bahasa daerah; Sumpah Pemuda 1928 kemudian mengganti pilihan itu dengan bahasa Belanda","Perbedaan itu hanya soal tempat pembukaan kongres, dan tidak berhubungan dengan bahasa persatuan"],k:0,e:"Tabrani berpendapat bangsa Indonesia seharusnya memakai bahasa yang juga disebut Indonesia, sedangkan Yamin mengusulkan bahasa Melayu. Ikrar ketiga Sumpah Pemuda (27–28 Oktober 1928) menyebut bahasa persatuan, bahasa Indonesia. Pilihan B membalik tokohnya.",s:"Al Faiz 2026, Tema 3 Nasionalisme (PDF hal. 58–60)"},
+{t:"Nasionalisme",q:"Sebuah komunitas pemuda ingin mengamalkan nasionalisme yang sehat dan inklusif.\n\nTindakan yang paling mencerminkan hal tersebut adalah ...",o:["Mengampanyekan produk dalam negeri sambil menyatakan produk dan budaya bangsa lain tidak layak dihargai","Menolak seluruh kerja sama dengan pihak asing agar identitas bangsa tidak tercemar","Mengikuti upacara bendera secara rutin, tetapi menolak bergaul dengan teman yang berbeda suku","Memperkenalkan batik dan tarian daerah pada festival budaya internasional sambil menghormati budaya peserta dari negara lain","Mengutamakan kepentingan kelompok sendiri karena kelompok adalah bagian terpenting bangsa"],k:3,e:"Pilihan D melestarikan budaya Indonesia sekaligus menghormati bangsa lain. A merendahkan bangsa lain. B ekstrem. C tidak toleran. E menempatkan golongan di atas bangsa.",s:"Al Faiz 2026, Tema 3 Nasionalisme (PDF hal. 60–61)"},
+{t:"Integritas",q:"Dalam forum musyawarah penyusunan program, pimpinan rapat memastikan setiap peserta menyampaikan pendapat secara jujur dan terbuka, lalu keputusan diambil dengan mengutamakan kepentingan bersama.\n\nHubungan nilai integritas dengan sila Pancasila yang paling tepat untuk perilaku tersebut adalah ...",o:["Sila pertama, karena kejujuran bersumber dari ajaran agama yang mengutamakan kebenaran","Sila keempat, karena musyawarah hanya berjalan baik bila peserta jujur, terbuka, dan mengutamakan kepentingan bersama","Sila kelima, karena integritas ditunjukkan lewat kesederhanaan dan kerja keras","Sila kedua, karena integritas berarti memperlakukan semua orang tanpa diskriminasi","Sila ketiga, karena integritas menuntut kerelaan mengorbankan kepentingan pribadi demi kesatuan"],k:1,e:"Konteks soal adalah proses musyawarah, jadi sila keempat. Musyawarah hanya berjalan baik jika peserta berintegritas: jujur, terbuka, mengutamakan kepentingan bersama. Pilihan lain benar untuk sila dan konteks yang berbeda.",s:"Al Faiz 2026, Tema 5 Integritas (PDF hal. 109–110)"},
+{t:"Integritas",q:"Seorang analis menyelesaikan laporan sesuai jadwal yang telah ia tetapkan karena berkomitmen melakukan apa yang sudah ia tentukan. Setelah laporan diserahkan, ia menemukan kesalahan data, lalu menanggung akibatnya dan memperbaiki hasil kerjanya.\n\nPerilaku pertama dan kedua analis tersebut berturut-turut mencerminkan nilai ...",o:["Tanggung jawab dan Disiplin","Kerja keras dan Mandiri","Mandiri dan Jujur","Kerja keras dan Tanggung jawab","Disiplin dan Tanggung jawab"],k:4,e:"Komitmen melakukan yang telah ditetapkan adalah kunci disiplin. Menanggung akibat dari perbuatan adalah tanggung jawab. Pilihan A membalik urutan.",s:"Al Faiz 2026, Tema 5 Integritas (PDF hal. 107–108)"},
+{t:"Bela Negara",q:"Seorang siswa mendengar temannya mengejek logat daerah teman lain. Ia lalu mengajak kelas berdiskusi bahwa bangsa Indonesia terdiri atas keragaman budaya, suku, ras, dan agama sehingga semua pihak harus saling menjaga.\n\nUpaya nonfisik siswa tersebut terutama mencerminkan unsur bela negara ...",o:["cinta tanah air","rela berkorban untuk bangsa dan negara","kesadaran berbangsa dan bernegara","meyakini Pancasila sebagai ideologi negara","kemampuan awal bela negara secara fisik dan psikis"],k:2,e:"Kesadaran berbangsa dan bernegara menekankan pemahaman bahwa Indonesia terdiri atas beragam budaya, suku, ras, dan agama. Itulah inti perilaku siswa.",s:"Al Faiz 2026, Tema 6 Bela Negara (PDF hal. 127–129)"},
+{t:"Bahasa Negara",q:"Kalimat yang efektif dan memenuhi prinsip kesejajaran adalah ...",o:["Tugas pegawai baru adalah mempelajari prosedur, menghadiri pelatihan, dan mengumpulkan laporan bulanan.","Tugas pegawai baru adalah mempelajari prosedur, pelatihan yang harus dihadiri, dan mengumpulkan laporan bulanan.","Tugas pegawai baru ialah prosedur dipelajari, menghadiri pelatihan, serta pengumpulan laporan bulanan.","Untuk mempelajari prosedur, menghadiri pelatihan, dan mengumpulkan laporan bulanan adalah tugas pegawai baru.","Tugas pegawai baru adalah mempelajari prosedur, menghadiri pelatihan, dan laporan bulanan dikumpulkan."],k:0,e:"Pilihan A memakai tiga frasa kerja berpola sama (mempelajari, menghadiri, mengumpulkan). B, C, dan E mencampur bentuk. D tidak efektif karena subjeknya diawali kata depan “untuk”.",s:"Al Faiz 2026, Tema 8 Kalimat Efektif (PDF hal. 165–166)"},
+{t:"Bahasa Negara",q:"Bacalah paragraf berikut!\n\nPetugas loket mengeluhkan berkas pemohon yang sering tidak lengkap sehingga proses pelayanan tersendat. Para pemohon mengaku tidak pernah menerima informasi persyaratan yang jelas sebelum datang. Sementara itu, daftar dokumen pada situs layanan belum diperbarui sejak tahun lalu. Dengan demikian, informasi persyaratan yang tidak jelas menjadi penyebab utama tersendatnya pelayanan.\n\nGagasan utama dan jenis paragraf tersebut adalah ...",o:["Petugas loket kurang cakap sehingga pelayanan tersendat; paragraf deduktif","Pemohon tidak membawa berkas lengkap; paragraf deduktif","Situs layanan belum diperbarui sejak tahun lalu; paragraf induktif","Informasi persyaratan yang tidak jelas menjadi penyebab utama pelayanan tersendat; paragraf induktif","Petugas loket mengeluhkan berkas yang tidak lengkap; paragraf campuran"],k:3,e:"Kalimat utama di akhir paragraf (diawali “Dengan demikian”) berupa simpulan umum, jadi paragraf induktif dan gagasan utamanya sesuai pilihan D. B, C, dan E adalah rincian. A tidak ada di paragraf.",s:"Al Faiz 2026, Tema 7 Gagasan Utama (PDF hal. 149–150)"}
+]}
+],tiu:[],tkp:[]};
+
+/* ============ PROGRES (disimpan di perangkat) ============ */
+const KEY="skd-belajar-v1";
+let P={read:{},ans:{},pos:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s)P=Object.assign(P,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
+
+const L="ABCDE";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const readCount=k=>SUB[k].sections.filter(s=>P.read[s.id]).length;
+const setStat=set=>{const a=P.ans[set.id]||{};let n=0,c=0;set.qs.forEach((q,i)=>{if(a[i]!=null){n++;if(a[i]===q.k)c++}});return{n,c,total:set.qs.length}};
+
+function route(){
+  const h=(location.hash||"#beranda").slice(1);
+  const m=h.match(/^(twk|tiu|tkp)(?:-(materi|latihan))?$/);
+  const s=h.match(/^soal-(.+)$/);
+  if(m) subPage(m[1],m[2]||"materi");
+  else if(s&&findSet(s[1])) quizPage(s[1]);
+  else home();
+  window.scrollTo(0,0);
+}
+function findSet(id){for(const k in SETS){const x=SETS[k].find(s=>s.id===id);if(x)return Object.assign({sub:k},x)}return null}
+
+function home(){
+  $("head").innerHTML=`<div class="brand"><span class="flag"></span>Belajar SKD CPNS</div>
+  <h1>Pelan-pelan, tapi tiap hari.</h1>
+  <p>Ringkasan materi dari catatan Anda, lalu latihan soal dengan pembahasan.</p>
+  <div class="facts"><div><b>110</b><span>soal SKD</span></div><div><b>100</b><span>menit</span></div><div><b>550</b><span>nilai maks</span></div></div>`;
+  const cards=Object.keys(SUB).map(k=>{const S=SUB[k],r=readCount(k),t=S.sections.length;
+    const nq=SETS[k].reduce((a,s)=>a+s.qs.length,0),done=SETS[k].reduce((a,s)=>a+setStat(s).n,0);
+    return `<button class="card" data-go="#${k}"><div class="code">${S.code}</div><div class="name">${S.name}</div>
+    <div class="meta">${S.info}</div>
+    <div class="meta">Materi ${r}/${t} dibaca · ${nq?`Latihan ${done}/${nq} dijawab`:"Latihan menyusul"}</div>
+    <div class="meter"><i style="width:${Math.round(r/t*100)}%"></i></div></button>`}).join("");
+  $("view").innerHTML=`<div class="cards">${cards}</div>
+  <h2>Aturan main SKD (acuan CPNS 2024)</h2>
+  <div class="note">TWK dan TIU: benar 5, salah atau kosong 0. TKP: tiap opsi bernilai 1–5. Tidak ada nilai minus, jadi jangan biarkan soal kosong. Ketiga ambang batas harus terlewati sekaligus. Kisi-kisi CPNS 2027 belum terbit.</div>
+  <footer>Progres tersimpan di browser perangkat ini saja. <button class="btn" id="reset" style="margin-top:8px">Hapus progres</button></footer>`;
+  $("reset").onclick=e=>{const b=e.currentTarget;if(b.dataset.c){P={read:{},ans:{},pos:{}};save();home()}else{b.dataset.c=1;b.textContent="Tekan sekali lagi untuk menghapus"}};
+}
+
+function subPage(k,tab){
+  const S=SUB[k];
+  $("head").innerHTML=`<button class="back" data-go="#beranda">← Beranda</button>
+  <h1>${S.code}</h1><p>${S.name} · ${S.info}</p>
+  <div class="tabs" role="tablist"><button role="tab" aria-selected="${tab==="materi"}" data-go="#${k}-materi">Materi</button><button role="tab" aria-selected="${tab==="latihan"}" data-go="#${k}-latihan">Latihan</button></div>`;
+  if(tab==="materi"){
+    $("view").innerHTML=`<div class="note">Ketuk judul untuk membuka. Tandai “sudah dibaca” setelah selesai.</div>`+
+    S.sections.map(s=>`<details id="d-${s.id}"><summary><span>${s.title}</span>${P.read[s.id]?'<span class="chk">sudah dibaca</span>':""}</summary>
+    <div class="body">${s.html}<button class="btn done-btn" data-read="${s.id}">${P.read[s.id]?"Tandai belum dibaca":"Tandai sudah dibaca"}</button></div></details>`).join("");
+    document.querySelectorAll("[data-read]").forEach(b=>b.onclick=()=>{const id=b.dataset.read;P.read[id]=!P.read[id];save();
+      const d=$("d-"+id);subPage(k,"materi");$("d-"+id).open=true;$("d-"+id).scrollIntoView({block:"start"})});
+  }else{
+    const sets=SETS[k];
+    $("view").innerHTML=sets.length?sets.map(set=>{const st=setStat(set);
+      return `<button class="card" data-go="#soal-${set.id}"><div class="set"><div><div class="name">${set.title}</div><div class="meta">${set.desc}</div>
+      <div class="meta">${st.n?`${st.n}/${st.total} dijawab · ${st.c} benar`:"Belum dikerjakan"}</div></div><span class="tag">${st.n===st.total?"Ulangi":st.n?"Lanjutkan":"Mulai"}</span></div>
+      <div class="meter"><i style="width:${Math.round(st.n/st.total*100)}%"></i></div></button>`}).join("")+
+      `<div class="note" style="margin-top:12px">Soal buatan sendiri berdasarkan buku Al Faiz 2026, Alman, dan kisi-kisi KemenPAN-RB. Bukan soal asli BKN.</div>`
+      :`<div class="note">Soal latihan ${S.code} sedang disiapkan dan akan ditambahkan bertahap. Sambil menunggu, pelajari tab Materi.</div>`;
+  }
+}
+
+function quizPage(id){
+  const set=findSet(id),a=P.ans[id]=P.ans[id]||{};
+  let cur=P.pos[id]||0;
+  const st=setStat(set);
+  if(st.n===st.total&&cur>=set.qs.length){return result(set)}
+  const q=set.qs[cur],my=a[cur];
+  $("head").innerHTML=`<button class="back" data-go="#${set.sub}-latihan">← ${SUB[set.sub].code} Latihan</button>
+  <h1 style="font-size:28px">${set.title}</h1>
+  <div class="meter" style="background:rgba(255,255,255,.25)"><i style="background:#fff;width:${Math.round(st.n/st.total*100)}%"></i></div>`;
+  const answered=my!=null;
+  $("view").innerHTML=`<div class="qhead"><span class="tag">${esc(q.t)}</span><span>Soal ${cur+1} dari ${set.qs.length}</span></div>
+  <div class="q">${esc(q.q)}</div>
+  <div>${q.o.map((o,i)=>`<button class="opt ${answered&&i===q.k?"key":""} ${answered&&i===my&&my!==q.k?"wrong":""}" data-o="${i}" ${answered?"disabled":""}><b>${L[i]}.</b><span>${esc(o)}</span></button>`).join("")}</div>
+  ${answered?`<div class="verdict ${my===q.k?"ok":"no"}">${my===q.k?"Benar! +5":"Belum tepat. Kunci: "+L[q.k]}</div>
+  <div class="exp">${esc(q.e)}</div><div class="src">Rujukan: ${esc(q.s)}</div>`:""}
+  <div class="nav"><button class="btn" id="prev" ${cur===0?"disabled":""}>← Sebelumnya</button>
+  <button class="btn pri" id="next">${cur===set.qs.length-1?"Lihat hasil":"Berikutnya →"}</button></div>
+  <div class="dots">${set.qs.map((x,i)=>`<button class="dot ${a[i]!=null?(a[i]===x.k?"ok":"no"):""} ${i===cur?"cur":""}" data-j="${i}" aria-label="Soal ${i+1}">${i+1}</button>`).join("")}</div>`;
+  document.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{a[cur]=+b.dataset.o;save();quizPage(id)});
+  const go=i=>{P.pos[id]=i;save();quizPage(id);window.scrollTo(0,0)};
+  $("prev").onclick=()=>go(cur-1);
+  $("next").onclick=()=>{if(cur<set.qs.length-1)go(cur+1);else{P.pos[id]=set.qs.length;save();result(set);window.scrollTo(0,0)}};
+  document.querySelectorAll("[data-j]").forEach(b=>b.onclick=()=>go(+b.dataset.j));
+}
+
+function result(set){
+  const a=P.ans[set.id]||{},st=setStat(set),by={};
+  set.qs.forEach((q,i)=>{by[q.t]=by[q.t]||{n:0,c:0};by[q.t].n++;if(a[i]===q.k)by[q.t].c++});
+  $("head").innerHTML=`<button class="back" data-go="#${set.sub}-latihan">← ${SUB[set.sub].code} Latihan</button><h1 style="font-size:28px">Hasil ${set.title}</h1>`;
+  const empty=st.total-st.n;
+  $("view").innerHTML=`<div class="score">${st.c*5} / ${st.total*5}</div>
+  <div>${st.c} benar dari ${st.total} soal${empty?` · ${empty} belum dijawab`:""}</div>
+  <h2>Per materi</h2><div class="bars">${Object.keys(by).map(t=>`<div class="row"><span>${esc(t)}</span><div class="track"><i style="width:${Math.round(by[t].c/by[t].n*100)}%"></i></div><span>${by[t].c}/${by[t].n}</span></div>`).join("")}</div>
+  <div class="note" style="margin-top:14px">Skor latihan tidak memprediksi hasil SKD. Gunakan untuk melihat materi yang masih lemah, lalu buka lagi tab Materi.</div>
+  <div class="nav"><button class="btn" id="review">Lihat soal lagi</button><button class="btn pri" id="again">Ulangi dari awal</button></div>`;
+  $("review").onclick=()=>{P.pos[set.id]=0;save();quizPage(set.id)};
+  $("again").onclick=()=>{P.ans[set.id]={};P.pos[set.id]=0;save();quizPage(set.id)};
+}
+
+document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g){e.preventDefault();if(location.hash===g.dataset.go)route();else location.hash=g.dataset.go}});
+addEventListener("hashchange",route);
+route();
+}
+</script>
+</body>
+</html>
