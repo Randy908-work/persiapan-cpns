@@ -1,5 +1,5 @@
 const {initializeTestEnvironment,assertSucceeds,assertFails}=require('@firebase/rules-unit-testing');
-const fs=require('fs');const {doc,getDoc,setDoc,deleteDoc,collection,getDocs,serverTimestamp}=require('firebase/firestore');
+const fs=require('fs');const {doc,getDoc,setDoc,updateDoc,deleteDoc,collection,getDocs,query,where,serverTimestamp}=require('firebase/firestore');
 const res=[];const t=async(n,pr)=>{try{await pr;res.push('LULUS '+n)}catch(e){res.push('GAGAL '+n+' — '+e.message.slice(0,120))}};
 (async()=>{const env=await initializeTestEnvironment({projectId:'demo-skd',firestore:{rules:fs.readFileSync('test.rules','utf8'),host:'127.0.0.1',port:8085}});
 const ok={email:'randy@contoh.com',email_verified:true};
@@ -7,6 +7,12 @@ const randy=env.authenticatedContext('uidR',ok).firestore();
 const lain=env.authenticatedContext('uidX',{email:'orang@lain.com',email_verified:true}).firestore();
 const palsu=env.authenticatedContext('uidY',{email:'randy@contoh.com',email_verified:false}).firestore();
 const anon=env.unauthenticatedContext().firestore();
+const kapital=env.authenticatedContext('uidK',{email:'Randy@Contoh.com',email_verified:true}).firestore();
+const tanpaEmail=env.authenticatedContext('uidN',{email_verified:true}).firestore();
+const mirip=env.authenticatedContext('uidM',{email:'randy@contoh.com.evil.com',email_verified:true}).firestore();
+const curi=env.authenticatedContext('uidR',{email:'orang@lain.com',email_verified:true}).firestore();
+// dokumen milik pengguna lain yang sudah ada (ditulis tanpa aturan, hanya di emulator)
+await env.withSecurityRulesDisabled(async c=>{await setDoc(doc(c.firestore(),'users/uidLain'),{progres:'{}'})});
 const data={profil:{nama:'R'},progres:'{}',mt:1,diperbarui:serverTimestamp()};
 await t('Pemilik boleh menulis dokumennya',assertSucceeds(setDoc(doc(randy,'users/uidR'),data,{merge:true})));
 await t('Pemilik boleh membaca dokumennya',assertSucceeds(getDoc(doc(randy,'users/uidR'))));
@@ -21,5 +27,23 @@ await t('Email belum terverifikasi DITOLAK',assertFails(getDoc(doc(palsu,'users/
 await t('Tanpa login DITOLAK baca',assertFails(getDoc(doc(anon,'users/uidR'))));
 await t('Tanpa login DITOLAK tulis',assertFails(setDoc(doc(anon,'users/uidR'),data)));
 await t('Koleksi lain DITOLAK',assertFails(setDoc(doc(randy,'admin/x'),{a:1})));
+// Tambahan dari QA Phase 4 (17 kasus)
+await t('X1 Pemilik boleh update (updateDoc) dokumen sendiri',assertSucceeds(updateDoc(doc(randy,'users/uidR'),{mt:2})));
+await t('X2 Pemilik TIDAK boleh baca dokumen pengguna lain yang ada',assertFails(getDoc(doc(randy,'users/uidLain'))));
+await t('X3 Pemilik TIDAK boleh hapus dokumen pengguna lain',assertFails(deleteDoc(doc(randy,'users/uidLain'))));
+await t('X4 Pemilik TIDAK boleh update dokumen pengguna lain',assertFails(updateDoc(doc(randy,'users/uidLain'),{mt:3})));
+await t('X5 Query koleksi dengan filter tetap DITOLAK',assertFails(getDocs(query(collection(randy,'users'),where('mt','>',0)))));
+await t('X6 progres bukan teks DITOLAK',assertFails(setDoc(doc(randy,'users/uidR'),{progres:{a:1}},{merge:true})));
+await t('X7 profil bukan map DITOLAK',assertFails(setDoc(doc(randy,'users/uidR'),{profil:'x'},{merge:true})));
+await t('X8 mt bukan angka DITOLAK',assertFails(setDoc(doc(randy,'users/uidR'),{mt:'1'},{merge:true})));
+await t('X9 progres tepat di bawah batas (899.999 karakter) diterima',assertSucceeds(setDoc(doc(randy,'users/uidR'),{progres:'x'.repeat(899999)},{merge:true})));
+await t('X10 Email beda huruf besar (Randy@Contoh.com) DITOLAK',assertFails(getDoc(doc(kapital,'users/uidK'))));
+await t('X11 Token tanpa klaim email DITOLAK',assertFails(getDoc(doc(tanpaEmail,'users/uidN'))));
+await t('X12 Email mirip (akhiran domain lain) DITOLAK',assertFails(getDoc(doc(mirip,'users/uidM'))));
+await t('X13 uid Randy dengan email lain DITOLAK baca data Randy',assertFails(getDoc(doc(curi,'users/uidR'))));
+await t('X14 Email lain DITOLAK hapus data Randy',assertFails(deleteDoc(doc(lain,'users/uidR'))));
+await t('X15 Tanpa login DITOLAK hapus',assertFails(deleteDoc(doc(anon,'users/uidR'))));
+await t('X16 Tanpa login DITOLAK daftar koleksi',assertFails(getDocs(collection(anon,'users'))));
+await t('X17 Subkoleksi di bawah users/uid DITOLAK',assertFails(setDoc(doc(randy,'users/uidR/x/y'),{a:1})));
 await t('Pemilik boleh hapus dokumennya',assertSucceeds(deleteDoc(doc(randy,'users/uidR'))));
-console.log(res.join('\n'));await env.cleanup();process.exit(0)})().catch(e=>{console.log(res.join('\n'));console.error(e);process.exit(1)});
+console.log(res.join('\n'));await env.cleanup();process.exit(res.some(r=>r.startsWith('GAGAL'))?1:0)})().catch(e=>{console.log(res.join('\n'));console.error(e);process.exit(1)});
