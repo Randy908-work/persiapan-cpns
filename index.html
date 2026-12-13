@@ -238,7 +238,7 @@ const FIREBASE_CONFIG={
 {
 /* ============ KONTEN MATERI ============ */
 const SUB = {
-twk:{code:"TWK",name:"Tes Wawasan Kebangsaan",info:"30 soal · nilai maks 150 · ambang 2024: 65",
+twk:{code:"TWK",name:"Tes Wawasan Kebangsaan",info:"30 soal · nilai maks 150 · ambang umum 2026: 65",
 sections:[
 {id:"twk-pancasila",title:"Pancasila: nilai, fungsi, butir sila",html:`
 <h3>Tingkatan nilai</h3><ul>
@@ -371,7 +371,7 @@ sections:[
 <li>Nilai cerpen: religius, sosial (relasi), moral (sifat pribadi), budaya, ekonomi.</li></ul>
 <div class="src">Al Faiz 2026 Tema 7–8 (PDF 149–183), Alman (PDF 85–96)</div>`}
 ]},
-tiu:{code:"TIU",name:"Tes Intelegensia Umum",info:"35 soal · nilai maks 175 · ambang 2024: 80",
+tiu:{code:"TIU",name:"Tes Intelegensia Umum",info:"35 soal · nilai maks 175 · ambang umum 2026: 80",
 sections:[
 {id:"tiu-pecahan",title:"Pecahan, desimal, persen",html:`<ul>
 <li>Urutan operasi: kurung → pangkat → kali/bagi dari kiri → tambah/kurang.</li>
@@ -437,7 +437,7 @@ sections:[
 <li>Kerjakan dulu yang cepat (pecahan, deret, perbandingan, silogisme, analogi); tunda soal cerita panjang, analitis, figural rumit.</li>
 <li>Tidak ada nilai minus: jangan ada soal kosong.</li></ul>`}
 ]},
-tkp:{code:"TKP",name:"Tes Karakteristik Pribadi",info:"45 soal · skor 1–5 per opsi · maks 225 · ambang 2024: 166",
+tkp:{code:"TKP",name:"Tes Karakteristik Pribadi",info:"45 soal · skor 1–5 per opsi · maks 225 · ambang umum 2026: 166",
 sections:[
 {id:"tkp-lensa",title:"Cara menilai opsi (lensa BerAKHLAK)",html:`<ul>
 <li>BerAKHLAK: Berorientasi pelayanan, Akuntabel, Kompeten, Harmonis, Loyal, Adaptif, Kolaboratif.</li>
@@ -757,7 +757,27 @@ const TO_TKP2=[
 }))}
 
 /* ============ TRYOUT ============ */
-const AMBANG={twk:[65,150],tiu:[80,175],tkp:[166,225]};
+/* NILAI AMBANG BATAS (passing grade) SKD. Ubah hanya di sini bila ada keputusan baru, setelah dicek ke sumber resmi.
+   Sumber: KepmenPANRB Nomor 674 Tahun 2026, Lampiran II (ditetapkan 20 November 2026). Angka formasi umum sama dengan 2024.
+   min = nilai minimal per subtes, total = nilai kumulatif SKD minimal. Subtes yang tidak disebut di keputusan tidak punya ambang sendiri.
+   Olahragawan berprestasi memakai nilai terendah pelamar kategori itu, jadi tidak bisa disimulasikan. */
+const PG={
+  tahun:2026,
+  dasar:"KepmenPANRB No. 674 Tahun 2026 (Lampiran II)",
+  url:"https://data-jdih.menpan.go.id/dokumen/2026kepmenpanrb674.pdf",
+  maks:{twk:150,tiu:175,tkp:225},
+  jalur:{
+    umum:{nama:"Umum",ket:"TWK ≥65, TIU ≥80, TKP ≥166",min:{twk:65,tiu:80,tkp:166}},
+    cumlaude:{nama:"Cum laude / diaspora",ket:"Total ≥311 dan TIU ≥85",min:{tiu:85},total:311},
+    afirmasi:{nama:"Disabilitas / putra-putri Papua",ket:"Total ≥286 dan TIU ≥60",min:{tiu:60},total:286}
+  }
+};
+const jalurOf=j=>PG.jalur[j]?j:"umum";
+/* Ambang untuk satu paket tryout. Paket yang lebih pendek dari SKD asli memakai ambang yang disetarakan proporsional (dibulatkan ke atas). */
+function ambangTO(T,j){const J=PG.jalur[jalurOf(j)],sub={};let maxAll=0,maxStd=0;
+  T.parts.forEach(p=>{maxAll+=T.max[p.sub];maxStd+=PG.maks[p.sub];if(J.min[p.sub]!=null)sub[p.sub]=Math.ceil(J.min[p.sub]/PG.maks[p.sub]*T.max[p.sub])});
+  const full=T.parts.length===3&&T.parts.every(p=>T.max[p.sub]===PG.maks[p.sub]);
+  return {sub,total:J.total!=null?Math.ceil(J.total/550*maxAll):null,full,nama:J.nama}}
 const TRYOUTS=[
 {id:"skd-1",title:"Tryout SKD 1",desc:"Simulasi lengkap seperti CAT BKN",min:100,parts:[{sub:"twk",qs:TO_TWK1},{sub:"tiu",qs:TO_TIU1},{sub:"tkp",qs:TO_TKP1}]},
 {id:"kilat-1",title:"Tryout Kilat 1",desc:"Versi pendek, 10 soal per subtes",min:27,parts:[{sub:"twk",qs:TO_TWK2},{sub:"tiu",qs:TO_TIU2},{sub:"tkp",qs:TO_TKP2}]},
@@ -765,37 +785,54 @@ const TRYOUTS=[
 ];
 TRYOUTS.forEach(T=>{T.items=T.parts.flatMap(p=>p.qs.map(q=>({sub:p.sub,q})));T.n=T.items.length;
   T.max={};T.parts.forEach(p=>{T.max[p.sub]=p.qs.length*5});
-  T.amb={};T.parts.forEach(p=>{const [a,m]=AMBANG[p.sub];T.amb[p.sub]=Math.ceil(a/m*T.max[p.sub])})});
+  T.amb=ambangTO(T,"umum").sub});
 const findTO=id=>TRYOUTS.find(t=>t.id===id);
 P.to=P.to||{};P.toHist=P.toHist||{};
 let tick=null;
 const mmss=s=>{s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=s%60;return (h?h+":"+String(m).padStart(2,"0"):String(m).padStart(2,"0"))+":"+String(r).padStart(2,"0")};
-const left=(T,st)=>T.min*60-(Date.now()-st.start)/1000;
-function scoreTO(T,st){const by={};let tot=0;T.parts.forEach(p=>by[p.sub]={s:0,c:0,n:p.qs.length});
-  T.items.forEach((it,i)=>{const a=st.ans[i];if(a==null)return;const v=it.sub==="tkp"?it.q.sc[a]:(a===it.q.k?5:0);by[it.sub].s+=v;tot+=v;if(it.sub!=="tkp"&&a===it.q.k)by[it.sub].c++});
-  const pass=T.parts.every(p=>by[p.sub].s>=T.amb[p.sub]);return{by,tot,pass}}
+/* Sisa waktu dihitung dari jam mulai, jadi refresh atau menutup halaman tidak mengulang timer.
+   Bila jam perangkat dimundurkan, waktu mulai ikut digeser supaya tidak ada tambahan waktu. */
+function left(T,st){const now=Date.now();
+  if(st.seen&&now<st.seen)st.start-=st.seen-now;
+  if(!(st.start<=now))st.start=Math.min(st.start||now,now);
+  st.seen=Math.max(st.seen||0,now);
+  return T.min*60-(now-st.start)/1000}
+const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
+/* Penilaian: TWK/TIU benar 5, salah atau kosong 0. TKP 1–5 sesuai opsi. Tiap nomor soal dihitung sekali. */
+function scoreTO(T,st){const by={};let tot=0;T.parts.forEach(p=>by[p.sub]={s:0,c:0,n:p.qs.length,kosong:0});
+  T.items.forEach((it,i)=>{const a=st.ans[i];if(!(a>=0&&a<it.q.o.length)){by[it.sub].kosong++;return}
+    const v=it.sub==="tkp"?it.q.sc[a]:(a===it.q.k?5:0);by[it.sub].s+=v;tot+=v;if(it.sub!=="tkp"&&a===it.q.k)by[it.sub].c++});
+  const amb=ambangTO(T,st.jalur);
+  T.parts.forEach(p=>{const m=amb.sub[p.sub];by[p.sub].amb=m==null?null:m;by[p.sub].ok=m==null?null:by[p.sub].s>=m});
+  const totOk=amb.total==null?true:tot>=amb.total;
+  const pass=T.parts.every(p=>by[p.sub].ok!==false)&&totOk;return{by,tot,pass,amb,totOk}}
 
 function tryoutList(){
   setNav("tryout");
-  app(`<header class="top slim"><div class="wrap"><h1>Tryout</h1><p>Timer berjalan terus, bisa ditandai ragu-ragu, nilai per subtes dan status lolos di akhir.</p></div></header>
+  app(`<header class="top slim"><div class="wrap"><h1>Tryout</h1><p>Timer berjalan terus, bisa ditandai ragu-ragu, nilai per subtes dan status ambang batas di akhir.</p></div></header>
   <main class="wrap" style="padding-top:14px">
   ${TRYOUTS.map(T=>{const st=P.to[T.id],h=P.toHist[T.id]||[],best=h.length?Math.max(...h.map(x=>x.tot)):null;
     const status=st&&!st.end?`<span class="pill" style="background:var(--tkpbg);color:var(--tkp)">Sedang berjalan · ${mmss(left(T,st))}</span>`:best!=null?`<span class="pill" style="background:var(--okbg);color:var(--ok)">Terbaik ${best}</span>`:`<span class="pill">Belum dicoba</span>`;
     return `<button class="setc" data-go="#to-${T.id}" style="flex-wrap:wrap"><span class="ico" style="background:var(--brandbg);color:var(--brand)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg></span>
     <div class="t"><b>${esc(T.title)}</b><span class="mut">${esc(T.desc)}</span><div class="mut" style="margin-top:4px">${T.n} soal · ${T.min} menit · ${T.parts.map(p=>p.sub.toUpperCase()+" "+p.qs.length).join(" · ")}</div><div style="margin-top:8px">${status}</div></div></button>`}).join("")}
-  <div class="card"><b>Aturan penilaian</b><p class="mut" style="margin:6px 0 0">TWK dan TIU: benar 5, salah atau kosong 0. TKP: tiap opsi bernilai 1–5. Ambang batas mengikuti CPNS 2024 (TWK 65, TIU 80, TKP 166). Untuk tryout yang lebih pendek, ambang disetarakan secara proporsional. Soal buatan sendiri berdasarkan Al Faiz, Alman, dan kisi-kisi KemenPAN-RB, bukan soal asli BKN.</p></div>
+  <div class="card"><b>Aturan penilaian</b><p class="mut" style="margin:6px 0 0">TWK dan TIU: benar 5, salah atau kosong 0. TKP: tiap opsi bernilai 1–5. Ambang batas mengikuti ${esc(PG.dasar)}: formasi umum TWK 65, TIU 80, TKP 166; cum laude/diaspora total 311 dan TIU 85; disabilitas/putra-putri Papua total 286 dan TIU 60. Jalur bisa dipilih sebelum mulai. Untuk tryout yang lebih pendek, ambang disetarakan secara proporsional. Hasil tryout adalah simulasi latihan, bukan kepastian lulus seleksi. Soal buatan sendiri berdasarkan Al Faiz, Alman, dan kisi-kisi KemenPAN-RB, bukan soal asli BKN.</p></div>
   </main>`);
 }
 
 function toPage(id){
-  const T=findTO(id),st=P.to[id];
+  const T=findTO(id),st=P.to[id],jl=jalurOf(CFG.jalur),A=ambangTO(T,jl);
   if(st&&!st.end){if(left(T,st)<=0)return finishTO(id,true);return runTO(id)}
   if(st&&st.end)return toResult(id);
   setNav("tryout");
   app(`<header class="top slim"><div class="wrap"><button class="back" data-go="#tryout">← Tryout</button><h1>${esc(T.title)}</h1><p>${esc(T.desc)}</p></div></header>
   <main class="wrap" style="padding-top:14px">
   <div class="kpi"><div><b>${T.n}</b><span>soal</span></div><div><b>${T.min}</b><span>menit</span></div><div><b>${T.parts.length}</b><span>subtes</span></div></div>
-  <div class="card" style="margin-top:14px"><b>Susunan soal dan ambang</b><div class="rows">${T.parts.map(p=>`<div class="r"><span>${p.sub.toUpperCase()} · ${p.qs.length} soal</span><div class="bar"><i style="width:${Math.round(T.amb[p.sub]/T.max[p.sub]*100)}%;background:${COL[p.sub][0]}"></i></div><span>≥${T.amb[p.sub]}</span></div>`).join("")}</div><p class="mut" style="margin:8px 0 0">Bar menunjukkan ambang dibanding nilai maksimum.</p></div>
+  <div class="card" style="margin-top:14px"><b>Jalur formasi untuk ambang batas</b>
+  <div class="chips" id="jalur" style="margin-top:8px">${Object.keys(PG.jalur).map(j=>`<button class="ch" data-jl="${j}" aria-pressed="${j===jl}">${esc(PG.jalur[j].nama)}</button>`).join("")}</div>
+  <p class="mut" style="margin:8px 0 0">${esc(PG.jalur[jl].ket)} · ${esc(PG.dasar)}</p></div>
+  <div class="card"><b>Susunan soal dan ambang</b><div class="rows">${T.parts.map(p=>{const m=A.sub[p.sub];return `<div class="r"><span>${p.sub.toUpperCase()} · ${p.qs.length} soal</span><div class="bar"><i style="width:${m==null?0:Math.round(m/T.max[p.sub]*100)}%;background:${COL[p.sub][0]}"></i></div><span>${m==null?"–":"≥"+m}</span></div>`}).join("")}</div>
+  ${A.total!=null?`<p style="margin:8px 0 0"><b>Total SKD ≥${A.total}</b> dari ${Object.values(T.max).reduce((a,b)=>a+b,0)}</p>`:""}
+  <p class="mut" style="margin:8px 0 0">Bar menunjukkan ambang dibanding nilai maksimum.${A.full?"":" Paket ini lebih pendek dari SKD asli, jadi ambang disetarakan proporsional (perkiraan)."}</p></div>
   <div class="card"><b>Sebelum mulai</b><ul style="margin:6px 0 0;padding-left:1.1em">
   <li>Timer langsung berjalan dan tetap berjalan meskipun halaman ditutup.</li>
   <li>Jawaban bisa diganti selama waktu masih ada. Tandai soal yang belum yakin dengan Ragu-ragu.</li>
@@ -803,7 +840,8 @@ function toPage(id){
   <li>Jangan biarkan soal kosong, karena tidak ada nilai minus.</li></ul></div>
   <button class="btn pri full" id="startTO">Mulai tryout</button>
   </main>`);
-  $("startTO").onclick=()=>{P.to[id]={start:Date.now(),ans:{},flag:{},cur:0};save();runTO(id)};
+  document.querySelectorAll("[data-jl]").forEach(b=>b.onclick=()=>{CFG.jalur=b.dataset.jl;save();toPage(id)});
+  $("startTO").onclick=()=>{const now=Date.now();P.to[id]={start:now,seen:now,ans:{},flag:{},cur:0,jalur:jl};save();runTO(id)};
 }
 
 function runTO(id){
@@ -832,7 +870,8 @@ function runTO(id){
   <div style="display:flex;gap:10px;margin-top:8px"><button class="btn full" id="closeSheet">Tutup</button><button class="btn full pri" id="endBtn">Selesai ujian</button></div></div></div>
   <div class="sheet hide" id="confirm"><div class="in"><b style="font-size:18px">Akhiri tryout?</b><p class="mut" id="cMsg"></p><div style="display:flex;gap:10px"><button class="btn full" id="cNo">Kembali</button><button class="btn full pri" id="cYes">Ya, selesai</button></div></div></div>`);
   const goQ=j=>{st.cur=j;save();runTO(id);window.scrollTo(0,0)};
-  document.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{const v=+b.dataset.o;if(st.ans[i]===v)delete st.ans[i];else st.ans[i]=v;save();runTO(id)});
+  document.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{if(st.end||left(T,st)<=0)return finishTO(id,true);
+    const v=+b.dataset.o;if(st.ans[i]===v)delete st.ans[i];else st.ans[i]=v;save();runTO(id)});
   $("prev").onclick=()=>goQ(i-1);
   $("next").onclick=()=>{if(i<T.n-1)goQ(i+1);else askEnd()};
   $("flag").onclick=()=>{if(st.flag[i])delete st.flag[i];else st.flag[i]=1;save();runTO(id)};
@@ -847,19 +886,23 @@ function runTO(id){
   $("endBtn").onclick=askEnd;
   $("cNo").onclick=()=>$("confirm").classList.add("hide");
   $("cYes").onclick=()=>finishTO(id,false);
-  clearInterval(tick);
+  clearInterval(tick);let beat=0;
   tick=setInterval(()=>{const el=$("timer");if(!el){clearInterval(tick);return}const s=left(T,st);
     if(s<=0){clearInterval(tick);finishTO(id,true);return}
+    if(++beat%10===0)saveLocal();
     el.textContent=mmss(s);if(s<300){el.style.background="var(--bad)";el.style.color="#fff"}},1000);
 }
 
 function finishTO(id,timeout){
   clearInterval(tick);
   const T=findTO(id),st=P.to[id];
+  if(!st)return toPage(id);
+  if(st.end){if(location.hash!=="#to-"+id)location.hash="#to-"+id;else toResult(id);return} // sudah selesai: jangan dihitung dua kali
+  left(T,st);
   st.end=Math.min(Date.now(),st.start+T.min*60000);st.timeout=!!timeout;
   const r=scoreTO(T,st),n=Object.keys(st.ans).length;
   const d=today();P.days[d]=(P.days[d]||0)+n;
-  (P.toHist[id]=P.toHist[id]||[]).push({d,tot:r.tot,pass:r.pass,by:Object.fromEntries(Object.entries(r.by).map(([k,v])=>[k,v.s]))});
+  (P.toHist[id]=P.toHist[id]||[]).push({d,tot:r.tot,pass:r.pass,jalur:jalurOf(st.jalur),by:Object.fromEntries(Object.entries(r.by).map(([k,v])=>[k,v.s]))});
   save();
   if(location.hash!=="#to-"+id)location.hash="#to-"+id;else toResult(id);
   if(timeout)setTimeout(()=>toast("Waktu habis. Jawaban otomatis dikumpulkan."),50);
@@ -874,11 +917,12 @@ function toResult(id,filter){
     if(filter==="ragu")return st.flag[i];return true});
   app(`<div class="qbar"><div class="wrap"><div class="qrow"><button class="iconbtn" data-go="#tryout" aria-label="Kembali">←</button><b>Hasil ${esc(T.title)}</b></div></div></div>
   <main class="wrap">
-  <div class="card big">${ring(r.tot/maxTot,r.pass?"var(--ok)":"var(--bad)",r.tot,110,12)}<div><span class="pill" style="background:${r.pass?"var(--okbg)":"var(--badbg)"};color:${r.pass?"var(--ok)":"var(--bad)"}">${r.pass?"LOLOS ambang batas":"Belum lolos ambang batas"}</span>
-  <div style="font-size:20px;font-weight:800;margin-top:6px">${r.tot} / ${maxTot}</div><div class="mut">Waktu ${used} dari ${T.min}:00${st.timeout?" · waktu habis":""}</div></div></div>
-  <div class="card"><b>Nilai per subtes</b>${T.parts.map(p=>{const v=r.by[p.sub],ok=v.s>=T.amb[p.sub];return `<div style="margin-top:12px"><div style="display:flex;justify-content:space-between;font-size:14px"><b>${p.sub.toUpperCase()}</b><span>${v.s} / ${T.max[p.sub]} · ambang ${T.amb[p.sub]} · <b style="color:${ok?"var(--ok)":"var(--bad)"}">${ok?"lolos":"belum"}</b></span></div>
-  <div class="bar" style="position:relative;height:12px;margin-top:6px"><i style="width:${Math.round(v.s/T.max[p.sub]*100)}%;background:${COL[p.sub][0]}"></i><span style="position:absolute;top:-3px;bottom:-3px;left:${T.amb[p.sub]/T.max[p.sub]*100}%;width:2px;background:var(--ink)"></span></div>
-  <div class="mut" style="font-size:13px;margin-top:4px">${p.sub==="tkp"?`rata-rata ${(v.s/v.n).toFixed(1)} per soal`:`${v.c} benar dari ${v.n}`}</div></div>`}).join("")}</div>
+  <div class="card big">${ring(r.tot/maxTot,r.pass?"var(--ok)":"var(--bad)",r.tot,110,12)}<div><span class="pill" style="background:${r.pass?"var(--okbg)":"var(--badbg)"};color:${r.pass?"var(--ok)":"var(--bad)"}">${r.pass?"Memenuhi ambang batas":"Belum memenuhi ambang batas"}</span>
+  <div style="font-size:20px;font-weight:800;margin-top:6px">${r.tot} / ${maxTot}</div><div class="mut">Waktu ${used} dari ${mmss(T.min*60)}${st.timeout?" · waktu habis":""}</div><div class="mut">Jalur ${esc(r.amb.nama)}${r.amb.total!=null?` · total ${r.tot}/${r.amb.total} <b style="color:${r.totOk?"var(--ok)":"var(--bad)"}">${r.totOk?"memenuhi":"belum"}</b>`:""}</div></div></div>
+  <p class="mut" style="margin:-4px 2px 12px;font-size:13px">Simulasi latihan dengan soal buatan sendiri, bukan kepastian lulus seleksi CPNS. Ambang: ${esc(PG.dasar)}${r.amb.full?"":", disetarakan proporsional untuk paket pendek"}.</p>
+  <div class="card"><b>Nilai per subtes</b>${T.parts.map(p=>{const v=r.by[p.sub],ok=v.ok;return `<div style="margin-top:12px"><div style="display:flex;justify-content:space-between;font-size:14px"><b>${p.sub.toUpperCase()}</b><span>${v.s} / ${T.max[p.sub]} · ${v.amb==null?"tanpa ambang sendiri":`ambang ${v.amb} · <b style="color:${ok?"var(--ok)":"var(--bad)"}">${ok?"memenuhi":"belum"}</b>`}</span></div>
+  <div class="bar" style="position:relative;height:12px;margin-top:6px"><i style="width:${Math.round(v.s/T.max[p.sub]*100)}%;background:${COL[p.sub][0]}"></i>${v.amb==null?"":`<span style="position:absolute;top:-3px;bottom:-3px;left:${v.amb/T.max[p.sub]*100}%;width:2px;background:var(--ink)"></span>`}</div>
+  <div class="mut" style="font-size:13px;margin-top:4px">${p.sub==="tkp"?`rata-rata ${(v.s/Math.max(1,v.n-v.kosong)).toFixed(1)} per soal dijawab`:`${v.c} benar, ${v.n-v.c-v.kosong} salah`}${v.kosong?` · ${v.kosong} kosong`:""} dari ${v.n} soal</div></div>`}).join("")}</div>
   ${h.length>1?`<div class="card"><b>Riwayat percobaan</b><div class="rows">${h.slice(-5).map((x,k)=>`<div class="r"><span>${x.d.slice(5)}</span><div class="bar"><i style="width:${Math.round(x.tot/maxTot*100)}%;background:${x.pass?"var(--ok)":"var(--brand)"}"></i></div><span>${x.tot}</span></div>`).join("")}</div></div>`:""}
   <div style="display:flex;gap:10px;margin-bottom:14px"><button class="btn full pri" id="again">Ulangi tryout</button><button class="btn full" style="background:var(--card);box-shadow:var(--shadow)" data-go="#statistik">Statistik</button></div>
   <h2>Pembahasan</h2>
@@ -1147,8 +1191,12 @@ async function syncNow(){
   try{
     const prof=Object.assign({},P.profil,{email:FB.user.email||""});
     await F.setDoc(F.doc(db,"users",FB.user.uid),{profil:prof,progres:JSON.stringify(P),mt:P.mt||Date.now(),diperbarui:F.serverTimestamp()},{merge:true});
+    if(FB.err){FB.err=null;toast("Sinkron ke akun berhasil lagi")}
     return true;
-  }catch(e){console.warn("sync",e);return false}
+  }catch(e){console.warn("sync",e);
+    // Beri tahu sekali saja; progres tetap aman di perangkat ini dan dikirim ulang saat berikutnya disimpan.
+    if(!FB.err)toast(e&&e.code==="permission-denied"?"Akun ditolak saat menyimpan. Progres tetap tersimpan di perangkat ini.":"Gagal sinkron ke akun. Progres tetap tersimpan di perangkat ini.");
+    FB.err=(e&&e.code)||"gagal";return false}
 }
 addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")syncNow()});
 addEventListener("online",syncSoon);
@@ -1161,6 +1209,8 @@ async function pullAccount(u){
   catch(e){if(e&&e.code==="permission-denied")return "ditolak";return "offline"}
   const local=JSON.parse(JSON.stringify(P));
   const sameUser=!local.uid||local.uid===u.uid;
+  // Progres akun lain di perangkat ini disimpan sebagai cadangan sebelum diganti, supaya tidak hilang.
+  if(!sameUser){try{localStorage.setItem("skd-cadangan-"+local.uid,JSON.stringify(local))}catch(e){}}
   const d=snap.exists()?snap.data():null;
   let remote=null;if(d){try{remote=JSON.parse(d.progres||"null")}catch(e){}}
   if(remote&&(!sameUser||!local.mt||(d.mt||0)>local.mt)){adoptP(remote);FB.changed=true}
@@ -1217,8 +1267,10 @@ async function logout(force){
     if(!online()){toast("Sambungkan internet dulu supaya progres tersimpan sebelum keluar");return}
     if(!await syncNow()){toast("Progres belum tersimpan ke akun. Coba lagi.");return}
   }
+  // Data di perangkat hanya dihapus bila sudah pasti tersimpan di akun. Bila belum (mis. akun ditolak), data tetap disimpan di browser ini.
+  const tersimpan=FB.user&&P.uid===FB.user.uid&&await syncNow();
   try{await FB.lib.Au.signOut(FB.lib.auth)}catch(e){}
-  try{localStorage.removeItem(KEY)}catch(e){}
+  if(tersimpan){try{localStorage.removeItem(KEY)}catch(e){}}
   location.hash="";location.reload();
 }
 
@@ -1637,7 +1689,7 @@ function home(){
     ${Object.keys(SETS).flatMap(k=>SETS[k].map(set=>setCard(set,k))).join("")}
     <h2>Aturan main SKD</h2>
     <div class="card"><div class="info"><div><b>110</b><span>soal</span></div><div><b>100</b><span>menit</span></div><div><b>550</b><span>nilai maks</span></div></div>
-    <p class="mut" style="margin:12px 0 0">Ambang batas 2024: TWK 65, TIU 80, TKP 166, semuanya harus lolos. TWK dan TIU benar 5, salah 0. TKP 1–5 per opsi. Tidak ada nilai minus, jadi jangan ada soal kosong. Kisi-kisi CPNS 2027 belum terbit.</p></div>
+    <p class="mut" style="margin:12px 0 0">Ambang batas formasi umum ${PG.tahun} (${esc(PG.dasar)}): TWK 65, TIU 80, TKP 166, ketiganya harus terpenuhi. Formasi khusus memakai nilai total dan TIU (lihat tab Tryout). TWK dan TIU benar 5, salah 0. TKP 1–5 per opsi. Tidak ada nilai minus, jadi jangan ada soal kosong.</p></div>
   </main>`);
 }
 function setCard(set,k){const st=setStat(set);
@@ -1715,20 +1767,20 @@ function quiz(id){
 
 function result(id,onlyWrong){
   setNav(null);
-  const set=findSet(id),k=set.sub,a=P.ans[id]||{},st=setStat(set),by={};
+  const set=findSet(id),k=set.sub,a=P.ans[id]||{},st=setStat(set),by={},tkpSet=set.qs.some(q=>q.sc);
   set.qs.forEach((q,i)=>{by[q.t]=by[q.t]||{n:0,c:0};by[q.t].n++;if(a[i]===q.k)by[q.t].c++});
   const pct=st.c/st.total,msg=pct>=.8?"Luar biasa!":pct>=.6?"Bagus, tinggal sedikit lagi.":"Tetap semangat, ulangi materinya.";
   const list=set.qs.map((q,i)=>({q,i})).filter(x=>!onlyWrong||a[x.i]!==x.q.k);
   app(`<div class="qbar"><div class="wrap"><div class="qrow"><button class="iconbtn" data-go="#latihan-${k}" aria-label="Kembali">←</button><b>Hasil ${esc(set.title)}</b></div></div></div>
   <main class="wrap">
-  <div class="card big">${ring(pct,COL[k][0],st.pts,110,12)}<div><b style="font-size:20px">${msg}</b><div class="mut">${st.c} benar dari ${st.total} soal · skor ${st.pts}/${st.total*5}${st.n<st.total?` · ${st.total-st.n} belum dijawab`:""}</div></div></div>
+  <div class="card big">${ring(pct,COL[k][0],st.pts,110,12)}<div><b style="font-size:20px">${msg}</b><div class="mut">${tkpSet?`${st.c} pilihan terbaik (skor 5) dari ${st.total} soal`:`${st.c} benar dari ${st.total} soal`} · skor ${st.pts}/${st.total*5}${st.n<st.total?` · ${st.total-st.n} belum dijawab`:""}</div></div></div>
   <div class="card"><b>Per materi</b><div class="rows">${Object.keys(by).map(t=>`<div class="r"><span>${esc(t)}</span><div class="bar"><i style="width:${Math.round(by[t].c/by[t].n*100)}%;background:${by[t].c===by[t].n?"var(--ok)":COL[k][0]}"></i></div><span>${by[t].c}/${by[t].n}</span></div>`).join("")}</div></div>
   <div style="display:flex;gap:10px;margin-bottom:14px"><button class="btn full pri" id="again">Ulangi set</button><button class="btn full" style="background:var(--card);box-shadow:var(--shadow)" data-go="#materi-${k}">Buka materi</button></div>
   <h2>Pembahasan</h2>
   <div class="seg"><button aria-pressed="${!onlyWrong}" id="fAll">Semua soal</button><button aria-pressed="${!!onlyWrong}" id="fWrong">Yang salah saja</button></div>
-  ${list.length?list.map(({q,i})=>`<div class="rv"><div class="qmeta" style="margin-top:0"><span class="tag" style="background:${a[i]===q.k?"var(--okbg)":"var(--badbg)"};color:${a[i]===q.k?"var(--ok)":"var(--bad)"}">Soal ${i+1} · ${a[i]===q.k?"benar":a[i]==null?"kosong":"salah"}</span><span>${esc(q.t)}</span></div>
-  <div class="q">${esc(q.q)}</div>${q.o.map((o,j)=>`<div class="ro ${j===q.k?"key":j===a[i]?"wrong":""}"><b>${L[j]}.</b> ${esc(o)}${j===q.k?" ✓":j===a[i]?" ✗":""}</div>`).join("")}
-  <div class="fb ${a[i]===q.k?"ok":"no"}" style="margin-top:10px"><div class="e" style="margin:0">${esc(q.e)}</div><div class="src">Rujukan: ${esc(q.s)}</div></div></div>`).join(""):`<div class="card empty"><b>Tidak ada jawaban salah.</b><p class="mut">Semua soal di set ini sudah benar.</p></div>`}
+  ${list.length?list.map(({q,i})=>`<div class="rv"><div class="qmeta" style="margin-top:0"><span class="tag" style="background:${a[i]===q.k?"var(--okbg)":"var(--badbg)"};color:${a[i]===q.k?"var(--ok)":"var(--bad)"}">Soal ${i+1} · ${a[i]==null?"kosong":q.sc?"skor "+q.sc[a[i]]:a[i]===q.k?"benar":"salah"}</span><span>${esc(q.t)}</span></div>
+  <div class="q">${esc(q.q)}</div>${q.o.map((o,j)=>`<div class="ro ${j===q.k?"key":j===a[i]?"wrong":""}"><b>${L[j]}.</b> ${esc(o)}${q.sc?` <b style="float:right">${q.sc[j]}</b>`:""}${j===q.k?" ✓":j===a[i]&&!q.sc?" ✗":""}${q.sc&&j===a[i]?" ← jawaban Anda":""}</div>`).join("")}
+  <div class="fb ${a[i]===q.k?"ok":"no"}" style="margin-top:10px"><div class="e" style="margin:0">${esc(q.e)}</div><div class="src">Rujukan: ${esc(q.s)}</div></div></div>`).join(""):`<div class="card empty"><b>Tidak ada jawaban salah.</b><p class="mut">${tkpSet?"Semua soal sudah mendapat skor 5.":"Semua soal di set ini sudah benar."}</p></div>`}
   </main>`);
   $("again").onclick=()=>{P.ans[id]={};P.pos[id]=0;save();go("#soal-"+id)};
   $("fAll").onclick=()=>result(id,false);
@@ -1753,12 +1805,14 @@ function stats(){
   <p class="mut">${FB.user?"Progres tersimpan di perangkat ini dan di akun Google Anda.":TAMU?"Mode tamu: progres tersimpan di browser ini saja.":"Progres tersimpan di browser perangkat ini saja."}</p>
   <button class="btn" style="background:var(--card);box-shadow:var(--shadow)" id="reset">Hapus semua progres</button>
   </main>`);
-  $("reset").onclick=e=>{const b=e.currentTarget;if(b.dataset.c){P={read:{},ans:{},pos:{},days:{},last:null,fs:P.fs,to:{},toHist:{},cfg:CFG};save();stats()}else{b.dataset.c=1;b.textContent="Tekan sekali lagi untuk menghapus"}};
+  $("reset").onclick=e=>{const b=e.currentTarget;if(b.dataset.c){P={read:{},ans:{},pos:{},days:{},last:null,fs:P.fs,to:{},toHist:{},cfg:CFG,profil:P.profil,uid:P.uid};save();stats();toast("Progres belajar dihapus. Profil dan pengaturan tetap.")}else{b.dataset.c=1;b.textContent="Tekan sekali lagi untuk menghapus"}};
 }
 
 document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(!g)return;e.preventDefault();
   pendingOpen=g.dataset.open||null;go(g.dataset.go)});
 addEventListener("hashchange",route);
+/* Bila web dibuka di dua tab, tab ini mengambil progres terbaru dari tab lain agar tidak saling menimpa. */
+addEventListener("storage",e=>{if(e.key!==KEY||!e.newValue)return;try{const o=JSON.parse(e.newValue);if(o&&(o.mt||0)>(P.mt||0)){adoptP(o);if(!GATE)route()}}catch(x){}});
 boot();
 }
 </script>
