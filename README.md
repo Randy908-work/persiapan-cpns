@@ -41,10 +41,18 @@ Di **Settings** > **Pages**, bagian **Build and deployment** > **Source** harus 
 Web memakai **Firebase Authentication** (login Google) dan **Cloud Firestore** (profil dan progres per akun). Paket gratis Spark sudah cukup.
 
 - Konfigurasi ada di bagian atas `index.html`: `const FIREBASE_CONFIG=...`. Nilainya publik, bukan rahasia. Selama `null`, web berjalan tanpa login seperti dulu.
-- Aturan keamanan Firestore ada di `firestore.rules`. Alamat Gmail yang diizinkan sengaja tidak ditulis di repo; ganti `EMAIL_YANG_DIIZINKAN` saat menempelnya di Firebase Console > Firestore Database > Rules.
+- Aturan keamanan Firestore ada di `firestore.rules`. File ini hanya templat: Firebase tidak membacanya dari GitHub. Yang berlaku adalah aturan yang ditempel di Firebase Console. Alamat Gmail yang diizinkan sengaja tidak ditulis di repo; ganti `EMAIL_YANG_DIIZINKAN` saat menempelnya di Firebase Console > Firestore Database > Rules.
 - Di Firebase Console > Authentication > Settings > Authorized domains, tambahkan `randy908-work.github.io`.
 - Data akun tersimpan di dokumen `users/{uid}`: `profil` (nama, email, jenjang, jurusan, instansi) dan `progres` (salinan isi `skd-belajar-v1`). Progres tetap juga disimpan di `localStorage` agar bisa dipakai tanpa internet.
 
 ## Mode tamu (tanpa login)
 
 Siapa pun yang punya link https://randy908-work.github.io/persiapan-cpns/?tamu bisa membuka materi, latihan, tryout, dan Update tanpa login. Di layar login juga ada tombol "Lihat tanpa login". Mode tamu tidak memuat Firebase sama sekali; progres dan profil tamu disimpan di localStorage key `skd-belajar-tamu` (terpisah dari `skd-belajar-v1` milik akun). Keluar lewat Pengaturan > Mode tamu > Keluar mode tamu.
+
+## Passing grade
+
+Nilai ambang batas SKD ada di satu tempat: `const PG=` di `index.html` (tahun, dasar hukum, tautan sumber, jalur umum/cum laude-diaspora/disabilitas-Papua). Ubah hanya setelah dicek ke keputusan MenPAN-RB yang resmi. Saat ini: KepmenPANRB No. 674 Tahun 2026, Lampiran II.
+
+## Uji regresi
+
+`bash tests/jalankan.sh` (butuh Node dan Playwright). Menguji bank soal, mode tamu, latihan, tryout (timer, refresh, jam dimundurkan, waktu habis, hitung skor manual), tampilan HP sampai laptop, serta login dan sinkron memakai Firebase tiruan. Cara menguji aturan Firestore di emulator ada di akhir skrip.
