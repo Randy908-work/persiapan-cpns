@@ -557,11 +557,13 @@ SETS.tkp.push({id:"tkp-gaya-buku",title:"TKP Gaya Buku · Set 1",desc:"5 soal si
 SETS.tkp.forEach(s=>s.qs.forEach(q=>{if(q.sc){const idx=q.sc.map((v,i)=>[v,i]).sort((a,b)=>a[0]-b[0]||b[1]-a[1]);const r=[];idx.forEach(([v,i],k)=>r[i]=k+1);q.sc=r;q.k=r.indexOf(5)}}));
 
 /* ============ STATE ============ */
-const KEY="skd-belajar-v1";
+/* Mode tamu: dibuka lewat link ?tamu atau tombol "Lihat tanpa login". Tanpa akun, progres disimpan terpisah di browser ini saja. */
+const TAMU=(()=>{try{if(new URLSearchParams(location.search).has("tamu"))localStorage.setItem("skd-tamu","1");return localStorage.getItem("skd-tamu")==="1"}catch(e){return /[?&]tamu\b/.test(location.search)}})();
+const KEY=TAMU?"skd-belajar-tamu":"skd-belajar-v1";
 let P={read:{},ans:{},pos:{},days:{},last:null,fs:17};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s)P=Object.assign(P,s)}catch(e){}
 const save=()=>{P.mt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){};syncSoon()};
-const FB={on:typeof FIREBASE_CONFIG==="object"&&!!FIREBASE_CONFIG&&!!FIREBASE_CONFIG.apiKey,user:null,lib:null,timer:null};
+const FB={on:!TAMU&&typeof FIREBASE_CONFIG==="object"&&!!FIREBASE_CONFIG&&!!FIREBASE_CONFIG.apiKey,user:null,lib:null,timer:null};
 let GATE=null; // bila terisi, layar ini menggantikan semua halaman (login / profil wajib)
 let pendingOpen=null;
 const L="ABCDE";
@@ -1060,6 +1062,7 @@ function settings(focus){
   </main>`);
   $("sBack").onclick=()=>history.length>1?history.back():go("#beranda");
   if($("aOut"))$("aOut").onclick=()=>logout(false);
+  if($("tOut"))$("tOut").onclick=()=>masukTamu(false);
   const upd=()=>{save();applyCfg()};
   document.querySelectorAll("[data-font]").forEach(b=>b.onclick=()=>{CFG.font=b.dataset.font;upd();settings()});
   document.querySelectorAll("[data-color]").forEach(b=>b.onclick=()=>{CFG.color=b.dataset.color;upd();settings()});
@@ -1181,9 +1184,12 @@ function loginScreen(err){
     <h1>Belajar SKD CPNS</h1>
     <p class="mut" style="font-size:16px;margin:0 0 24px">Ringkasan materi, latihan soal, dan tryout TWK, TIU, TKP. Masuk dulu supaya progres tersimpan di akun dan bisa dibuka di HP maupun laptop.</p>
     <button class="btn gbtn full" id="gIn">${GLOGO}<span>Masuk dengan Google</span></button>
+    <button class="btn full" id="gTamu" style="margin-top:10px;background:var(--card);box-shadow:var(--shadow)">Lihat tanpa login (mode tamu)</button>
     ${err?`<p class="err">${esc(err)}</p>`:""}
-    <p class="mut small">Yang disimpan hanya nama, email, profil pendidikan, dan progres belajar Anda. Data tidak dibagikan ke siapa pun.</p>
+    <p class="mut small">Mode tamu bisa membuka materi, latihan, dan tryout. Progres tamu hanya tersimpan di browser ini.</p>
+    <p class="mut small" style="margin-top:6px">Yang disimpan hanya nama, email, profil pendidikan, dan progres belajar Anda. Data tidak dibagikan ke siapa pun.</p>
   </main>`);
+  $("gTamu").onclick=()=>masukTamu(true);
   $("gIn").onclick=async e=>{
     const b=e.currentTarget;b.disabled=true;
     try{const {Au,auth}=await fbLoad();await Au.signInWithPopup(auth,new Au.GoogleAuthProvider())}
@@ -1201,6 +1207,10 @@ function deniedScreen(){
     <p class="mut" style="font-size:16px">Akun <b>${esc(FB.user&&FB.user.email||"")}</b> tidak punya akses ke web belajar ini. Masuk dengan akun Google lain.</p>
     <button class="btn pri full" id="gOut">Ganti akun</button></main>`);
   $("gOut").onclick=()=>logout(true);
+}
+function masukTamu(on){
+  try{if(on)localStorage.setItem("skd-tamu","1");else localStorage.removeItem("skd-tamu")}catch(e){}
+  location.replace(location.pathname+(on?"?tamu":"")+(on?location.hash:""));
 }
 async function logout(force){
   if(!force){
@@ -1223,7 +1233,7 @@ function profil(wajib){
   <main class="wrap${wajib?" auth left":""}">
     ${wajib?`<h1>Lengkapi profil</h1><p class="mut" style="font-size:16px;margin:0 0 8px">Sekali saja. Bisa diubah nanti di Pengaturan.</p>`:""}
     <div class="card">
-      <div class="acc">${p.foto?`<img src="${esc(p.foto)}" alt="" referrerpolicy="no-referrer">`:""}<div><b>${esc(FB.user&&FB.user.email||p.email||"")}</b><span class="mut">Akun Google</span></div></div>
+      <div class="acc">${p.foto?`<img src="${esc(p.foto)}" alt="" referrerpolicy="no-referrer">`:""}<div><b>${TAMU?"Mode tamu":esc(FB.user&&FB.user.email||p.email||"")}</b><span class="mut">${TAMU?"Profil hanya tersimpan di browser ini":"Akun Google"}</span></div></div>
       <label class="fl" for="pNama">Nama</label><input class="in" id="pNama" maxlength="60" value="${esc(p.nama)}" autocomplete="name">
       <label class="fl">Pendidikan terakhir</label>
       <div class="chips" id="pJen">${JENJANG.map(j=>`<button class="ch" data-j="${j}" aria-pressed="${jenjang===j}">${j}</button>`).join("")}</div>
@@ -1261,12 +1271,16 @@ function profil(wajib){
     const b=$("pSave");b.disabled=true;b.textContent="Menyimpan...";
     const ok=await syncNow();
     if(!ok&&online()&&FB.user){b.disabled=false;b.textContent="Simpan profil";const e=$("pErr");e.textContent="Gagal menyimpan ke akun. Periksa koneksi lalu coba lagi.";e.classList.remove("hide");return}
-    toast(ok?"Profil disimpan":"Profil disimpan di perangkat. Dikirim ke akun saat online.");
+    toast(ok||TAMU?"Profil disimpan":"Profil disimpan di perangkat. Dikirim ke akun saat online.");
     if(wajib){GATE=null;go("#beranda")}else history.length>1?history.back():go("#pengaturan")};
   if($("pBack"))$("pBack").onclick=()=>history.length>1?history.back():go("#pengaturan");
   if($("pOut"))$("pOut").onclick=()=>logout(true);
 }
 function akunCard(){
+  if(TAMU)return `<h2 style="margin-top:8px">Mode tamu</h2><div class="card">
+    <p style="margin:0">Anda membuka web ini tanpa login. Progres dan profil hanya tersimpan di browser ini dan tidak terhubung ke akun mana pun.</p>
+    <div class="chips" style="margin-top:12px"><button class="ch" data-go="#profil">${(P.profil||{}).jenjang?"Ubah profil":"Isi jurusan (untuk cek formasi)"}</button><button class="ch" id="tOut">Keluar mode tamu</button></div>
+  </div>`;
   if(!FB.on||!FB.user)return "";
   const p=P.profil||{};
   return `<h2 style="margin-top:8px">Akun</h2><div class="card">
@@ -1557,7 +1571,7 @@ function formasiPage(){
   <main class="wrap">
     <div class="card"><span class="mut">Profil Anda</span><b style="display:block">${esc(prof.jenjang||"-")}${prof.jurusan?" · "+esc([prof.jurusan,prof.jurusan2].filter(Boolean).join(" + ")):""}</b>${prof.prodi?`<span class="mut">Prodi di ijazah: ${esc(prof.prodi)}${prof.setara?" (disetarakan)":""}</span>`:""}
       <p class="mut" style="margin:6px 0 0">Instansi yang dipantau: ${Object.keys(FORMASI.instansi).join(", ")}.</p>
-      <div class="chips" style="margin-top:10px"><button class="ch" aria-pressed="${!all}" data-fall="0">Yang cocok</button><button class="ch" aria-pressed="${all}" data-fall="1">Semua formasi</button>${FB.user?`<button class="ch" data-go="#profil">Ubah jurusan</button>`:""}</div></div>
+      <div class="chips" style="margin-top:10px"><button class="ch" aria-pressed="${!all}" data-fall="0">Yang cocok</button><button class="ch" aria-pressed="${all}" data-fall="1">Semua formasi</button>${FB.user||TAMU?`<button class="ch" data-go="#profil">${prof.jenjang?"Ubah jurusan":"Isi jurusan"}</button>`:""}</div></div>
     ${ins.map(k=>{const I=FORMASI.instansi[k];return `<h2>${esc(I.nama)}</h2>
       ${show.filter(x=>x.f.ins===k).map(x=>`<div class="card fitem"><div class="fhead"><b>${esc(x.f.jab)}${x.f.unit?` <span class="mut">· ${esc(x.f.unit)}</span>`:""}</b>${lbl(x)}</div>
         <p class="mut" style="margin:4px 0 0">${x.f.n.toLocaleString("id-ID")} formasi${x.f.rinci?` (${esc(x.f.rinci)})`:""}</p>
@@ -1587,7 +1601,7 @@ function route(){
   else if(h==="pengaturan") settings();
   else if(h==="pengaturan-kartu") settings("kartu");
   else if(h==="statistik") stats();
-  else if(h==="profil"&&FB.user) profil(false);
+  else if(h==="profil"&&(FB.user||TAMU)) profil(false);
   else if(h==="formasi") formasiPage();
   else home();
   window.scrollTo(0,0);
@@ -1610,6 +1624,7 @@ function home(){
     <div class="hello"><div><small>${esc(CFG.hello)}</small><b>${esc(CFG.name===DEF_CFG.name&&P.profil&&P.profil.nama?P.profil.nama.split(" ")[0]:CFG.name)}</b></div><div style="display:flex;gap:8px;align-items:center"><span class="chip">${FLAME}${s} hari</span><button class="iconbtn" data-go="#pengaturan" aria-label="Pengaturan" style="background:rgba(255,255,255,.18);color:#fff;box-shadow:none">${GEAR}</button></div></div>
   </div></header>
   <main class="wrap lift">
+  ${TAMU?`<div class="card" style="display:flex;gap:10px;align-items:center;justify-content:space-between"><span><b>Mode tamu</b><span class="mut" style="display:block">Progres hanya tersimpan di browser ini.</span></span><button class="ch" data-go="#pengaturan" style="flex:none">Detail</button></div>`:""}
     <div class="card target">${ring(t/TGT(),"var(--brand)",Math.min(t,99)+"/"+TGT())}<div class="txt"><b>${t>=TGT()?"Target hari ini tercapai!":"Target harian"}</b><span>${t>=TGT()?"Mantap. Tambah lagi kalau masih kuat.":`Jawab ${TGT()} soal hari ini. Sisa ${TGT()-t} soal.`}</span></div></div>
     <button class="alert" data-go="#update"><div><b>${daysTo(DL_DAFTAR)>0?`Pendaftaran CPNS 2026 tutup ${daysTo(DL_DAFTAR)} hari lagi`:`SKD CPNS 2026 dimulai ${Math.max(0,daysTo(DL_SKD))} hari lagi`}</b><small>${(()=>{const m=(P.profil||{}).jenjang?formasiSaya():null;return m?`${m.length} jabatan, ${m.reduce((a,x)=>a+x.f.n,0).toLocaleString("id-ID")} formasi untuk jurusan Anda. Lihat Update.`:"BPK membuka 952 formasi. Lihat Update Terkini."})()}</small></div><span class="go" style="margin-left:auto;flex:none;width:36px;height:36px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center">${CHEV}</span></button>
     ${cont}
@@ -1735,7 +1750,7 @@ function stats(){
   <div class="card"><b>Akurasi per materi</b><span class="mut"> · terlemah di atas</span>
   ${keys.length?`<div class="rows">${keys.map(t=>{const v=A.by[t],p=v.c/v.n;return `<div class="r"><span>${esc(t)}</span><div class="bar"><i style="width:${Math.round(p*100)}%;background:${p>=.8?"var(--ok)":p>=.6?"var(--tkp)":"var(--bad)"}"></i></div><span>${v.c}/${v.n}</span></div>`}).join("")}</div>`:`<p class="mut">Belum ada data. Kerjakan satu set latihan dulu.</p>`}</div>
   <div class="card"><b>Materi dibaca</b><div class="rows">${Object.keys(SUB).map(k=>{const r=readCount(k),n=SUB[k].sections.length;return `<div class="r"><span>${SUB[k].code}</span><div class="bar"><i style="width:${Math.round(r/n*100)}%;background:${COL[k][0]}"></i></div><span>${r}/${n}</span></div>`}).join("")}</div></div>
-  <p class="mut">${FB.user?"Progres tersimpan di perangkat ini dan di akun Google Anda.":"Progres tersimpan di browser perangkat ini saja."}</p>
+  <p class="mut">${FB.user?"Progres tersimpan di perangkat ini dan di akun Google Anda.":TAMU?"Mode tamu: progres tersimpan di browser ini saja.":"Progres tersimpan di browser perangkat ini saja."}</p>
   <button class="btn" style="background:var(--card);box-shadow:var(--shadow)" id="reset">Hapus semua progres</button>
   </main>`);
   $("reset").onclick=e=>{const b=e.currentTarget;if(b.dataset.c){P={read:{},ans:{},pos:{},days:{},last:null,fs:P.fs,to:{},toHist:{},cfg:CFG};save();stats()}else{b.dataset.c=1;b.textContent="Tekan sekali lagi untuk menghapus"}};
