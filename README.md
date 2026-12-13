@@ -44,3 +44,7 @@ Web memakai **Firebase Authentication** (login Google) dan **Cloud Firestore** (
 - Aturan keamanan Firestore ada di `firestore.rules`. Alamat Gmail yang diizinkan sengaja tidak ditulis di repo; ganti `EMAIL_YANG_DIIZINKAN` saat menempelnya di Firebase Console > Firestore Database > Rules.
 - Di Firebase Console > Authentication > Settings > Authorized domains, tambahkan `randy908-work.github.io`.
 - Data akun tersimpan di dokumen `users/{uid}`: `profil` (nama, email, jenjang, jurusan, instansi) dan `progres` (salinan isi `skd-belajar-v1`). Progres tetap juga disimpan di `localStorage` agar bisa dipakai tanpa internet.
+
+## Mode tamu (tanpa login)
+
+Siapa pun yang punya link https://randy908-work.github.io/persiapan-cpns/?tamu bisa membuka materi, latihan, tryout, dan Update tanpa login. Di layar login juga ada tombol "Lihat tanpa login". Mode tamu tidak memuat Firebase sama sekali; progres dan profil tamu disimpan di localStorage key `skd-belajar-tamu` (terpisah dari `skd-belajar-v1` milik akun). Keluar lewat Pengaturan > Mode tamu > Keluar mode tamu.
