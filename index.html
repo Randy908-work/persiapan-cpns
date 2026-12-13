@@ -201,6 +201,7 @@ input[type=range]{width:100%;accent-color:var(--brand);min-height:44px}
 .acc img{width:44px;height:44px;border-radius:50%;flex:none}
 .acc b{display:block}
 select.in{appearance:auto}
+.chkrow{display:flex;gap:10px;align-items:flex-start;margin-top:10px;font-size:14px;font-weight:600;cursor:pointer}.chkrow input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:var(--brand)}
 .fcard small{display:block}.fcard b{display:block;font-size:17px}
 .fhead{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
 .tagc{flex:none;font-size:12px;font-weight:700;border-radius:99px;padding:3px 10px}
@@ -1233,7 +1234,8 @@ function profil(wajib){
         <select class="in" id="pJur2"><option value="">Tidak ada</option>${opt2}</select>
         <label class="fl" for="pProdi">Nama prodi persis di ijazah <span class="mut">(tidak wajib)</span></label>
         <input class="in" id="pProdi" maxlength="80" placeholder="Misalnya Ilmu Politik dan Pemerintahan" value="${esc(p.prodi||"")}">
-        <p class="mut" style="margin:6px 0 0">Formasi CPNS mencocokkan nama prodi di ijazah. Bila nama prodi Anda berbeda dari bidang di atas, formasi akan ditandai "Mungkin cocok" agar dicek ulang.</p>
+        <label class="chkrow"><input type="checkbox" id="pSetara" ${p.setara?"checked":""}> <span>Prodi saya sudah resmi disetarakan dengan bidang di atas</span></label>
+        <p class="mut" style="margin:6px 0 0">Formasi CPNS mencocokkan nama prodi di ijazah. Bila nama prodi berbeda dari bidang di atas dan belum disetarakan, formasi ditandai "Mungkin cocok" agar dicek ulang.</p>
       </div>
       <label class="fl" for="pIns">Instansi tujuan <span class="mut">(tidak wajib)</span></label><input class="in" id="pIns" maxlength="60" placeholder="Misalnya BPK" value="${esc(p.instansi||"")}">
       <p class="err hide" id="pErr"></p>
@@ -1245,7 +1247,7 @@ function profil(wajib){
     const ada=sar||jenjang==="D3";
     const jurusan=!ada?"":(jur==="__lain"?$("pJurL").value.trim():jur);
     const j2=ada?$("pJur2").value:"";
-    return {nama,jenjang,jurusan,jurusan2:j2&&j2!==jurusan?j2:"",prodi:ada?$("pProdi").value.trim():"",instansi:$("pIns").value.trim()}};
+    return {nama,jenjang,jurusan,jurusan2:j2&&j2!==jurusan?j2:"",prodi:ada?$("pProdi").value.trim():"",setara:ada&&$("pSetara").checked,instansi:$("pIns").value.trim()}};
   const check=()=>{const v=val();$("pSave").disabled=!profilOk(v)};
   document.querySelectorAll("#pJen [data-j]").forEach(b=>b.onclick=()=>{jenjang=b.dataset.j;
     document.querySelectorAll("#pJen [data-j]").forEach(x=>x.setAttribute("aria-pressed",x===b));
@@ -1523,7 +1525,7 @@ function cocokFormasi(f,prof){
   f.pend.forEach(p=>{if(jenjangPend(p)!==jenjang)return;const n=jnorm(p);
     if(prodi&&prodi===n){const v=ringkas||tinggi?1:2;if(v>best||(v===best&&beda)){best=v;hit=p;beda=false}return}
     mine.forEach(m=>{let v=0;if(m===n||inGroup(JUR_SAMA,m,n))v=2;else if(inGroup(JUR_MIRIP,m,n))v=1;
-      const lain=v>0&&prodi&&prodi!==m&&!inGroup(JUR_SAMA,prodi,m);
+      const lain=v>0&&prodi&&!prof.setara&&prodi!==m&&!inGroup(JUR_SAMA,prodi,m);
       if(v===2&&(custom||tinggi||ringkas||lain||String(prof.jurusan).includes("/")))v=1;
       if(v>best){beda=!!lain}
       if(v>best||(v===best&&v>0&&/^S-?1/i.test(p)&&!/^S-?1/i.test(hit))){best=v;hit=p}})});
@@ -1552,7 +1554,7 @@ function formasiPage(){
   const lbl=x=>x.v===2?`<span class="tagc ok">Cocok</span>`:x.v===1?`<span class="tagc maybe">Mungkin cocok</span>`:`<span class="tagc no">Tidak sesuai jurusan</span>`;
   app(`<div class="qbar"><div class="wrap"><div class="qrow"><button class="iconbtn" id="fBack" aria-label="Kembali">←</button><b style="font-size:18px">Formasi sesuai jurusan</b></div></div></div>
   <main class="wrap">
-    <div class="card"><span class="mut">Profil Anda</span><b style="display:block">${esc(prof.jenjang||"-")}${prof.jurusan?" · "+esc([prof.jurusan,prof.jurusan2].filter(Boolean).join(" + ")):""}</b>${prof.prodi?`<span class="mut">Prodi di ijazah: ${esc(prof.prodi)}</span>`:""}
+    <div class="card"><span class="mut">Profil Anda</span><b style="display:block">${esc(prof.jenjang||"-")}${prof.jurusan?" · "+esc([prof.jurusan,prof.jurusan2].filter(Boolean).join(" + ")):""}</b>${prof.prodi?`<span class="mut">Prodi di ijazah: ${esc(prof.prodi)}${prof.setara?" (disetarakan)":""}</span>`:""}
       <p class="mut" style="margin:6px 0 0">Instansi yang dipantau: ${Object.keys(FORMASI.instansi).join(", ")}.</p>
       <div class="chips" style="margin-top:10px"><button class="ch" aria-pressed="${!all}" data-fall="0">Yang cocok</button><button class="ch" aria-pressed="${all}" data-fall="1">Semua formasi</button>${FB.user?`<button class="ch" data-go="#profil">Ubah jurusan</button>`:""}</div></div>
     ${ins.map(k=>{const I=FORMASI.instansi[k];return `<h2>${esc(I.nama)}</h2>
