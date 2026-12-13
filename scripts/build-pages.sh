@@ -25,7 +25,7 @@ awk '
     done=1; next
   }
   /<\/body>/ && !sw {
-    print "<script>if(\"serviceWorker\" in navigator&&location.protocol===\"https:\")navigator.serviceWorker.register(\"sw.js\").catch(()=>{})</script>"
+    print "<script>if(\"serviceWorker\" in navigator&&location.protocol===\"https:\"){if(navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener(\"controllerchange\",()=>location.reload(),{once:true});navigator.serviceWorker.register(\"sw.js\",{updateViaCache:\"none\"}).catch(()=>{})}</script>"
     sw=1
   }
   { print }
