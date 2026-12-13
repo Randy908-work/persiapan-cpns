@@ -191,6 +191,16 @@ textarea.in{resize:vertical;line-height:1.5}
 .two{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr);gap:8px;margin-bottom:8px}
 input[type=range]{width:100%;accent-color:var(--brand);min-height:44px}
 .hide{display:none!important}
+.auth{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding-top:32px;padding-bottom:32px;max-width:440px}
+.auth.left{text-align:left;align-items:stretch;justify-content:flex-start}
+.auth .logo{width:72px;height:72px;border-radius:22px;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:800;font-size:22px;letter-spacing:.5px;margin-bottom:12px}
+.auth .small{font-size:13px;margin-top:18px}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--card);border:2px solid var(--line);box-shadow:var(--shadow)}
+.err{color:var(--bad);background:var(--badbg);border-radius:12px;padding:10px 12px;font-size:14px;margin:12px 0 0}
+.acc{display:flex;gap:12px;align-items:center}
+.acc img{width:44px;height:44px;border-radius:50%;flex:none}
+.acc b{display:block}
+select.in{appearance:auto}
 :focus-visible{outline:3px solid var(--tiu);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -205,6 +215,13 @@ input[type=range]{width:100%;accent-color:var(--brand);min-height:44px}
 <button data-go="#update" data-n="update"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h13v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v10a2 2 0 0 1-2 2M8 9h5M8 13h5M8 17h3"/></svg>Update</button>
 </div></nav>
 
+<script>
+/* ============ KONFIGURASI FIREBASE (LOGIN GOOGLE) ============
+   Tempel isi firebaseConfig dari Firebase Console (Setelan proyek > Aplikasi Anda > Web) di sini.
+   Nilai ini memang publik (bukan rahasia). Keamanan data diatur oleh aturan Firestore (firestore.rules).
+   Selama masih null, web berjalan seperti dulu tanpa login. */
+const FIREBASE_CONFIG=null;
+</script>
 <script>
 {
 /* ============ KONTEN MATERI ============ */
@@ -531,7 +548,9 @@ SETS.tkp.forEach(s=>s.qs.forEach(q=>{if(q.sc){const idx=q.sc.map((v,i)=>[v,i]).s
 const KEY="skd-belajar-v1";
 let P={read:{},ans:{},pos:{},days:{},last:null,fs:17};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s)P=Object.assign(P,s)}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
+const save=()=>{P.mt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){};syncSoon()};
+const FB={on:typeof FIREBASE_CONFIG==="object"&&!!FIREBASE_CONFIG&&!!FIREBASE_CONFIG.apiKey,user:null,lib:null,timer:null};
+let GATE=null; // bila terisi, layar ini menggantikan semua halaman (login / profil wajib)
 let pendingOpen=null;
 const L="ABCDE";
 const COL={twk:["var(--twk)","var(--twkbg)"],tiu:["var(--tiu)","var(--tiubg)"],tkp:["var(--tkp)","var(--tkpbg)"]};
@@ -976,6 +995,7 @@ function settings(focus){
   const cards=allCards();
   app(`<div class="qbar"><div class="wrap"><div class="qrow"><button class="iconbtn" id="sBack" aria-label="Kembali">←</button><b style="font-size:18px">Pengaturan</b></div></div></div>
   <main class="wrap">
+  ${akunCard()}
   <h2 style="margin-top:8px">Tampilan</h2>
   <div class="card">
     <label class="fl">Jenis huruf</label>
@@ -1004,6 +1024,7 @@ function settings(focus){
   <div class="sheet hide" id="ed"><div class="in" style="max-height:90vh;overflow:auto" id="edIn"></div></div>
   </main>`);
   $("sBack").onclick=()=>history.length>1?history.back():go("#beranda");
+  if($("aOut"))$("aOut").onclick=()=>logout(false);
   const upd=()=>{save();applyCfg()};
   document.querySelectorAll("[data-font]").forEach(b=>b.onclick=()=>{CFG.font=b.dataset.font;upd();settings()});
   document.querySelectorAll("[data-color]").forEach(b=>b.onclick=()=>{CFG.color=b.dataset.color;upd();settings()});
@@ -1054,9 +1075,190 @@ function editor(id){
     save();toast("Kartu disimpan");settings("kartu")};
 }
 
+/* ============ AKUN: LOGIN GOOGLE (FIREBASE) DAN PROFIL ============ */
+const FB_VER="13.5.0";
+const JENJANG=["SMA/SMK","D3","D4/S1","S2","S3"];
+const SARJANA=["D4/S1","S2","S3"];
+const JURUSAN=["Akuntansi","Manajemen","Ilmu Ekonomi / Ekonomi Pembangunan","Ilmu Hukum","Administrasi Negara / Publik","Ilmu Pemerintahan","Teknik Informatika / Ilmu Komputer","Sistem Informasi","Statistika","Matematika","Teknik Sipil","Teknik Industri","Teknik Elektro","Psikologi","Ilmu Komunikasi","Hubungan Internasional","Sastra / Bahasa Inggris","Pendidikan","Kesehatan Masyarakat","Pertanian"];
+const GLOGO='<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+const profilOk=p=>!!(p&&p.nama&&JENJANG.includes(p.jenjang)&&(!SARJANA.includes(p.jenjang)||p.jurusan));
+const online=()=>navigator.onLine!==false;
+
+async function fbLoad(){
+  if(FB.lib)return FB.lib;
+  const u="https://www.gstatic.com/firebasejs/"+FB_VER+"/";
+  const [A,Au,F]=await Promise.all([import(u+"firebase-app.js"),import(u+"firebase-auth.js"),import(u+"firebase-firestore.js")]);
+  const fa=A.initializeApp(FIREBASE_CONFIG);
+  FB.lib={Au,F,auth:Au.getAuth(fa),db:F.getFirestore(fa)};
+  return FB.lib;
+}
+function adoptP(obj){ // ganti seluruh progres dengan data dari akun, tanpa memutus objek CFG
+  const cfg=Object.assign({},DEF_CFG,obj.cfg||{});
+  P=Object.assign({read:{},ans:{},pos:{},days:{},last:null,fs:17},obj);
+  P.to=P.to||{};P.toHist=P.toHist||{};
+  Object.keys(CFG).forEach(k=>delete CFG[k]);Object.assign(CFG,cfg);P.cfg=CFG;
+  try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}
+  applyCfg();
+}
+function syncSoon(){if(!FB.user)return;clearTimeout(FB.timer);FB.timer=setTimeout(syncNow,3000)}
+async function syncNow(){
+  clearTimeout(FB.timer);
+  if(!FB.user||!FB.lib||!online())return false;
+  const {F,db}=FB.lib;
+  try{
+    const prof=Object.assign({},P.profil,{email:FB.user.email||""});
+    await F.setDoc(F.doc(db,"users",FB.user.uid),{profil:prof,progres:JSON.stringify(P),mt:P.mt||Date.now(),diperbarui:F.serverTimestamp()},{merge:true});
+    return true;
+  }catch(e){console.warn("sync",e);return false}
+}
+addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")syncNow()});
+addEventListener("online",syncSoon);
+
+/* Ambil data akun dan gabungkan dengan progres di perangkat ini (yang lebih baru menang). */
+async function pullAccount(u){
+  const {F,db}=FB.lib;
+  let snap;
+  try{snap=await F.getDoc(F.doc(db,"users",u.uid))}
+  catch(e){if(e&&e.code==="permission-denied")return "ditolak";return "offline"}
+  const local=JSON.parse(JSON.stringify(P));
+  const sameUser=!local.uid||local.uid===u.uid;
+  const d=snap.exists()?snap.data():null;
+  let remote=null;if(d){try{remote=JSON.parse(d.progres||"null")}catch(e){}}
+  if(remote&&(!sameUser||!local.mt||(d.mt||0)>local.mt)){adoptP(remote);FB.changed=true}
+  else if(!sameUser){adoptP({});FB.changed=true}
+  if(!profilOk(P.profil)&&d&&profilOk(d.profil)){P.profil=Object.assign({},d.profil);FB.changed=true}
+  P.uid=u.uid;
+  P.profil=P.profil||{};
+  if(!P.profil.nama)P.profil.nama=u.displayName||"";
+  P.profil.email=u.email||"";
+  if(P.profil.foto!==u.photoURL)P.profil.foto=u.photoURL||"";
+  try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}
+  if(!d||(P.mt||0)>(d.mt||0)){const ok=await syncNow();if(!ok&&!d)return "ditolak"}
+  return "ok";
+}
+
+function splash(msg){setNav(null);app(`<main class="wrap auth"><div class="logo">SKD</div><p class="mut">${esc(msg||"Memuat...")}</p></main>`)}
+function loginScreen(err){
+  setNav(null);
+  app(`<main class="wrap auth">
+    <div class="logo">SKD</div>
+    <h1>Belajar SKD CPNS</h1>
+    <p class="mut" style="font-size:16px;margin:0 0 24px">Ringkasan materi, latihan soal, dan tryout TWK, TIU, TKP. Masuk dulu supaya progres tersimpan di akun dan bisa dibuka di HP maupun laptop.</p>
+    <button class="btn gbtn full" id="gIn">${GLOGO}<span>Masuk dengan Google</span></button>
+    ${err?`<p class="err">${esc(err)}</p>`:""}
+    <p class="mut small">Yang disimpan hanya nama, email, profil pendidikan, dan progres belajar Anda. Data tidak dibagikan ke siapa pun.</p>
+  </main>`);
+  $("gIn").onclick=async e=>{
+    const b=e.currentTarget;b.disabled=true;
+    try{const {Au,auth}=await fbLoad();await Au.signInWithPopup(auth,new Au.GoogleAuthProvider())}
+    catch(x){b.disabled=false;const c=x&&x.code||"";
+      if(c==="auth/popup-closed-by-user"||c==="auth/cancelled-popup-request")return;
+      loginScreen(c==="auth/popup-blocked"?"Jendela login diblokir browser. Izinkan popup untuk situs ini, lalu coba lagi.":
+        c==="auth/network-request-failed"||!online()?"Tidak ada koneksi internet. Sambungkan internet lalu coba lagi.":
+        c==="auth/unauthorized-domain"?"Alamat situs ini belum diizinkan di pengaturan Firebase (Authorized domains).":
+        "Gagal masuk ("+(c||"kesalahan tidak dikenal")+"). Coba lagi.")}
+  };
+}
+function deniedScreen(){
+  setNav(null);
+  app(`<main class="wrap auth"><div class="logo">SKD</div><h1>Akun belum diizinkan</h1>
+    <p class="mut" style="font-size:16px">Akun <b>${esc(FB.user&&FB.user.email||"")}</b> tidak punya akses ke web belajar ini. Masuk dengan akun Google lain.</p>
+    <button class="btn pri full" id="gOut">Ganti akun</button></main>`);
+  $("gOut").onclick=()=>logout(true);
+}
+async function logout(force){
+  if(!force){
+    if(!online()){toast("Sambungkan internet dulu supaya progres tersimpan sebelum keluar");return}
+    if(!await syncNow()){toast("Progres belum tersimpan ke akun. Coba lagi.");return}
+  }
+  try{await FB.lib.Au.signOut(FB.lib.auth)}catch(e){}
+  try{localStorage.removeItem(KEY)}catch(e){}
+  location.hash="";location.reload();
+}
+
+/* Formulir profil. wajib=true: dipakai sebagai gerbang sebelum masuk aplikasi. */
+function profil(wajib){
+  setNav(null);
+  const p=Object.assign({nama:"",jenjang:"",jurusan:"",instansi:""},P.profil||{});
+  const inList=JURUSAN.includes(p.jurusan);
+  let jenjang=p.jenjang,jur=p.jurusan?(inList?p.jurusan:"__lain"):"";
+  app(`${wajib?"":`<div class="qbar"><div class="wrap"><div class="qrow"><button class="iconbtn" id="pBack" aria-label="Kembali">←</button><b style="font-size:18px">Profil</b></div></div></div>`}
+  <main class="wrap${wajib?" auth left":""}">
+    ${wajib?`<h1>Lengkapi profil</h1><p class="mut" style="font-size:16px;margin:0 0 8px">Sekali saja. Bisa diubah nanti di Pengaturan.</p>`:""}
+    <div class="card">
+      <div class="acc">${p.foto?`<img src="${esc(p.foto)}" alt="" referrerpolicy="no-referrer">`:""}<div><b>${esc(FB.user&&FB.user.email||p.email||"")}</b><span class="mut">Akun Google</span></div></div>
+      <label class="fl" for="pNama">Nama</label><input class="in" id="pNama" maxlength="60" value="${esc(p.nama)}" autocomplete="name">
+      <label class="fl">Pendidikan terakhir</label>
+      <div class="chips" id="pJen">${JENJANG.map(j=>`<button class="ch" data-j="${j}" aria-pressed="${jenjang===j}">${j}</button>`).join("")}</div>
+      <div id="pJurBox" class="${SARJANA.includes(jenjang)?"":"hide"}">
+        <label class="fl" for="pJur">Jurusan kuliah <span style="color:var(--bad)">*</span></label>
+        <select class="in" id="pJur"><option value="">Pilih jurusan</option>${JURUSAN.map(j=>`<option ${jur===j?"selected":""}>${esc(j)}</option>`).join("")}<option value="__lain" ${jur==="__lain"?"selected":""}>Lainnya (ketik sendiri)</option></select>
+        <input class="in ${jur==="__lain"?"":"hide"}" id="pJurL" style="margin-top:8px" maxlength="80" placeholder="Tulis nama jurusan" value="${esc(inList?"":p.jurusan)}">
+      </div>
+      <label class="fl" for="pIns">Instansi tujuan <span class="mut">(tidak wajib)</span></label><input class="in" id="pIns" maxlength="60" placeholder="Misalnya BPK" value="${esc(p.instansi||"")}">
+      <p class="err hide" id="pErr"></p>
+      <button class="btn pri full" id="pSave" style="margin-top:16px">Simpan profil</button>
+    </div>
+    ${wajib?`<button class="btn full" id="pOut" style="background:var(--card);box-shadow:var(--shadow)">Keluar / ganti akun</button>`:""}
+  </main>`);
+  const val=()=>{const nama=$("pNama").value.trim(),sar=SARJANA.includes(jenjang);
+    const jurusan=!sar?"":(jur==="__lain"?$("pJurL").value.trim():jur);
+    return {nama,jenjang,jurusan,instansi:$("pIns").value.trim()}};
+  const check=()=>{const v=val();$("pSave").disabled=!profilOk(v)};
+  document.querySelectorAll("#pJen [data-j]").forEach(b=>b.onclick=()=>{jenjang=b.dataset.j;
+    document.querySelectorAll("#pJen [data-j]").forEach(x=>x.setAttribute("aria-pressed",x===b));
+    $("pJurBox").classList.toggle("hide",!SARJANA.includes(jenjang));check()});
+  $("pJur").onchange=()=>{jur=$("pJur").value;$("pJurL").classList.toggle("hide",jur!=="__lain");if(jur==="__lain")$("pJurL").focus();check()};
+  ["pNama","pJurL"].forEach(i=>$(i).oninput=check);
+  check();
+  $("pSave").onclick=async()=>{const v=val();if(!profilOk(v))return;
+    P.profil=Object.assign({},P.profil,v);save();
+    const b=$("pSave");b.disabled=true;b.textContent="Menyimpan...";
+    const ok=await syncNow();
+    if(!ok&&online()&&FB.user){b.disabled=false;b.textContent="Simpan profil";const e=$("pErr");e.textContent="Gagal menyimpan ke akun. Periksa koneksi lalu coba lagi.";e.classList.remove("hide");return}
+    toast(ok?"Profil disimpan":"Profil disimpan di perangkat. Dikirim ke akun saat online.");
+    if(wajib){GATE=null;go("#beranda")}else history.length>1?history.back():go("#pengaturan")};
+  if($("pBack"))$("pBack").onclick=()=>history.length>1?history.back():go("#pengaturan");
+  if($("pOut"))$("pOut").onclick=()=>logout(true);
+}
+function akunCard(){
+  if(!FB.on||!FB.user)return "";
+  const p=P.profil||{};
+  return `<h2 style="margin-top:8px">Akun</h2><div class="card">
+    <div class="acc">${p.foto?`<img src="${esc(p.foto)}" alt="" referrerpolicy="no-referrer">`:""}<div><b>${esc(p.nama||"")}</b><span class="mut">${esc(FB.user.email||"")}</span></div></div>
+    <p class="mut" style="margin:10px 0 0">${esc(p.jenjang||"")}${p.jurusan?" · "+esc(p.jurusan):""}${p.instansi?" · tujuan "+esc(p.instansi):""}</p>
+    <div class="chips" style="margin-top:12px"><button class="ch" data-go="#profil">Ubah profil</button><button class="ch" id="aOut" style="color:var(--bad)">Keluar</button></div>
+  </div>`;
+}
+
+async function boot(){
+  if(!FB.on){route();return}
+  const p0=P.profil;
+  // Tampilkan aplikasi langsung bila perangkat ini sudah pernah masuk dan profil lengkap, lalu cek akun di belakang.
+  const fast=!!(P.uid&&profilOk(p0));
+  if(fast)route();else splash();
+  let lib;
+  try{lib=await fbLoad()}
+  catch(e){console.warn("firebase",e);if(fast)return;GATE=()=>loginScreen("Tidak bisa memuat layanan login. Periksa koneksi internet lalu muat ulang halaman.");route();return}
+  let first=true;
+  lib.Au.onAuthStateChanged(lib.auth,async u=>{
+    const wasFirst=first;first=false;
+    FB.user=u;
+    if(!u){GATE=()=>loginScreen();route();return}
+    if(!(wasFirst&&fast))splash("Menyiapkan akun...");
+    const r=await pullAccount(u);
+    if(r==="ditolak"){GATE=deniedScreen;route();return}
+    if(!profilOk(P.profil)){GATE=()=>profil(true);route();return}
+    GATE=null;
+    if(!(wasFirst&&fast)||FB.changed)route();
+    FB.changed=false;
+  });
+}
+
 /* ============ ROUTER ============ */
 function route(){
   clearInterval(tick);
+  if(GATE){GATE();window.scrollTo(0,0);return}
   const h=(location.hash||"#beranda").slice(1);
   let m;
   if(m=h.match(/^(twk|tiu|tkp)(?:-(materi|latihan))?$/)) return go("#"+(m[2]||"materi")+"-"+m[1]);
@@ -1070,6 +1272,7 @@ function route(){
   else if(h==="pengaturan") settings();
   else if(h==="pengaturan-kartu") settings("kartu");
   else if(h==="statistik") stats();
+  else if(h==="profil"&&FB.user) profil(false);
   else home();
   window.scrollTo(0,0);
 }
@@ -1088,7 +1291,7 @@ function home(){
   const subs=Object.keys(SUB).map(k=>{const S=SUB[k],r=readCount(k),n=S.sections.length;
     return `<button class="sub" data-go="#materi-${k}"><span class="ico" style="background:${COL[k][1]};color:${COL[k][0]}">${ICON[k]}</span><b>${S.code}</b><span>${r}/${n} bab dibaca</span><div class="bar" style="width:100%"><i style="width:${Math.round(r/n*100)}%;background:${COL[k][0]}"></i></div></button>`}).join("");
   app(`<header class="top"><div class="wrap">
-    <div class="hello"><div><small>${esc(CFG.hello)}</small><b>${esc(CFG.name)}</b></div><div style="display:flex;gap:8px;align-items:center"><span class="chip">${FLAME}${s} hari</span><button class="iconbtn" data-go="#pengaturan" aria-label="Pengaturan" style="background:rgba(255,255,255,.18);color:#fff;box-shadow:none">${GEAR}</button></div></div>
+    <div class="hello"><div><small>${esc(CFG.hello)}</small><b>${esc(CFG.name===DEF_CFG.name&&P.profil&&P.profil.nama?P.profil.nama.split(" ")[0]:CFG.name)}</b></div><div style="display:flex;gap:8px;align-items:center"><span class="chip">${FLAME}${s} hari</span><button class="iconbtn" data-go="#pengaturan" aria-label="Pengaturan" style="background:rgba(255,255,255,.18);color:#fff;box-shadow:none">${GEAR}</button></div></div>
   </div></header>
   <main class="wrap lift">
     <div class="card target">${ring(t/TGT(),"var(--brand)",Math.min(t,99)+"/"+TGT())}<div class="txt"><b>${t>=TGT()?"Target hari ini tercapai!":"Target harian"}</b><span>${t>=TGT()?"Mantap. Tambah lagi kalau masih kuat.":`Jawab ${TGT()} soal hari ini. Sisa ${TGT()-t} soal.`}</span></div></div>
@@ -1216,7 +1419,7 @@ function stats(){
   <div class="card"><b>Akurasi per materi</b><span class="mut"> · terlemah di atas</span>
   ${keys.length?`<div class="rows">${keys.map(t=>{const v=A.by[t],p=v.c/v.n;return `<div class="r"><span>${esc(t)}</span><div class="bar"><i style="width:${Math.round(p*100)}%;background:${p>=.8?"var(--ok)":p>=.6?"var(--tkp)":"var(--bad)"}"></i></div><span>${v.c}/${v.n}</span></div>`}).join("")}</div>`:`<p class="mut">Belum ada data. Kerjakan satu set latihan dulu.</p>`}</div>
   <div class="card"><b>Materi dibaca</b><div class="rows">${Object.keys(SUB).map(k=>{const r=readCount(k),n=SUB[k].sections.length;return `<div class="r"><span>${SUB[k].code}</span><div class="bar"><i style="width:${Math.round(r/n*100)}%;background:${COL[k][0]}"></i></div><span>${r}/${n}</span></div>`}).join("")}</div></div>
-  <p class="mut">Progres tersimpan di browser perangkat ini saja.</p>
+  <p class="mut">${FB.user?"Progres tersimpan di perangkat ini dan di akun Google Anda.":"Progres tersimpan di browser perangkat ini saja."}</p>
   <button class="btn" style="background:var(--card);box-shadow:var(--shadow)" id="reset">Hapus semua progres</button>
   </main>`);
   $("reset").onclick=e=>{const b=e.currentTarget;if(b.dataset.c){P={read:{},ans:{},pos:{},days:{},last:null,fs:P.fs,to:{},toHist:{},cfg:CFG};save();stats()}else{b.dataset.c=1;b.textContent="Tekan sekali lagi untuk menghapus"}};
@@ -1225,7 +1428,7 @@ function stats(){
 document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(!g)return;e.preventDefault();
   pendingOpen=g.dataset.open||null;go(g.dataset.go)});
 addEventListener("hashchange",route);
-route();
+boot();
 }
 </script>
 </body>

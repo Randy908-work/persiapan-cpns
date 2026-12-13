@@ -16,6 +16,7 @@ Alamat lama di Netlify (https://aquamarine-salmiakki-7d66dc.netlify.app/) masih 
 | `netlify/` | Aset PWA (`manifest.webmanifest`, `sw.js`, ikon) yang dipakai untuk situs. `netlify/index.html` adalah paket lama untuk Netlify. |
 | `scripts/build-pages.sh` | Menyusun folder `_site` untuk GitHub Pages dari `index.html` + aset di `netlify/`. |
 | `.github/workflows/pages.yml` | Workflow yang menayangkan situs ke GitHub Pages setiap ada perubahan di `main`. |
+| `firestore.rules` | Aturan keamanan Firestore untuk login Google (lihat bagian Login Google). |
 | `arsip/index-v1.html` | Cadangan versi 1 (sebelum tampilan gaya aplikasi bimbel). |
 
 Progres belajar disimpan di `localStorage` browser dengan key `skd-belajar-v1`. Jangan ganti key ini atau id set soal agar progres lama tetap terbaca.
@@ -34,3 +35,12 @@ Mencoba hasil susunan di komputer: `bash scripts/build-pages.sh` lalu buka folde
 ### Pengaturan sekali saja
 
 Di **Settings** > **Pages**, bagian **Build and deployment** > **Source** harus berisi **GitHub Actions**.
+
+## Login Google (Firebase), mulai versi 8
+
+Web memakai **Firebase Authentication** (login Google) dan **Cloud Firestore** (profil dan progres per akun). Paket gratis Spark sudah cukup.
+
+- Konfigurasi ada di bagian atas `index.html`: `const FIREBASE_CONFIG=...`. Nilainya publik, bukan rahasia. Selama `null`, web berjalan tanpa login seperti dulu.
+- Aturan keamanan Firestore ada di `firestore.rules`. Alamat Gmail yang diizinkan sengaja tidak ditulis di repo; ganti `EMAIL_YANG_DIIZINKAN` saat menempelnya di Firebase Console > Firestore Database > Rules.
+- Di Firebase Console > Authentication > Settings > Authorized domains, tambahkan `randy908-work.github.io`.
+- Data akun tersimpan di dokumen `users/{uid}`: `profil` (nama, email, jenjang, jurusan, instansi) dan `progres` (salinan isi `skd-belajar-v1`). Progres tetap juga disimpan di `localStorage` agar bisa dipakai tanpa internet.
