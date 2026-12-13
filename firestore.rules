@@ -1,0 +1,20 @@
+rules_version = '2';
+// Aturan keamanan Cloud Firestore untuk web belajar SKD.
+// Tempel di Firebase Console > Firestore Database > Rules, lalu Publikasikan.
+// Ganti EMAIL_YANG_DIIZINKAN dengan alamat Gmail yang boleh memakai web ini
+// (alamat asli sengaja tidak disimpan di repo publik ini).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Setiap akun hanya boleh membaca dan menulis dokumennya sendiri: users/{uid}.
+    match /users/{uid} {
+      allow read, write: if request.auth != null
+        && request.auth.uid == uid
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == "EMAIL_YANG_DIIZINKAN";
+    }
+    // Selain itu semua ditolak.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
