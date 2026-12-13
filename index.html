@@ -201,6 +201,10 @@ input[type=range]{width:100%;accent-color:var(--brand);min-height:44px}
 .acc img{width:44px;height:44px;border-radius:50%;flex:none}
 .acc b{display:block}
 select.in{appearance:auto}
+.fcard small{display:block}.fcard b{display:block;font-size:17px}
+.fhead{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.tagc{flex:none;font-size:12px;font-weight:700;border-radius:99px;padding:3px 10px}
+.tagc.ok{background:var(--okbg);color:var(--ok)}.tagc.maybe{background:var(--tkpbg);color:var(--tkp)}.tagc.no{background:var(--bg);color:var(--mut)}
 :focus-visible{outline:3px solid var(--tiu);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -987,6 +991,7 @@ function updates(){
   const cards=allCards().filter(c=>!c.hidden);
   app(`<header class="top slim"><div class="wrap"><div class="hello"><h1 style="margin:0">Update Terkini</h1><button class="iconbtn" data-go="#pengaturan-kartu" aria-label="Edit kartu" style="background:rgba(255,255,255,.18);color:#fff;box-shadow:none">${GEAR}</button></div><p style="margin-top:6px">Kabar seleksi CPNS 2026 dalam bentuk kartu ringkas. Ketuk ikon roda gigi untuk menambah atau mengubah kartu.</p></div></header>
   <main class="wrap" style="padding-top:14px">
+  ${formasiCard()}
   <div class="seg">${cards.map(u=>`<button data-u="${u.id}">${esc(u.tag)}</button>`).join("")}</div>
   ${cards.map(u=>`<article class="upd" id="u-${u.id}">
     <div class="uhead"><span class="ubrand">${esc(u.tag)}</span>${u.date?`<span class="ubadge">UPDATE ${esc(u.date.toUpperCase())}</span>`:""}</div>
@@ -1086,7 +1091,7 @@ function editor(id){
 const FB_VER="13.5.0";
 const JENJANG=["SMA/SMK","D3","D4/S1","S2","S3"];
 const SARJANA=["D4/S1","S2","S3"];
-const JURUSAN=["Akuntansi","Manajemen","Ilmu Ekonomi / Ekonomi Pembangunan","Ilmu Hukum","Administrasi Negara / Publik","Ilmu Pemerintahan","Teknik Informatika / Ilmu Komputer","Sistem Informasi","Statistika","Matematika","Teknik Sipil","Teknik Industri","Teknik Elektro","Psikologi","Ilmu Komunikasi","Hubungan Internasional","Sastra / Bahasa Inggris","Pendidikan","Kesehatan Masyarakat","Pertanian"];
+const JURUSAN=["Akuntansi","Akuntansi Sektor Publik","Manajemen","Ilmu Ekonomi","Ekonomi Pembangunan","Ilmu Hukum","Administrasi Negara","Administrasi Publik","Administrasi Bisnis","Ilmu Kebijakan Publik","Ilmu Pemerintahan","Ilmu Politik","Ilmu Sosial Politik","Hubungan Internasional","Ilmu Komunikasi","Jurnalistik","Sistem Informasi","Teknik Komputer","Teknik Informatika","Ilmu Komputer","Statistika","Matematika","Teknik Sipil","Teknik Industri","Teknik Lingkungan","Teknik Elektro","Psikologi","Sastra / Bahasa Inggris","Pendidikan","Kesehatan Masyarakat","Pertanian"];
 const GLOGO='<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
 const profilOk=p=>!!(p&&p.nama&&JENJANG.includes(p.jenjang)&&(!SARJANA.includes(p.jenjang)||p.jurusan));
 const online=()=>navigator.onLine!==false;
@@ -1198,7 +1203,7 @@ function profil(wajib){
       <label class="fl">Pendidikan terakhir</label>
       <div class="chips" id="pJen">${JENJANG.map(j=>`<button class="ch" data-j="${j}" aria-pressed="${jenjang===j}">${j}</button>`).join("")}</div>
       <div id="pJurBox" class="${SARJANA.includes(jenjang)?"":"hide"}">
-        <label class="fl" for="pJur">Jurusan kuliah <span style="color:var(--bad)">*</span></label>
+        <label class="fl" for="pJur">Jurusan kuliah sesuai ijazah <span style="color:var(--bad)">*</span></label>
         <select class="in" id="pJur"><option value="">Pilih jurusan</option>${JURUSAN.map(j=>`<option ${jur===j?"selected":""}>${esc(j)}</option>`).join("")}<option value="__lain" ${jur==="__lain"?"selected":""}>Lainnya (ketik sendiri)</option></select>
         <input class="in ${jur==="__lain"?"":"hide"}" id="pJurL" style="margin-top:8px" maxlength="80" placeholder="Tulis nama jurusan" value="${esc(inList?"":p.jurusan)}">
       </div>
@@ -1262,6 +1267,240 @@ async function boot(){
   });
 }
 
+/* ============ DATA FORMASI (diperbarui lewat pull request) ============
+   Sumber: pengumuman resmi instansi. pend = kualifikasi pendidikan persis seperti di pengumuman.
+   Format pend: "S-1 Nama", "D-IV Nama", "D-III Nama". */
+const FORMASI={
+  dicek:"2026-12-13",
+  tutup:"2026-12-21",
+  instansi:{
+    BPK:{nama:"Badan Pemeriksa Keuangan (BPK)",
+      sumber:"Pengumuman 01/B/S.Peng/SETJEN/KPG.02.01/11/2026",
+      url:"https://rekrutmen-asn.bpk.go.id/wp-content/uploads/2026/11/1-S.Peng-Pengumuman-Tentang-Pengadaan-Calon-Pegawai-Negeri-Sipil-Pada-Pelaksana-Badan-Pemeriksa-Keuangan-TA-2026.pdf",
+      syarat:"Usia 18 sampai 35 tahun saat mendaftar. IPK minimal 3,00 dan prodi terakreditasi BAN-PT/LAM saat lulus. Hanya boleh memilih satu jabatan. Penempatan di 4 wilayah (Sumatera, Jawa, Kalimantan, Sulawesi/Maluku/Papua/Bali/Nusa Tenggara). Ambang SKD gabungan 311 (umum)."},
+    BPKP:{nama:"Badan Pengawasan Keuangan dan Pembangunan (BPKP)",
+      sumber:"Lampiran I Pengumuman KP.00.01/PENG-2/SU/02/2026 (salinan)",
+      url:"https://drive.google.com/file/d/1qmEuDlNw5LRYlCzm69VF0zWwOD3Z0tG0/view",
+      syarat:"2.007 formasi. Usia dan IPK minimal tidak tercantum di lampiran yang kami baca: cek pengumuman lengkap BPKP sebelum mendaftar. Hanya boleh memilih satu jabatan di satu instansi."},
+    Kemenkeu:{nama:"Kementerian Keuangan (Kemenkeu)",
+      sumber:"Pengumuman PENG-1/PANREK/2026 (salinan)",
+      url:"https://drive.google.com/file/d/1KFVCpXEJ084VOo7azifRY5IgXkFKmYvO/view",
+      syarat:"Usia maksimal 28 tahun untuk S-1/D-IV dan 25 tahun untuk D-III saat mendaftar. IPK minimal 3,00. Bersedia ditempatkan di seluruh Indonesia. Pendaftaran 29 November sampai 21 Desember 2026. Daftar di sini hanya kebutuhan umum (1.802 formasi); ada 113 formasi khusus (cum laude, disabilitas, Papua). Info resmi: rekrutmen.kemenkeu.go.id."}
+  },
+  list:[
+    {ins:"BPK",jab:"Pemeriksa Ahli Pertama",n:570,pend:["S-1 Akuntansi","D-IV Akuntansi Sektor Publik","S-1 Hukum","S-1 Ilmu Hukum","S-1 Ilmu Ekonomi","S-1 Ekonomi Pembangunan","S-1 Teknik Lingkungan","S-1 Manajemen","S-1 Sistem Informasi","S-1 Teknik Komputer","S-1 Teknik Sipil","S-1 Teknik Industri"],rinci:"564 umum, 6 putra/putri Papua"},
+    {ins:"BPK",jab:"Pengolah Data dan Informasi",n:299,pend:["D-III Akuntansi","D-III Akuntansi Sektor Publik","D-III Manajemen","D-III Administrasi Publik","D-III Administrasi Bisnis","D-III Administrasi Negara"],rinci:"273 umum, 6 putra/putri Papua, 20 disabilitas"},
+    {ins:"BPK",jab:"Pranata Hubungan Masyarakat Ahli Pertama",n:18,pend:["S-1 Jurnalistik","S-1 Ilmu Komunikasi","S-1 Komunikasi"]},
+    {ins:"BPK",jab:"Analis Kebijakan Ahli Pertama",n:10,pend:["S-1 Ilmu Kebijakan Publik","S-1 Ilmu Sosial Politik","S-1 Ilmu Pemerintahan","S-1 Pemerintahan"]},
+    {ins:"BPK",jab:"Analis Hukum Ahli Pertama",n:9,pend:["S-1 Ilmu Hukum","S-1 Hukum"]},
+    {ins:"BPK",jab:"Analis Pengelola Keuangan APBN Ahli Pertama",n:9,pend:["S-1 Akuntansi","D-IV Akuntansi Sektor Publik"]},
+    {ins:"BPK",jab:"Pranata Komputer Ahli Pertama",n:9,pend:["S-1 Sistem Informasi","S-1 Teknik Komputer"]},
+    {ins:"BPK",jab:"Pengelola Pengadaan Barang/Jasa Ahli Pertama",n:7,pend:["S-1 Akuntansi","D-IV Akuntansi Sektor Publik","S-1 Ilmu Hukum","S-1 Hukum"]},
+    {ins:"BPK",jab:"Pranata Keuangan APBN Terampil",n:6,pend:["D-III Akuntansi"]},
+    {ins:"BPK",jab:"Analis Kerja Sama Ahli Pertama",n:5,pend:["S-1 Hubungan Internasional","S-1 Ilmu Politik","S-1 Ilmu Komunikasi"]},
+    {ins:"BPK",jab:"Pranata Komputer Terampil",n:5,pend:["D-III Teknik Komputer"]},
+    {ins:"BPK",jab:"Perancang Perundang-undangan Ahli Pertama",n:2,pend:["S-1 Ilmu Hukum","S-1 Hukum"]},
+    {ins:"BPK",jab:"Pengelola Keprotokolan",n:2,pend:["D-III Ilmu Komunikasi","D-III Komunikasi"]},
+    {ins:"BPK",jab:"Asesor SDM Aparatur Ahli Pertama",n:1,pend:["S-1 Psikologi"]},
+    {ins:"BPKP",jab:"Auditor Ahli Pertama (Rumpun Akuntansi)",n:1050,pend:["D-IV Akuntansi","D-IV Akuntansi Bank Syariah","D-IV Akuntansi dan Perbankan","D-IV Akuntansi Keuangan","D-IV Akuntansi Keuangan Perusahaan","D-IV Akuntansi Keuangan Publik","D-IV Akuntansi Komputer","D-IV Akuntansi Lembaga Keuangan Syariah","D-IV Akuntansi Manajemen","D-IV Akuntansi Perpajakan","D-IV Akuntansi Sektor Publik","D-IV Analisis Keuangan","D-IV Ekonomi","D-IV Ekonomi Akuntansi","D-IV Ekonomi Akuntansi Sektor Publik","D-IV Ekonomi Keuangan","D-IV Ekonomi Pembangunan","D-IV Ekonomi Publik","D-IV Ekonomi Syariah","D-IV Ekonomi Terapan","D-IV Ekonomi, Keuangan, dan Perbankan","D-IV Ilmu Akuntansi","D-IV Ilmu Ekonomi","D-IV Ilmu Ekonomi dan Studi Pembangunan","D-IV Ilmu Ekonomi Manajemen","D-IV Keuangan Daerah","D-IV Komputer Akuntansi","D-IV Komputerisasi Akuntansi","D-IV Perbankan dan Keuangan Digital","S-1 Akuntansi","S-1 Akuntansi dan Perbankan","S-1 Akuntansi Ekonomi","S-1 Akuntansi Islam","S-1 Akuntansi Keuangan","S-1 Akuntansi Keuangan Publik","S-1 Akuntansi Komputer","S-1 Akuntansi Lembaga Keuangan Syariah","S-1 Akuntansi Manajemen","S-1 Akuntansi Manajemen Pemerintahan","S-1 Akuntansi Manajemen Perpajakan","S-1 Akuntansi Manajerial","S-1 Akuntansi Negara","S-1 Akuntansi Perpajakan","S-1 Akuntansi Sektor Publik","S-1 Akuntansi Syariah","S-1 Ekonomi Akuntansi","S-1 Ekonomi Pembangunan","S-1 Ekonomi Syariah","S-1 Ilmu Akuntansi","S-1 Komputer Akuntansi","S-1 Komputerisasi Akuntansi","S-1 Sistem Informasi Akuntansi"]},
+    {ins:"BPKP",jab:"Auditor Ahli Pertama (Rumpun Manajemen)",n:150,pend:["D-IV Ekonomi Manajemen","D-IV Ilmu Manajemen","D-IV Manajemen","D-IV Manajemen Akuntansi","D-IV Manajemen Aset","D-IV Manajemen Bisnis","D-IV Manajemen Bisnis Internasional","D-IV Manajemen Keuangan","D-IV Manajemen Keuangan dan Perbankan","D-IV Manajemen Keuangan Negara","D-IV Manajemen Keuangan Sektor Publik","S-1 Bisnis dan Manajemen","S-1 Ekonomi Manajemen","S-1 Ilmu Manajemen","S-1 Manajemen","S-1 Manajemen Akuntansi","S-1 Manajemen Aset","S-1 Manajemen Bisnis","S-1 Manajemen Bisnis Internasional","S-1 Manajemen Bisnis Syariah","S-1 Manajemen Ekonomi","S-1 Manajemen Keuangan","S-1 Manajemen Keuangan dan Perbankan","S-1 Manajemen Keuangan dan Perbankan Syariah","S-1 Manajemen Keuangan Syariah","S-1 Manajemen Pembangunan","S-1 Manajemen Pemerintahan","S-1 Manajemen Perusahaan"]},
+    {ins:"BPKP",jab:"Auditor Ahli Pertama (Rumpun Teknologi Informasi)",n:225,pend:["D-IV Ilmu Komputer","D-IV Informatika","D-IV Manajemen Informasi","D-IV Manajemen Informatika","D-IV Manajemen Sistem Informasi","D-IV Sistem Informatika","D-IV Teknik Informatika","D-IV Teknik Komputer dan Informatika","S-1 Ilmu Komputer","S-1 Informatika","S-1 Manajemen Informasi","S-1 Manajemen Informatika","S-1 Sistem Informatika","S-1 Sistem Komputer","S-1 Teknik Informatika","S-1 Teknik Komputer","S-1 Teknik Komputer dan Informatika"]},
+    {ins:"BPKP",jab:"Auditor Ahli Pertama (Rumpun Teknik Sipil)",n:75,pend:["D-IV Konstruksi Bangunan","D-IV Konstruksi Bangunan Gedung","D-IV Konstruksi Sipil","D-IV Manajemen Konstruksi","D-IV Manajemen Rekayasa Konstruksi","D-IV Rekayasa Konstruksi","D-IV Teknik Konstruksi","D-IV Teknik Konstruksi Bangunan","D-IV Teknik Sipil","D-IV Teknik Sipil Bangunan Gedung","D-IV Teknik Sipil dan Perencanaan","S-1 Konstruksi Bangunan","S-1 Konstruksi Sipil","S-1 Manajemen Rekayasa Konstruksi","S-1 Teknik Konstruksi","S-1 Teknik Konstruksi Bangunan","S-1 Teknik Sipil","S-1 Teknik Sipil Bangunan Gedung","S-1 Teknik Sipil dan Perencanaan"]},
+    {ins:"BPKP",jab:"Arsiparis Ahli Pertama",n:10,pend:["D-IV Kearsipan","D-IV Kearsipan dan Informasi Digital","D-IV Kearsipan Digital","D-IV Layanan Publik","D-IV Manajemen Rekod dan Arsip","D-IV Pengelolaan Arsip dan Rekaman Informasi","D-IV Perpustakaan Digital","D-IV Sistem Informasi Bisnis","S-1 Ilmu Informasi dan Perpustakaan","S-1 Ilmu Perpustakaan","S-1 Ilmu Perpustakaan dan Informasi Islam","S-1 Kearsipan","S-1 Perpustakaan dan Sains Informasi","S-1 Studi Pemerintahan"]},
+    {ins:"BPKP",jab:"Pranata Hubungan Masyarakat Ahli Pertama",n:67,pend:["D-IV Desain Komunikasi Visual","D-IV Hubungan Masyarakat","D-IV Hubungan Masyarakat dan Komunikasi Digital","D-IV Ilmu Komunikasi","D-IV Komunikasi","D-IV Komunikasi Digital","D-IV Komunikasi Informasi Publik","D-IV Komunikasi Massa","D-IV Manajemen Informasi Komunikasi","D-IV Teknik Informatika","S-1 Desain Komunikasi","S-1 Desain Komunikasi Visual","S-1 Hubungan Masyarakat","S-1 Ilmu Hubungan Masyarakat","S-1 Ilmu Komunikasi","S-1 Ilmu Komunikasi Bisnis","S-1 Ilmu Komunikasi dan Humas","S-1 Jurnalistik","S-1 Komunikasi","S-1 Komunikasi Massa","S-1 Komunikasi Publik","S-1 Manajemen Informasi Komunikasi","S-1 Media dan Komunikasi","S-1 Sains Komunikasi","S-1 Teknik Informatika"]},
+    {ins:"BPKP",jab:"Analis Anggaran Ahli Pertama",n:5,pend:["D-IV Administrasi Keuangan Negara","D-IV Akuntansi","D-IV Akuntansi Keuangan","D-IV Akuntansi Keuangan Publik","D-IV Keuangan","D-IV Komputerisasi Akuntansi","D-IV Manajemen Keuangan","D-IV Manajemen Keuangan Negara","S-1 Administrasi Keuangan","S-1 Akuntansi","S-1 Akuntansi Keuangan","S-1 Komputerisasi Akuntansi","S-1 Manajemen Keuangan","S-1 Manajemen Keuangan Negara","S-1 Manajemen Perbendaharaan","S-1 Sistem Informasi Akuntansi"]},
+    {ins:"BPKP",jab:"Statistisi Ahli Pertama",n:8,pend:["D-IV Ilmu Statistik","D-IV Komputasi Statistik","D-IV Statistik","D-IV Statistika","D-IV Statistika Bisnis","D-IV Statistika Ekonomi","D-IV Statistika Keuangan","S-1 Ilmu Statistik","S-1 Komputasi Statistika","S-1 Statistik","S-1 Statistika","S-1 Statistika Bisnis","S-1 Statistika dan Sains Data","S-1 Statistika Ekonomi","S-1 Statistika Keuangan"]},
+    {ins:"BPKP",jab:"Analis Hukum Ahli Pertama",n:5,pend:["D-IV Hukum","D-IV Hukum Ketatanegaraan dan Pemerintahan","D-IV Hukum Tata Negara","D-IV Ilmu Hukum","S-1 Hukum","S-1 Hukum Administrasi","S-1 Hukum Administrasi Negara","S-1 Hukum Tata Negara","S-1 Ilmu Hukum","S-1 Ilmu Hukum Tata Negara"]},
+    {ins:"BPKP",jab:"Konselor Sumber Daya Manusia",n:18,pend:["D-IV Bimbingan dan Konseling","D-IV Ilmu Psikologi","D-IV Konseling","D-IV Pendidikan Bimbingan Konseling","D-IV Psikologi","S-1 Bimbingan dan Konseling","S-1 Ilmu Psikologi","S-1 Konseling","S-1 Pendidikan Bimbingan Konseling","S-1 Psikologi"]},
+    {ins:"BPKP",jab:"Penelaah Teknis Kebijakan (Analis Keuangan)",n:41,pend:["D-IV Administrasi Keuangan Negara","D-IV Akuntansi","D-IV Akuntansi Keuangan","D-IV Akuntansi Keuangan Publik","D-IV Keuangan","D-IV Komputerisasi Akuntansi","D-IV Manajemen Keuangan","D-IV Manajemen Keuangan Negara","S-1 Administrasi Keuangan","S-1 Akuntansi","S-1 Akuntansi Keuangan","S-1 Komputerisasi Akuntansi","S-1 Manajemen Keuangan","S-1 Manajemen Keuangan Negara","S-1 Manajemen Perbendaharaan","S-1 Sistem Informasi Akuntansi"]},
+    {ins:"BPKP",jab:"Penelaah Teknis Kebijakan (Analis Kehumasan)",n:69,pend:["D-IV Desain Komunikasi Visual","D-IV Hubungan Masyarakat","D-IV Hubungan Masyarakat dan Komunikasi Digital","D-IV Ilmu Komunikasi","D-IV Komunikasi","D-IV Komunikasi Digital","D-IV Komunikasi Informasi Publik","D-IV Komunikasi Massa","D-IV Manajemen Informasi Komunikasi","D-IV Teknik Informatika","S-1 Desain Komunikasi","S-1 Desain Komunikasi Visual","S-1 Hubungan Masyarakat","S-1 Ilmu Hubungan Masyarakat","S-1 Ilmu Komunikasi","S-1 Ilmu Komunikasi Bisnis","S-1 Ilmu Komunikasi dan Humas","S-1 Jurnalistik","S-1 Komunikasi","S-1 Komunikasi Massa","S-1 Komunikasi Publik","S-1 Manajemen Informasi Komunikasi","S-1 Media dan Komunikasi","S-1 Sains Komunikasi","S-1 Teknik Informatika"]},
+    {ins:"BPKP",jab:"Penelaah Teknis Kebijakan (Analis Bahan Bantuan Hukum)",n:20,pend:["D-IV Hukum","D-IV Hukum Ketatanegaraan dan Pemerintahan","D-IV Hukum Tata Negara","D-IV Ilmu Hukum","S-1 Hukum","S-1 Hukum Administrasi","S-1 Hukum Administrasi Negara","S-1 Hukum Tata Negara","S-1 Ilmu Hukum","S-1 Ilmu Hukum Tata Negara"]},
+    {ins:"BPKP",jab:"Penelaah Teknis Kebijakan (Analis BMN dan PBJ)",n:38,pend:["D-IV Manajemen Aset","D-IV Manajemen Aset Negara","D-IV Manajemen Aset Publik","D-IV Manajemen Aset Sektor Publik","D-IV Manajemen Logistik","S-1 Manajemen Aset","S-1 Manajemen Aset Publik","S-1 Manajemen Logistik"]},
+    {ins:"BPKP",jab:"Penelaah Teknis Kebijakan (Analis Diklat)",n:5,pend:["D-IV Administrasi Pendidikan","D-IV Manajemen Pendidikan","S-1 Administrasi Pendidikan","S-1 Manajemen Pendidikan"]},
+    {ins:"BPKP",jab:"Penelaah Teknis Kebijakan (Analis Layanan Umum)",n:13,pend:["D-IV Administrasi Perkantoran","D-IV Manajemen","D-IV Manajemen Administrasi","D-IV Manajemen Bisnis","D-IV Manajemen Informasi","D-IV Manajemen Kearsipan","S-1 Administrasi Perkantoran","S-1 Manajemen","S-1 Manajemen Administrasi","S-1 Manajemen Bisnis","S-1 Manajemen Informasi"]},
+    {ins:"BPKP",jab:"Pengolah Data dan Informasi (Pengelola Keuangan)",n:43,pend:["D-III Administrasi Keuangan","D-III Administrasi Keuangan Negara","D-III Administrasi Perpajakan","D-III Ilmu Administrasi Perpajakan","D-III Manajemen Administrasi Akuntansi","D-III Manajemen Administrasi Keuangan"]},
+    {ins:"BPKP",jab:"Pengolah Data dan Informasi (Pengelola Diklat)",n:18,pend:["D-III Administrasi Pendidikan","D-III Komunikasi","D-III Manajemen Informasi","D-III Manajemen Informatika","D-III Manajemen Pendidikan","D-III Sistem Informasi","D-III Teknik Komputer","D-III Teknologi Informasi","D-III Teknologi Sistem Informasi"]},
+    {ins:"BPKP",jab:"Pengolah Data dan Informasi (Sekretaris)",n:56,pend:["D-III Administrasi Kesekretariatan","D-III Administrasi Perkantoran dan Sekretaris","D-III Administrasi Sekretaris","D-III Ilmu Kesekretariatan","D-III Kesekretariatan","D-III Kesekretariatan dan Administrasi Perkantoran","D-III Manajemen Perkantoran","D-III Sekretaris","D-III Sekretaris, Komputer dan Manajemen"]},
+    {ins:"BPKP",jab:"Pengolah Data dan Informasi (Pengelola Layanan Umum)",n:55,pend:["D-III Administrasi","D-III Administrasi Bisnis","D-III Administrasi Perkantoran","D-III Administrasi Perusahaan","D-III Administrasi Publik","D-III Ilmu Administrasi","D-III Ilmu Administrasi Negara","D-III Ilmu Administrasi Pemerintahan","D-III Ilmu Administrasi Perkantoran","D-III Manajemen Administrasi","D-III Manajemen Administrasi Perkantoran"]},
+    {ins:"BPKP",jab:"Penata Keprotokolan",n:36,pend:["D-IV Administrasi Pemerintah","D-IV Hubungan Masyarakat","D-IV Ilmu Hubungan Masyarakat","D-IV Ilmu Komunikasi","D-IV Ilmu Pemerintahan","D-IV Komunikasi","D-IV Komunikasi Hubungan Masyarakat","D-IV Komunikasi Informasi Publik","D-IV Manajemen Informasi Komunikasi","D-IV Manajemen Komunikasi","D-IV Manajemen Media dan Komunikasi","S-1 Administrasi Pemerintah","S-1 Hubungan Masyarakat","S-1 Ilmu Hubungan Masyarakat","S-1 Ilmu Komunikasi","S-1 Ilmu Pemerintahan","S-1 Komunikasi","S-1 Komunikasi Hubungan Masyarakat","S-1 Manajemen Komunikasi","S-1 Manajemen Media dan Komunikasi"]},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:3,pend:["D-IV Administrasi Perkantoran","D-IV Manajemen Perkantoran","S-1 Akuntansi","S-1 Manajemen"],unit:"Setjen"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:1,pend:["D-IV Akuntansi Perpajakan","S-1 Administrasi Fiskal","S-1 Akuntansi Perpajakan","S-1 Perpajakan"],unit:"Setjen"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:4,pend:["D-IV Logistik Bisnis","D-IV Logistik Perdagangan Nasional","S-1 Manajemen Logistik","S-1 Teknik Logistik"],unit:"Setjen"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:1,pend:["S-1 Administrasi Negara","S-1 Administrasi Publik","S-1 Ilmu Administrasi Negara","S-1 Manajemen dan Kebijakan Publik"],unit:"Setjen"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:3,pend:["S-1 Administrasi Negara","S-1 Administrasi Publik","S-1 Ilmu Pemerintahan","S-1 Manajemen dan Kebijakan Publik"],unit:"Setjen"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:2,pend:["S-1 Akuntansi"],unit:"Setjen"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:4,pend:["S-1 Arsitektur","S-1 Teknik Sipil"],unit:"Setjen"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:3,pend:["S-1 Desain Komunikasi Visual"],unit:"Setjen"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:4,pend:["S-1 Ekonomi","S-1 Ekonomi Pembangunan","S-1 Ekonomi Studi Pembangunan","S-1 Ilmu Ekonomi","S-1 Ilmu Ekonomi dan Studi Pembangunan","S-1 Ilmu Ekonomi Pembangunan","S-1 Ilmu Ekonomi Studi Pembangunan"],unit:"Setjen"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:1,pend:["S-1 Ekonomi Syariah"],unit:"Setjen"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:2,pend:["S-1 Hubungan Internasional"],unit:"Setjen"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:3,pend:["S-1 Hubungan Masyarakat","S-1 Ilmu Komunikasi","S-1 Komunikasi","S-1 Komunikasi dan Pengembangan Masyarakat","S-1 Manajemen Komunikasi"],unit:"Setjen"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:13,pend:["S-1 Hukum","S-1 Ilmu Hukum"],unit:"Setjen"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:14,pend:["S-1 Ilmu Komputer","S-1 Sistem dan Teknologi Informasi","S-1 Sistem Informasi","S-1 Teknik Informatika"],unit:"Setjen"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:7,pend:["S-1 Manajemen"],unit:"Setjen"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:2,pend:["S-1 Matematika","S-1 Sains Data","S-1 Statistika","S-1 Statistika dan Sains Data","S-1 Teknologi Sains Data"],unit:"Setjen"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:2,pend:["S-1 Psikologi"],unit:"Setjen"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:6,pend:["S-1 Sains Data","S-1 Statistika","S-1 Statistika dan Sains Data","S-1 Teknologi Sains Data"],unit:"Setjen"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:1,pend:["S-1 Teknik Elektro"],unit:"Setjen"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:3,pend:["S-1 Ekonomi","S-1 Ekonomi Pembangunan"],unit:"DJSEF"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:2,pend:["S-1 Ekonomi","S-1 Ekonomi Pembangunan","S-1 Hukum","S-1 Ilmu Hukum"],unit:"DJSEF"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:2,pend:["S-1 Hukum","S-1 Ilmu Hukum"],unit:"DJSEF"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:6,pend:["S-1 Manajemen"],unit:"DJSEF"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:4,pend:["S-1 Administrasi Bisnis","S-1 Administrasi Negara","S-1 Administrasi Niaga","S-1 Administrasi Publik","S-1 Manajemen dan Kebijakan Publik"],unit:"DJA"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:2,pend:["S-1 Ekonomi","S-1 Ekonomi Pembangunan","S-1 Ekonomi Studi Pembangunan","S-1 Ilmu Ekonomi","S-1 Ilmu Ekonomi dan Studi Pembangunan","S-1 Ilmu Ekonomi Pembangunan","S-1 Ilmu Ekonomi Studi Pembangunan"],unit:"DJA"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:4,pend:["S-1 Hukum","S-1 Ilmu Hukum"],unit:"DJA"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:1,pend:["S-1 Sains Data","S-1 Statistika","S-1 Statistika dan Sains Data"],unit:"DJA"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:135,pend:["D-IV Akuntansi Perpajakan","S-1 Akuntansi Perpajakan","S-1 Ilmu Administrasi Fiskal","S-1 Perpajakan"],unit:"DJP"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:23,pend:["D-IV Manajemen dan Penilaian Properti","S-1 Manajemen Properti dan Penilaian"],unit:"DJP"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:15,pend:["S-1 Administrasi Negara","S-1 Administrasi Publik","S-1 Ilmu Administrasi Negara","S-1 Ilmu Administrasi Publik"],unit:"DJP"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:185,pend:["S-1 Akuntansi"],unit:"DJP"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:5,pend:["S-1 Hubungan Masyarakat","S-1 Ilmu Komunikasi","S-1 Manajemen Komunikasi"],unit:"DJP"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:40,pend:["S-1 Hukum","S-1 Ilmu Hukum"],unit:"DJP"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:74,pend:["S-1 Ilmu Informatika","S-1 Ilmu Komputer","S-1 Sistem dan Teknologi Informasi","S-1 Sistem Informasi","S-1 Teknik Informatika","S-1 Teknik Komputer","S-1 Teknologi Informasi"],unit:"DJP"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:3,pend:["S-1 Ilmu Psikologi","S-1 Psikologi"],unit:"DJP"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:80,pend:["S-1 Ilmu Statistik","S-1 Sains Data","S-1 Statistik","S-1 Statistika","S-1 Statistika dan Sains Data","S-1 Teknologi Sains Data"],unit:"DJP"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:5,pend:["S-1 Farmasi","S-1 Kimia"],unit:"DJBC"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:3,pend:["S-1 Hubungan Internasional"],unit:"DJBC"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:3,pend:["S-1 Hukum","S-1 Ilmu Hukum"],unit:"DJBC"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:16,pend:["S-1 Ilmu Komputer","S-1 Sistem dan Teknologi Informasi","S-1 Teknik Informatika","S-1 Teknologi Informasi"],unit:"DJBC"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:2,pend:["S-1 Hubungan Masyarakat","S-1 Ilmu Komunikasi","S-1 Komunikasi","S-1 Komunikasi dan Pengembangan Masyarakat","S-1 Manajemen Komunikasi"],unit:"DJBC"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:2,pend:["S-1 Psikologi"],unit:"DJBC"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:12,pend:["S-1 Statistika","S-1 Sains Data","S-1 Matematika"],unit:"DJBC"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:10,pend:["S-1 Ekonomi","S-1 Ekonomi Pembangunan","S-1 Ekonomi Studi Pembangunan","S-1 Ilmu Ekonomi","S-1 Ilmu Ekonomi dan Studi Pembangunan","S-1 Ilmu Ekonomi Pembangunan"],unit:"DJPb"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:2,pend:["S-1 Hukum","S-1 Ilmu Hukum"],unit:"DJPb"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:1,pend:["S-1 Ilmu Komputer","S-1 Sistem dan Teknologi Informasi","S-1 Teknik Informatika","S-1 Teknologi Informasi"],unit:"DJPb"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:2,pend:["S-1 Ilmu Psikologi","S-1 Psikologi"],unit:"DJPb"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:5,pend:["S-1 Ilmu Statistik","S-1 Matematika","S-1 Sains Data","S-1 Statistik","S-1 Statistika","S-1 Statistika dan Sains Data","S-1 Teknologi Sains Data"],unit:"DJPb"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:15,pend:["S-1 Administrasi Bisnis","S-1 Administrasi Negara","S-1 Administrasi Niaga","S-1 Administrasi Publik","S-1 Manajemen dan Kebijakan Publik"],unit:"DJKN"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:20,pend:["S-1 Akuntansi","S-1 Ekonomi","S-1 Ekonomi Pembangunan","S-1 Ekonomi Studi Pembangunan","S-1 Ilmu Ekonomi","S-1 Ilmu Ekonomi dan Studi Pembangunan","S-1 Ilmu Ekonomi Pembangunan","S-1 Ilmu Ekonomi Studi Pembangunan"],unit:"DJKN"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:26,pend:["S-1 Hukum","S-1 Ilmu Hukum"],unit:"DJKN"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:12,pend:["S-1 Ilmu Komputer","S-1 Sistem dan Teknologi Informasi","S-1 Teknik Informatika","S-1 Teknologi Informasi"],unit:"DJKN"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:2,pend:["S-1 Psikologi"],unit:"DJKN"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:11,pend:["S-1 Ekonomi","S-1 Ekonomi Pembangunan"],unit:"DJPK"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:1,pend:["S-1 Ekonomi","S-1 Ekonomi Pembangunan","S-1 Ekonomi Studi Pembangunan","S-1 Ilmu Ekonomi","S-1 Ilmu Ekonomi dan Studi Pembangunan","S-1 Ilmu Ekonomi Pembangunan","S-1 Ilmu Ekonomi Studi Pembangunan"],unit:"DJPK"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:2,pend:["S-1 Hubungan Masyarakat","S-1 Ilmu Komunikasi","S-1 Komunikasi","S-1 Komunikasi dan Pengembangan Masyarakat","S-1 Manajemen Komunikasi"],unit:"DJPK"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:1,pend:["S-1 Psikologi"],unit:"DJPK"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:2,pend:["S-1 Sains Data","S-1 Statistika","S-1 Statistika dan Sains Data"],unit:"DJPK"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:1,pend:["S-1 Ekonomi","S-1 Ekonomi Pembangunan"],unit:"DJPPR"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:1,pend:["S-1 Ilmu Komputer","S-1 Sistem dan Teknologi Informasi","S-1 Sistem Informasi","S-1 Teknik Informatika"],unit:"DJPPR"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:1,pend:["S-1 Ilmu Komputer","S-1 Sistem dan Teknologi Informasi","S-1 Teknik Informatika","S-1 Teknologi Informasi"],unit:"DJPPR"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:1,pend:["S-1 Manajemen"],unit:"DJPPR"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:1,pend:["D-IV Administrasi Perkantoran","S-1 Akuntansi","S-1 Manajemen"],unit:"DJSPSK"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:2,pend:["D-IV Akuntansi Perpajakan","S-1 Ilmu Administrasi Fiskal","S-1 Perpajakan"],unit:"DJSPSK"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:4,pend:["S-1 Aktuaria"],unit:"DJSPSK"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:5,pend:["S-1 Akuntansi"],unit:"DJSPSK"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:7,pend:["S-1 Akuntansi","S-1 Manajemen"],unit:"DJSPSK"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:5,pend:["S-1 Desain Komunikasi Visual"],unit:"DJSPSK"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:11,pend:["S-1 Ekonomi","S-1 Ekonomi Pembangunan","S-1 Ekonomi Studi Pembangunan","S-1 Ilmu Ekonomi","S-1 Ilmu Ekonomi dan Studi Pembangunan","S-1 Ilmu Ekonomi Pembangunan","S-1 Ilmu Ekonomi Studi Pembangunan"],unit:"DJSPSK"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:2,pend:["S-1 Hubungan Internasional"],unit:"DJSPSK"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:2,pend:["S-1 Hubungan Masyarakat","S-1 Ilmu Komunikasi","S-1 Komunikasi","S-1 Komunikasi dan Pengembangan Masyarakat","S-1 Manajemen Komunikasi"],unit:"DJSPSK"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:10,pend:["S-1 Hukum","S-1 Ilmu Hukum"],unit:"DJSPSK"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:1,pend:["S-1 Ilmu Komputer","S-1 Sistem dan Teknologi Informasi","S-1 Teknik Informatika","S-1 Teknologi Informasi"],unit:"DJSPSK"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:4,pend:["S-1 Manajemen"],unit:"DJSPSK"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:6,pend:["S-1 Matematika","S-1 Sains Data","S-1 Statistika","S-1 Statistika dan Sains Data","S-1 Teknologi Sains Data"],unit:"DJSPSK"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:1,pend:["S-1 Sistem Informasi"],unit:"DJSPSK"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:3,pend:["D-IV Administrasi Perkantoran","D-IV Manajemen Perkantoran","S-1 Akuntansi","S-1 Manajemen"],unit:"Itjen"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:4,pend:["D-IV Kearsipan","S-1 Ilmu Perpustakaan"],unit:"Itjen"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:2,pend:["S-1 Administrasi Negara","S-1 Administrasi Publik","S-1 Ilmu Administrasi Negara","S-1 Manajemen dan Kebijakan Publik"],unit:"Itjen"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:3,pend:["S-1 Akuntansi"],unit:"Itjen"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:1,pend:["S-1 Hubungan Masyarakat","S-1 Ilmu Komunikasi","S-1 Komunikasi","S-1 Komunikasi dan Pengembangan Masyarakat","S-1 Manajemen Komunikasi"],unit:"Itjen"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:4,pend:["S-1 Hukum","S-1 Ilmu Hukum"],unit:"Itjen"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:1,pend:["S-1 Ilmu Komputer","S-1 Sistem dan Teknologi Informasi","S-1 Teknik Informatika","S-1 Teknologi Informasi"],unit:"Itjen"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:9,pend:["S-1 Manajemen"],unit:"Itjen"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:5,pend:["S-1 Matematika","S-1 Sains Data","S-1 Statistika","S-1 Statistika dan Sains Data","S-1 Teknologi Sains Data"],unit:"Itjen"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:1,pend:["S-1 Psikologi"],unit:"Itjen"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:1,pend:["S-1 Sistem Informasi"],unit:"Itjen"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:2,pend:["D-IV Administrasi Perkantoran","D-IV Manajemen Perkantoran","S-1 Akuntansi","S-1 Manajemen"],unit:"BaTii"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:1,pend:["D-IV Kearsipan","D-IV Kearsipan Digital","S-1 Ilmu Perpustakaan"],unit:"BaTii"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:1,pend:["D-IV Teknik Multimedia dan Jaringan","D-IV Teknologi Rekayasa Multimedia"],unit:"BaTii"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:14,pend:["S-1 Administrasi Publik","S-1 Ilmu Komputer","S-1 Manajemen","S-1 Sistem dan Teknologi Informasi","S-1 Teknik Informatika","S-1 Teknologi Informasi"],unit:"BaTii"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:4,pend:["S-1 Akuntansi"],unit:"BaTii"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:1,pend:["S-1 Desain Komunikasi Visual"],unit:"BaTii"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:2,pend:["S-1 Hukum","S-1 Ilmu Hukum"],unit:"BaTii"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:14,pend:["S-1 Ilmu Komputer","S-1 Sistem dan Teknologi Informasi","S-1 Teknik Informatika","S-1 Teknologi Informasi"],unit:"BaTii"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:1,pend:["S-1 Ilmu Komunikasi"],unit:"BaTii"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:1,pend:["S-1 Administrasi Keuangan","S-1 Ekonomi, Keuangan, dan Perbankan","S-1 Ilmu Administrasi Keuangan dan Perbankan","S-1 Keuangan dan Perbankan","S-1 Manajemen Keuangan"],unit:"BPPK"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:1,pend:["S-1 Administrasi Negara","S-1 Administrasi Publik","S-1 Manajemen dan Kebijakan Publik"],unit:"BPPK"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:1,pend:["S-1 Ekonomi Pembangunan","S-1 Ekonomi Studi Pembangunan","S-1 Ilmu Ekonomi","S-1 Ilmu Ekonomi dan Studi Pembangunan","S-1 Ilmu Ekonomi Pembangunan","S-1 Ilmu Ekonomi Studi Pembangunan"],unit:"BPPK"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:3,pend:["S-1 Hukum","S-1 Ilmu Hukum"],unit:"BPPK"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:2,pend:["S-1 Manajemen"],unit:"BPPK"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:1,pend:["S-1 Matematika","S-1 Sains Data","S-1 Statistika","S-1 Statistika dan Sains Data","S-1 Teknologi Sains Data"],unit:"BPPK"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:3,pend:["S-1 Psikologi"],unit:"BPPK"},
+    {ins:"Kemenkeu",jab:"Penelaah Teknis Kebijakan",n:2,pend:["S-1 Teknologi Pendidikan"],unit:"BPPK"},
+    {ins:"Kemenkeu",jab:"Masinis II Kapal Kelas I",n:12,pend:["D-III Teknika"],unit:"DJBC"},
+    {ins:"Kemenkeu",jab:"Mualim II Kapal Kelas I",n:12,pend:["D-III Nautika"],unit:"DJBC"},
+    {ins:"Kemenkeu",jab:"Pengolah Data dan Informasi",n:15,pend:["D-III Farmasi","D-III Kimia"],unit:"DJBC"},
+    {ins:"Kemenkeu",jab:"Pengolah Data dan Informasi",n:10,pend:["D-III Ilmu Komputer","D-III Teknik Informatika","D-III Teknik Komputer","D-III Teknologi Informasi"],unit:"DJBC"},
+    {ins:"Kemenkeu",jab:"Pengolah Data dan Informasi",n:10,pend:["D-III Komputer dan Sistem Informasi","D-III Manajemen Informatika","D-III Sistem Informasi"],unit:"DJBC"},
+    {ins:"Kemenkeu",jab:"Pengolah Data dan Informasi",n:3,pend:["D-III Multimedia"],unit:"DJBC"},
+    {ins:"Kemenkeu",jab:"Juru Mesin Kapal Kelas I",n:93,pend:["SLTA/SMA Sederajat"],unit:"DJBC"},
+    {ins:"Kemenkeu",jab:"Kelasi Kapal Kelas I",n:122,pend:["SLTA/SMA Sederajat"],unit:"DJBC"},
+    {ins:"Kemenkeu",jab:"Petugas Lalu Lintas Barang Impor, Ekspor, dan Barang Kena Cukai",n:509,pend:["SLTA/SMA Sederajat"],unit:"DJBC"},
+    {ins:"Kemenkeu",jab:"Petugas Lalu Lintas Barang Impor, Ekspor, dan Barang Kena Cukai",n:46,pend:["SMK Analis Kimia","SMK Kimia","SMK Kimia Industri"],unit:"DJBC"},
+    {ins:"Kemenkeu",jab:"Pengadministrasi Perkantoran",n:2,pend:["SLTA/SMA Sederajat"],unit:"Setjen"}
+  ]
+};
+/* Nama yang dianggap sama persis (Cocok) dan yang mirip tetapi perlu dicek (Mungkin cocok). */
+const JUR_SAMA=[["hukum","ilmu hukum"],["komunikasi","ilmu komunikasi"],["pemerintahan","ilmu pemerintahan"],["administrasi negara","ilmu administrasi negara"],["administrasi publik","ilmu administrasi publik"]];
+const JUR_MIRIP=[["ilmu ekonomi","ekonomi pembangunan","ekonomi"],["administrasi negara","administrasi publik","ilmu kebijakan publik","kebijakan publik"],["teknik komputer","teknik informatika","informatika","ilmu komputer"],["akuntansi","akuntansi sektor publik","akuntansi keuangan publik"],["komunikasi","jurnalistik","hubungan masyarakat"],["ilmu politik","ilmu sosial politik","ilmu pemerintahan"],["manajemen","administrasi bisnis"]];
+
+/* ============ FORMASI SESUAI JURUSAN ============ */
+const jnorm=s=>String(s||"").toLowerCase().replace(/^(s-?1|s-?2|s-?3|d-?iv|d-?4|d-?iii|d-?3)\s+/,"").replace(/[()]/g,"").replace(/\s+/g," ").trim();
+const inGroup=(G,a,b)=>G.some(g=>g.includes(a)&&g.includes(b));
+function jenjangPend(p){if(/^(SLTA|SMA|SMK)/i.test(p))return "SMA/SMK";const m=String(p).match(/^(S-?1|D-?IV|D-?III)/i);if(!m)return "";const x=m[1].toUpperCase().replace("-","");return x==="S1"||x==="DIV"?"D4/S1":"D3"}
+/* Hasil: 2 = Cocok, 1 = Mungkin cocok, 0 = tidak. */
+function cocokFormasi(f,prof){
+  if(!prof||!prof.jenjang)return {v:0};
+  if(prof.jenjang==="SMA/SMK"){let best=0,hit="";f.pend.forEach(p=>{if(jenjangPend(p)!=="SMA/SMK")return;const v=/sederajat/i.test(p)?2:1;if(v>best){best=v;hit=p}});return {v:best,hit}}
+  const tinggi=prof.jenjang==="S2"||prof.jenjang==="S3";
+  const jenjang=tinggi?"D4/S1":prof.jenjang;
+  const mine=String(prof.jurusan||"").split("/").map(jnorm).filter(Boolean);
+  const custom=!JURUSAN.includes(prof.jurusan);
+  let best=0,hit="";
+  f.pend.forEach(p=>{if(jenjangPend(p)!==jenjang)return;const n=jnorm(p);
+    mine.forEach(m=>{let v=0;if(m===n||inGroup(JUR_SAMA,m,n))v=2;else if(inGroup(JUR_MIRIP,m,n))v=1;
+      if(v===2&&(custom||tinggi||String(prof.jurusan).includes("/")))v=1;
+      if(v>best||(v===best&&v>0&&/^S-?1/i.test(p)&&!/^S-?1/i.test(hit))){best=v;hit=p}})});
+  return {v:best,hit,tinggi};
+}
+function formasiSaya(){const prof=P.profil||{};return FORMASI.list.map(f=>Object.assign({f},cocokFormasi(f,prof))).filter(x=>x.v>0).sort((a,b)=>b.v-a.v||b.f.n-a.f.n)}
+function fmtTgl(s){const d=new Date(s+"T00:00:00");return d.toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"})}
+function formasiCard(){
+  const prof=P.profil||{};
+  if(!prof.jenjang)return "";
+  const mine=formasiSaya(),tot=mine.reduce((a,x)=>a+x.f.n,0),sisa=daysTo(new Date(FORMASI.tutup+"T23:59:00+07:00").getTime());
+  return `<button class="setc fcard" data-go="#formasi"><div class="t">
+    <small class="mut">Formasi untuk jurusan Anda${prof.jurusan?` · ${esc(prof.jurusan)}`:""}</small>
+    <b>${mine.length?`${mine.length} jabatan, ${tot.toLocaleString("id-ID")} formasi`:"Belum ada formasi yang cocok"}</b>
+    <span class="mut">${sisa>0?`Pendaftaran tutup ${sisa} hari lagi (${fmtTgl(FORMASI.tutup)})`:`Pendaftaran sudah ditutup ${fmtTgl(FORMASI.tutup)}`} · data dicek ${fmtTgl(FORMASI.dicek)}</span></div><span class="arr">${CHEV}</span></button>`;
+}
+function pendTxt(x){const L=x.f.pend,max=8;if(L.length<=max||formasiPage.all==="full")return L.map(p=>p===x.hit?`<b>${esc(p)}</b>`:esc(p)).join(", ");
+  const pick=(x.hit?[x.hit]:[]).concat(L.filter(p=>p!==x.hit)).slice(0,max-1);
+  return pick.map(p=>p===x.hit?`<b>${esc(p)}</b>`:esc(p)).join(", ")+`, dan ${L.length-pick.length} jurusan lain`}
+function formasiPage(){
+  setNav(null);
+  const prof=P.profil||{},all=!!formasiPage.all;
+  const res=FORMASI.list.map(f=>Object.assign({f},cocokFormasi(f,prof))).sort((a,b)=>b.v-a.v||b.f.n-a.f.n);
+  const show=all?res:res.filter(x=>x.v>0);
+  const ins=Object.keys(FORMASI.instansi).filter(k=>show.some(x=>x.f.ins===k));
+  const lbl=x=>x.v===2?`<span class="tagc ok">Cocok</span>`:x.v===1?`<span class="tagc maybe">Mungkin cocok</span>`:`<span class="tagc no">Tidak sesuai jurusan</span>`;
+  app(`<div class="qbar"><div class="wrap"><div class="qrow"><button class="iconbtn" id="fBack" aria-label="Kembali">←</button><b style="font-size:18px">Formasi sesuai jurusan</b></div></div></div>
+  <main class="wrap">
+    <div class="card"><span class="mut">Profil Anda</span><b style="display:block">${esc(prof.jenjang||"-")}${prof.jurusan?" · "+esc(prof.jurusan):""}</b>
+      <p class="mut" style="margin:6px 0 0">Instansi yang dipantau: ${Object.keys(FORMASI.instansi).join(", ")}.</p>
+      <div class="chips" style="margin-top:10px"><button class="ch" aria-pressed="${!all}" data-fall="0">Yang cocok</button><button class="ch" aria-pressed="${all}" data-fall="1">Semua formasi</button>${FB.user?`<button class="ch" data-go="#profil">Ubah jurusan</button>`:""}</div></div>
+    ${ins.map(k=>{const I=FORMASI.instansi[k];return `<h2>${esc(I.nama)}</h2>
+      ${show.filter(x=>x.f.ins===k).map(x=>`<div class="card fitem"><div class="fhead"><b>${esc(x.f.jab)}${x.f.unit?` <span class="mut">· ${esc(x.f.unit)}</span>`:""}</b>${lbl(x)}</div>
+        <p class="mut" style="margin:4px 0 0">${x.f.n.toLocaleString("id-ID")} formasi${x.f.rinci?` (${esc(x.f.rinci)})`:""}</p>
+        <p style="margin:8px 0 0;font-size:14px">${pendTxt(x)}</p>
+        ${x.v===1&&prof.jenjang==="SMA/SMK"?`<p class="mut" style="margin:6px 0 0">Khusus jurusan SMK tertentu. Cek ulang syarat di pengumuman resmi.</p>`:x.v===1?`<p class="mut" style="margin:6px 0 0">${x.tinggi?"Anda lulusan "+esc(prof.jenjang)+": formasi ini memakai ijazah S-1/D-IV. ":""}Nama jurusan tidak persis sama. Cek ulang syarat di pengumuman resmi.</p>`:""}</div>`).join("")}
+      <div class="card"><b>Syarat umum ${esc(k)}</b><p class="mut" style="margin:6px 0 0">${esc(I.syarat)}</p><p style="margin:8px 0 0"><a href="${esc(I.url)}" target="_blank" rel="noopener">${esc(I.sumber)} (PDF)</a></p></div>`}).join("")||`<div class="card"><b>Belum ada formasi yang cocok.</b><p class="mut">Pilih "Semua formasi" untuk melihat daftar lengkap.</p></div>`}
+    <p class="mut">Data dicek ${fmtTgl(FORMASI.dicek)} dari pengumuman resmi dan diperbarui setiap minggu selama pendaftaran. Padanan jurusan bisa keliru untuk nama yang tidak baku. Keputusan akhir selalu dicek di <a href="https://sscasn.bkn.go.id" target="_blank" rel="noopener">sscasn.bkn.go.id</a>.</p>
+  </main>`);
+  $("fBack").onclick=()=>history.length>1?history.back():go("#update");
+  document.querySelectorAll("[data-fall]").forEach(b=>b.onclick=()=>{formasiPage.all=b.dataset.fall==="1";formasiPage()});
+}
+
 /* ============ ROUTER ============ */
 function route(){
   clearInterval(tick);
@@ -1280,6 +1519,7 @@ function route(){
   else if(h==="pengaturan-kartu") settings("kartu");
   else if(h==="statistik") stats();
   else if(h==="profil"&&FB.user) profil(false);
+  else if(h==="formasi") formasiPage();
   else home();
   window.scrollTo(0,0);
 }
