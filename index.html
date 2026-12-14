@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Belajar SKD CPNS</title>
+<meta name="description" content="Belajar SKD CPNS 2026: ringkasan materi TWK, TIU, TKP, latihan soal dengan pembahasan, dan tryout bertimer dengan nilai serta ambang batas.">
 <meta name="claude:search" content="Aplikasi web belajar pribadi untuk SKD CPNS dengan subtes TWK, TIU, dan TKP. Ada tryout dengan timer hitung mundur, tanda ragu-ragu, nilai per subtes, dan status lolos ambang batas. Ada beranda dengan target harian, hari beruntun, dan tombol lanjutkan belajar; ringkasan materi per bab; latihan soal satu per satu dengan pembahasan; serta halaman statistik akurasi per materi, serta kartu Update Terkini dan menu pengaturan huruf, warna, dan mode gelap. Tampilan cerah bergaya aplikasi bimbel dengan navigasi bawah, nyaman di HP.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -62,6 +63,12 @@ h2{font-size:var(--t-md);margin:var(--s6) 0 var(--s3);font-weight:800;letter-spa
 h2 .more{font-size:var(--t-sm);font-weight:700;color:var(--brand-ink);background:none;border:0;cursor:pointer;padding:6px 0}
 .hide{display:none!important}
 :focus-visible{outline:3px solid var(--tiu);outline-offset:2px}
+/* aksesibilitas: target fokus bukan tombol (judul halaman, nomor soal) tidak perlu cincin fokus */
+[tabindex="-1"]:focus{outline:none}
+.sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.skip{position:fixed;left:12px;top:-64px;z-index:40;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:var(--r-md);font-weight:700;text-decoration:none;transition:top var(--d-fast)}
+.skip:focus{top:12px;outline:3px solid var(--tiu);outline-offset:2px}
+html.lock,html.lock body{overflow:hidden}
 #app.enter{animation:fade var(--d) var(--ease)}
 #app.enter>main{animation:rise var(--d) var(--ease)}
 
@@ -105,14 +112,14 @@ h2 .more{font-size:var(--t-sm);font-weight:700;color:var(--brand-ink);background
 .mini b{display:block;font-size:var(--t-lg);font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
 .mini span{font-size:var(--t-xs);color:var(--mut);line-height:1.3;display:block}
 .cont{display:flex;gap:var(--s3);align-items:center;width:100%;text-align:left;border:0;cursor:pointer;background:var(--brand);color:#fff;border-radius:var(--r-lg);padding:14px 16px;min-height:64px;box-shadow:0 6px 18px color-mix(in srgb,var(--brand) 35%,transparent);transition:transform var(--d-fast) var(--ease),box-shadow var(--d) var(--ease),filter var(--d)}
-.cont small{display:block;opacity:.85;font-size:var(--t-xs);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.cont small{display:block;font-size:var(--t-xs);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
 .cont b{display:block;font-size:var(--t-base);line-height:1.3}
 .cont .sm{text-transform:none;letter-spacing:0;font-size:13px;font-weight:500}
 .cont .go{margin-left:auto;flex:none;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.2);color:#fff;display:grid;place-items:center}
 .alert{display:flex;gap:var(--s3);align-items:center;width:100%;text-align:left;border:1px solid color-mix(in srgb,var(--brand) 22%,transparent);cursor:pointer;background:var(--brandbg);color:var(--ink);border-radius:var(--r-lg);padding:14px 16px;margin-bottom:var(--s3);transition:transform var(--d-fast) var(--ease),box-shadow var(--d)}
 .alert b{display:block;color:var(--brand-ink);line-height:1.3}.alert small{color:var(--mut);font-size:13px;display:block;margin-top:2px}
 .alert .cd{flex:none;width:52px;height:52px;border-radius:var(--r-md);background:var(--brand);color:#fff;display:grid;place-items:center;text-align:center;line-height:1;font-weight:800;font-size:20px}
-.alert .cd small{color:#fff;opacity:.85;font-size:10px;margin:2px 0 0;font-weight:700;text-transform:uppercase}
+.alert .cd small{color:#fff;font-size:11px;letter-spacing:.02em;margin:2px 0 0;font-weight:700;text-transform:uppercase}
 .alert .arr,.setc .arr{margin-left:auto;flex:none;color:var(--mut)}
 .notice{display:flex;gap:var(--s3);align-items:center;justify-content:space-between;background:var(--card);border:1px dashed var(--line2);border-radius:var(--r-lg);padding:10px 12px 10px 14px;margin-bottom:var(--s3);font-size:var(--t-sm)}
 .notice b{display:block}.notice span{color:var(--mut);font-size:13px}
@@ -182,7 +189,7 @@ details[open] .body{animation:accIn var(--d) var(--ease)}
   .setc:hover,.sub:hover,.alert:hover{transform:translateY(-2px);box-shadow:var(--shadow-2);border-color:var(--line)}
   .cont:hover{filter:brightness(1.06);box-shadow:0 10px 26px color-mix(in srgb,var(--brand) 40%,transparent)}
   .btn:not(:disabled):hover{filter:brightness(.97)}.btn.pri:not(:disabled):hover{filter:brightness(1.07)}
-  .opt:not(:disabled):hover{border-color:var(--line2);background:var(--card2)}
+  .opt:not(:disabled):not([aria-disabled=true]):hover{border-color:var(--line2);background:var(--card2)}
   .dot:hover{border-color:var(--line2)}
   .seg button:not([aria-pressed=true]):hover,.ch:hover{border-color:var(--line2)}
 }
@@ -222,7 +229,7 @@ details[open] .body{animation:accIn var(--d) var(--ease)}
 .opt .st{flex:none;align-self:center;width:24px;height:24px;border-radius:50%;display:grid;place-items:center}
 .opt .st svg{width:16px;height:16px}
 .opt .sc{flex:none;align-self:center;font-weight:800;font-variant-numeric:tabular-nums}
-.opt:not(:disabled):active{transform:scale(.99)}
+.opt:not(:disabled):not([aria-disabled=true]):active{transform:scale(.99)}
 .opt.sel{border-color:var(--tiu);background:var(--tiubg);box-shadow:0 0 0 3px color-mix(in srgb,var(--tiu) 18%,transparent)}
 .opt.sel .l{background:var(--tiu);color:#fff;border-color:var(--tiu)}
 .opt.key{border-color:var(--ok);background:var(--okbg)}.opt.key .l{background:var(--okfill);color:#fff;border-color:var(--okfill)}.opt.key .st{background:var(--okfill);color:#fff}
@@ -230,7 +237,7 @@ details[open] .body{animation:accIn var(--d) var(--ease)}
 .opt.dim{opacity:.6}
 .opt.key.anim{animation:pop 320ms var(--ease)}
 .opt.wrong.anim{animation:shake 360ms var(--ease)}
-.opt:disabled{cursor:default}
+.opt:disabled,.opt[aria-disabled=true]{cursor:default}
 .fb{border-radius:var(--r-lg);padding:16px;margin-top:14px;border:1px solid transparent}
 .fb.ok{background:var(--okbg);border-color:color-mix(in srgb,var(--ok) 25%,transparent)}.fb.no{background:var(--badbg);border-color:color-mix(in srgb,var(--bad) 25%,transparent)}
 .fb.anim{animation:fbIn 300ms var(--ease) both}
@@ -260,6 +267,7 @@ details[open] .body{animation:accIn var(--d) var(--ease)}
 .legend{display:flex;gap:14px;font-size:13px;color:var(--mut);flex-wrap:wrap}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-1px}
 .qside{display:none}
+.qmore{display:none;flex:none;font-size:12px;font-weight:600;color:var(--mut);text-align:center;padding-top:4px}
 .qside .sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0;text-align:center}
 .qside .sum div{background:var(--card2);border-radius:10px;padding:6px}
 .qside .sum b{display:block;font-size:18px}.qside .sum span{font-size:12px;color:var(--mut)}
@@ -359,7 +367,7 @@ nav.tab button[aria-current=page] svg{transform:translateY(-1px)}
 .uh{font-weight:800;font-size:14px;margin-top:12px}
 .pg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
 .pg div{border-radius:16px;padding:12px;background:var(--card2);border-top:5px solid var(--c);text-align:center}
-.pg span{font-weight:800;color:var(--c)}.pg b{display:block;font-size:30px;font-weight:800;line-height:1.1}.pg i{font-style:normal;font-size:12.5px;color:var(--mut)}
+.pg span{font-weight:800;color:var(--ci)}.pg b{display:block;font-size:30px;font-weight:800;line-height:1.1}.pg i{font-style:normal;font-size:12.5px;color:var(--mut)}
 .tl{list-style:none;padding:0;margin:12px 0;position:relative}
 .tl li{position:relative;padding:0 0 14px 28px}
 .tl li::before{content:"";position:absolute;left:6px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--card);border:3px solid var(--line)}
@@ -463,8 +471,13 @@ select.in{appearance:auto}
   /* latihan & tryout: soal + panel nomor */
   .cat{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:var(--s6);align-items:start}
   .qside{display:block;position:sticky;top:96px;margin-top:16px}
-  .qside{max-height:calc(100vh - 220px);overflow:auto;padding-bottom:0}
-  .qside [data-endto]{position:sticky;bottom:0;margin-bottom:16px}
+  /* panel: ringkasan tetap, daftar nomor bisa digulir, tombol Selesai di bawah daftar (tidak menutupi nomor) */
+  .qside{display:flex;flex-direction:column;max-height:calc(100vh - 220px);overflow:hidden;padding-bottom:0}
+  .qside>b,.qside .sum{flex:none}
+  .qscroll{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;margin:0 -3px;padding:0 3px 4px}
+  .qside.more .qscroll{-webkit-mask-image:linear-gradient(#000 calc(100% - 36px),transparent);mask-image:linear-gradient(#000 calc(100% - 36px),transparent)}
+  .qside.more .qmore{display:block}
+  .qside [data-endto]{flex:none;margin:10px 0 16px}
   .qside .dots{grid-template-columns:repeat(5,minmax(0,1fr));padding:3px}
   .dock{background:transparent;border-top:0;backdrop-filter:none;-webkit-backdrop-filter:none;pointer-events:none}
   .dock .btn{pointer-events:auto;box-shadow:var(--shadow-2)}
@@ -473,6 +486,19 @@ select.in{appearance:auto}
   .rv,.qmain{max-width:820px}
 }
 @media (min-width:1440px){.wrap{max-width:1200px}}
+/* layar pendek: bilah atas tryout/latihan dan tombol bawah dibuat ringkas supaya soal punya ruang */
+@media (max-height:500px){
+  .qbar{padding:4px 0}
+  .qrow{gap:8px}
+  .qbar .iconbtn{width:34px;height:34px}
+  .timer{min-height:34px;padding:0 10px;font-size:14px}
+  .qprog{gap:3px}.qprog .bar{height:6px}
+  .parts{margin-top:4px}.parts button{min-height:26px;padding:2px 8px;font-size:12px}
+  .dock{padding:6px 0 calc(6px + env(safe-area-inset-bottom))}
+  .dock .btn{min-height:38px;padding:6px 12px}
+  body.quiz{padding-bottom:60px}
+  .qmeta{margin:8px 0 6px}
+}
 
 /* ================= ANIMASI ================= */
 @keyframes rise{from{transform:translateY(6px)}to{transform:none}}
@@ -493,6 +519,8 @@ select.in{appearance:auto}
 </style>
 </head>
 <body>
+<a class="skip" href="#app" id="skip">Langsung ke konten</a>
+<div id="live" class="sr" aria-live="polite"></div>
 <div id="app"></div>
 <nav class="tab" id="nav" aria-label="Navigasi utama"><div class="wrap">
 <div class="navbrand"><span class="logo">SKD</span><span><b>Belajar SKD</b><small>Persiapan CPNS</small></span></div>
@@ -875,8 +903,62 @@ function bump(){const t=today();P.days[t]=(P.days[t]||0)+1}
 function ring(pct,color,label,size=76,sw=9){const r=(size-sw)/2,c=2*Math.PI*r;
   return `<div class="ring" style="width:${size}px;height:${size}px"><svg width="${size}" height="${size}" aria-hidden="true"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--line)" stroke-width="${sw}"/><circle class="arc" style="--c:${c}" cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${c*Math.max(0,Math.min(pct,1))} ${c}" transform="rotate(-90 ${size/2} ${size/2})"/></svg><span>${label}</span></div>`}
 function toast(t){const d=document.createElement("div");d.className="toast";d.setAttribute("role","status");d.textContent=t;document.body.append(d);setTimeout(()=>d.classList.add("out"),1600);setTimeout(()=>d.remove(),1800)}
-function allAnswers(){const by={};let n=0,c=0;for(const k in SETS)SETS[k].forEach(set=>{const a=P.ans[set.id]||{};set.qs.forEach((q,i)=>{if(a[i]==null)return;n++;const ok=a[i]===q.k;if(ok)c++;const key=k.toUpperCase()+" · "+q.t;by[key]=by[key]||{n:0,c:0};by[key].n++;if(ok)by[key].c++})});return{n,c,by}}
-const app=html=>{$("app").innerHTML=html};
+/* Capaian latihan: TWK/TIU benar = 1, salah = 0; TKP = skor/5 (skor 4 = 0,8), sama seperti kartu subtes di Beranda. Hanya tampilan, penilaian tidak berubah. */
+function allAnswers(){const by={};let n=0,c=0;for(const k in SETS)SETS[k].forEach(set=>{const a=P.ans[set.id]||{};set.qs.forEach((q,i)=>{if(a[i]==null)return;n++;const v=q.sc?(q.sc[a[i]]||0)/5:(a[i]===q.k?1:0);c+=v;const key=k.toUpperCase()+" · "+q.t;by[key]=by[key]||{n:0,c:0,tkp:!!q.sc};by[key].n++;by[key].c+=v})});return{n,c,by}}
+/* ============ DIALOG & FOKUS (aksesibilitas) ============
+   Satu mekanisme untuk semua lembar/modal: role=dialog + aria-modal, fokus masuk ke dialog,
+   Tab/Shift+Tab berputar di dalam, Escape menutup, fokus kembali ke tombol pemanggil,
+   halaman di belakang dibuat inert dan tidak bisa digulir. */
+const DLG=[];
+const FOCUSABLE='button:not([disabled]),[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+const focusables=el=>[...el.querySelectorAll(FOCUSABLE)].filter(e=>e.offsetParent!==null);
+function inertAround(el){const out=[];let n=el;
+  while(n&&n!==document.body&&n.parentElement){[...n.parentElement.children].forEach(x=>{if(x!==n&&!x.inert&&!/^(SCRIPT|STYLE)$/.test(x.tagName)&&x.id!=="live"){x.inert=true;out.push(x)}});n=n.parentElement}
+  return out}
+function openDlg(id,o={}){const el=$(id);if(!el||DLG.some(d=>d.el===el))return;
+  const ret=o.ret||document.activeElement;
+  el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");
+  if(o.label&&!el.hasAttribute("aria-labelledby"))el.setAttribute("aria-label",o.label);
+  el.classList.remove("hide");
+  DLG.push({el,ret,inert:inertAround(el)});
+  document.documentElement.classList.add("lock");
+  const box=el.querySelector(".in")||el;box.setAttribute("tabindex","-1");
+  const t=(o.focus&&el.querySelector(o.focus))||focusables(box)[0]||box;
+  t.focus({preventScroll:true})}
+function closeDlg(id,o={}){const el=$(id);if(el)el.classList.add("hide");
+  const i=DLG.findIndex(d=>d.el===el);if(i<0)return;
+  const d=DLG.splice(i,1)[0];d.inert.forEach(x=>x.inert=false);
+  if(!DLG.length)document.documentElement.classList.remove("lock");
+  if(o.restore!==false&&d.ret&&d.ret.isConnected&&d.ret.offsetParent!==null)d.ret.focus({preventScroll:true})}
+function resetDlg(){while(DLG.length)DLG.pop().inert.forEach(x=>x.inert=false);document.documentElement.classList.remove("lock")}
+document.addEventListener("keydown",e=>{const d=DLG[DLG.length-1];if(!d)return;
+  if(e.key==="Escape"){e.preventDefault();closeDlg(d.el.id);return}
+  if(e.key!=="Tab")return;
+  const f=focusables(d.el);if(!f.length){e.preventDefault();return}
+  const a=document.activeElement,first=f[0],last=f[f.length-1];
+  if(e.shiftKey&&(a===first||!d.el.contains(a)||!f.includes(a))){e.preventDefault();last.focus()}
+  else if(!e.shiftKey&&(a===last||!d.el.contains(a)||!f.includes(a))){e.preventDefault();first.focus()}});
+/* klik di latar gelap menutup dialog teratas */
+document.addEventListener("click",e=>{const d=DLG[DLG.length-1];if(d&&e.target===d.el)closeDlg(d.el.id)});
+/* Halaman digambar ulang (misalnya setelah memilih jawaban): fokus dikembalikan ke tombol yang sama. */
+function focusKey(){const a=document.activeElement;if(!a||a===document.body||!$("app").contains(a))return null;
+  if(a.id)return "#"+CSS.escape(a.id);
+  for(const n of a.getAttributeNames())if(n.startsWith("data-")&&n!=="data-c"&&n!=="data-to")return `[${n}="${CSS.escape(a.getAttribute(n))}"]`;
+  return "?"}
+function focusEl(t){if(!t)return;if(!t.matches(FOCUSABLE))t.setAttribute("tabindex","-1");t.focus({preventScroll:true})}
+const pageTarget=()=>document.querySelector("#app h1")||document.querySelector("#app .qmain .qmeta")||document.querySelector("#app .qrow>b")||document.querySelector("#app main");
+function refocus(k){const t=k!=="?"&&[...document.querySelectorAll("#app "+k)].find(e=>e.offsetParent!==null&&!e.disabled);
+  focusEl(t||document.querySelector("#app .qmain .qmeta")||pageTarget())}
+/* Pindah halaman: fokus ke judul halaman baru (bukan saat web pertama dibuka). */
+const focusPage=()=>focusEl(pageTarget());
+const say=t=>{const l=$("live");if(!l)return;l.textContent="";setTimeout(()=>{l.textContent=t},30)};
+const app=html=>{const k=focusKey();resetDlg();$("app").innerHTML=html;if(k)refocus(k)};
+/* Panel nomor soal di laptop: tanda "gulir" bila masih ada nomor di bawah, nomor aktif selalu terlihat. */
+function sidePanel(){const q=document.querySelector(".qside .qscroll");if(!q||!q.clientHeight)return;
+  const side=q.closest(".qside"),upd=()=>side.classList.toggle("more",q.scrollTop+q.clientHeight<q.scrollHeight-4);
+  const c=q.querySelector(".dot.cur");if(c){const r=c.getBoundingClientRect(),b=q.getBoundingClientRect();if(r.bottom>b.bottom-8)q.scrollTop+=r.bottom-b.bottom+40;else if(r.top<b.top)q.scrollTop-=b.top-r.top+8}
+  q.onscroll=upd;upd()}
+addEventListener("resize",()=>sidePanel());
 const setNav=n=>{$("nav").classList.toggle("hide",!n);document.body.classList.toggle("quiz",!n);document.querySelectorAll("#nav [data-n]").forEach(b=>{if(b.dataset.n===n)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")})};
 
 /* ============ SOAL TRYOUT ============ */
@@ -1156,33 +1238,33 @@ function runTO(id){
     <div class="opts" role="radiogroup" aria-label="Pilihan jawaban">${q.o.map((o,j)=>`<button class="opt ${my===j?"sel":""}" data-o="${j}" role="radio" aria-checked="${my===j}"><span class="l">${L[j]}</span><span class="tx">${esc(o)}</span></button>`).join("")}</div>
     <p class="mut" style="margin:6px 2px 0;font-size:13px">Ketuk lagi pilihan yang sama untuk membatalkan jawaban.</p>
   </div>
-  <aside class="qside card"><b>Navigasi soal</b><div class="sum"><div><b>${answered}</b><span>dijawab</span></div><div><b>${flags}</b><span>ragu</span></div><div><b>${T.n-answered}</b><span>kosong</span></div></div>${dots}<button class="btn pri full" data-endto style="margin-top:12px">Selesai ujian</button></aside></div></main>
+  <aside class="qside card"><b>Navigasi soal</b><div class="sum"><div><b>${answered}</b><span>dijawab</span></div><div><b>${flags}</b><span>ragu</span></div><div><b>${T.n-answered}</b><span>kosong</span></div></div><div class="qscroll">${dots}</div><span class="qmore" aria-hidden="true">Gulir untuk nomor lainnya ↓</span><button class="btn pri full" data-endto>Selesai ujian</button></aside></div></main>
   <div class="dock"><div class="wrap"><button class="btn ghost nav" id="prev" ${i===0?"disabled":""} aria-label="Sebelumnya">${I_PREV}<span class="lbl">Sebelumnya</span></button>
   <button class="btn ${st.flag[i]?"flagged":"ghost"}" id="flag" aria-pressed="${!!st.flag[i]}">${I_FLAG}<span>${st.flag[i]?"Ragu ✓":"Ragu-ragu"}</span></button>
   <button class="btn pri" id="next"><span>${i===T.n-1?"Selesai":"Berikutnya"}</span>${i===T.n-1?I_OK:I_NEXT}</button></div></div>
-  <div class="sheet hide" id="sheet"><div class="in" style="max-height:85vh;overflow:auto"><b>Daftar soal</b>
+  <div class="sheet hide" role="dialog" aria-modal="true" id="sheet" aria-labelledby="sheetT"><div class="in" style="max-height:85vh;overflow:auto"><b id="sheetT">Daftar soal</b>
   ${dots}
   <div class="btns" style="margin:8px 0 0"><button class="btn" id="closeSheet">Tutup</button><button class="btn pri" id="endBtn">Selesai ujian</button></div></div></div>
-  <div class="sheet hide" id="confirm" role="dialog" aria-modal="true" aria-labelledby="cTitle"><div class="in"><b id="cTitle" style="font-size:18px">Akhiri tryout?</b><p class="mut" id="cMsg"></p><div class="btns" style="margin:0"><button class="btn" id="cNo">Kembali</button><button class="btn pri" id="cYes">Ya, selesai</button></div></div></div>`);
-  runBars();
-  const goQ=j=>{st.cur=j;save();runTO(id);window.scrollTo(0,0)};
+  <div class="sheet hide" role="dialog" aria-modal="true" id="confirm" aria-labelledby="cTitle" aria-describedby="cMsg"><div class="in"><b id="cTitle" style="font-size:18px">Akhiri tryout?</b><p class="mut" id="cMsg"></p><div class="btns" style="margin:0"><button class="btn" id="cNo">Kembali</button><button class="btn pri" id="cYes">Ya, selesai</button></div></div></div>`);
+  runBars();sidePanel();
+  const goQ=j=>{st.cur=j;save();runTO(id);window.scrollTo(0,0);if(!document.activeElement.classList.contains("qmeta"))say(`Soal ${j+1} dari ${T.n}`)};
   document.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{if(st.end||left(T,st)<=0)return finishTO(id,true);
     const v=+b.dataset.o;if(st.ans[i]===v)delete st.ans[i];else st.ans[i]=v;save();runTO(id)});
   $("prev").onclick=()=>goQ(i-1);
   $("next").onclick=()=>{if(i<T.n-1)goQ(i+1);else askEnd()};
   $("flag").onclick=()=>{if(st.flag[i])delete st.flag[i];else st.flag[i]=1;save();runTO(id)};
-  $("gridBtn").onclick=()=>$("sheet").classList.remove("hide");
-  $("closeSheet").onclick=()=>$("sheet").classList.add("hide");
-  document.querySelectorAll(".sheet").forEach(s=>s.onclick=e=>{if(e.target===s)s.classList.add("hide")});
+  $("gridBtn").onclick=()=>openDlg("sheet",{focus:".dot.cur"});
+  $("closeSheet").onclick=()=>closeDlg("sheet");
   document.querySelectorAll("[data-j]").forEach(b=>b.onclick=()=>goQ(+b.dataset.j));
   document.querySelectorAll("[data-part]").forEach(b=>b.onclick=()=>goQ(+b.dataset.part));
   $("fsBtn").onclick=fsCycle;
   function askEnd(){const e=T.n-Object.keys(st.ans).length,f=Object.keys(st.flag).length;
     $("cMsg").textContent=(e?`Masih ada ${e} soal kosong. `:"Semua soal sudah dijawab. ")+(f?`${f} soal ditandai ragu-ragu. `:"")+`Sisa waktu ${mmss(left(T,st))}.`;
-    $("sheet").classList.add("hide");$("confirm").classList.remove("hide")}
+    const sh=DLG.find(d=>d.el.id==="sheet"),ret=sh?sh.ret:document.activeElement;
+    closeDlg("sheet",{restore:false});openDlg("confirm",{ret,focus:"#cNo"})}
   $("endBtn").onclick=askEnd;
   document.querySelectorAll("[data-endto]").forEach(b=>b.onclick=askEnd);
-  $("cNo").onclick=()=>$("confirm").classList.add("hide");
+  $("cNo").onclick=()=>closeDlg("confirm");
   $("cYes").onclick=()=>finishTO(id,false);
   clearInterval(tick);let beat=0;
   tick=setInterval(()=>{const el=$("timer");if(!el){clearInterval(tick);return}const s=left(T,st);
@@ -1295,7 +1377,7 @@ return `<div class="ubig"><div><b>${Math.max(0,daysTo(DL_DAFTAR))}</b><span>hari
 <div class="unote">Jadwal bisa berbeda sedikit antarinstansi dan dapat berubah. Pantau pengumuman instansi tujuan.</div>
 ${src([["Portal CASN Kementan","https://casn.pertanian.go.id/2026/jadwal"],["Pojoksatu (jadwal BPK)","https://pojoksatu.id/edugov/bpk-buka-952-formasi-cpns-2026-ini-14-jabatan-bagi-lulusan-d3-s1"]])}`}},
 {id:"pg",tag:"Resmi",date:"27 Nov 2026",title:'<mark>Passing Grade</mark> SKD CPNS 2026',html:()=>`
-<div class="pg"><div style="--c:var(--twk)"><span>TWK</span><b>65</b><i>dari 150</i></div><div style="--c:var(--tiu)"><span>TIU</span><b>80</b><i>dari 175</i></div><div style="--c:var(--tkp)"><span>TKP</span><b>166</b><i>dari 225</i></div></div>
+<div class="pg"><div class="c-twk"><span>TWK</span><b>65</b><i>dari 150</i></div><div class="c-tiu"><span>TIU</span><b>80</b><i>dari 175</i></div><div class="c-tkp"><span>TKP</span><b>166</b><i>dari 225</i></div></div>
 <ul class="ul"><li>Ditetapkan lewat Keputusan MenPAN-RB Nomor 674 Tahun 2026. Angkanya sama dengan CPNS 2024.</li>
 <li>SKD tetap 110 soal (TWK 30, TIU 35, TKP 45) dalam 100 menit dengan CAT BKN. Ketiga ambang harus lolos sekaligus.</li>
 <li>Formasi cumlaude dan diaspora: total minimal 311 dan TIU minimal 85. Formasi disabilitas dan putra/putri Papua: total minimal 286 dan TIU minimal 60.</li></ul>
@@ -1434,7 +1516,7 @@ function settings(focus){
     <div class="chips" style="margin-top:8px"><button class="ch" data-edit="${c.id}">Ubah</button><button class="ch" data-hide="${c.id}">${c.hidden?"Tampilkan":"Sembunyikan"}</button>${c.custom?`<button class="ch" data-del="${c.id}" style="color:var(--bad)">Hapus</button>`:`${CFG.upd[c.id]&&Object.keys(CFG.upd[c.id]).some(k=>k!=="hidden")?`<button class="ch" data-reset="${c.id}">Kembalikan teks asli</button>`:""}`}</div></div></div>`).join("")}
   <h2>Lainnya</h2>
   <div class="card"><button class="btn full" id="resetLook" style="background:var(--bg)">Kembalikan tampilan bawaan</button><p class="mut" style="margin:8px 0 0">Hanya mengembalikan huruf, warna, dan mode. Progres belajar, tryout, dan kartu buatan Anda tetap aman.</p></div>
-  <div class="sheet hide" id="ed"><div class="in" style="max-height:90vh;overflow:auto" id="edIn"></div></div>
+  <div class="sheet hide" role="dialog" aria-modal="true" id="ed" aria-labelledby="edT"><div class="in" style="max-height:90vh;overflow:auto" id="edIn"></div></div>
   </main>`);
   $("sBack").onclick=()=>history.length>1?history.back():go("#beranda");
   if($("aOut"))$("aOut").onclick=()=>logout(false);
@@ -1452,7 +1534,6 @@ function settings(focus){
     if(c)c.hidden=!c.hidden;else{const o=CFG.upd[id]=CFG.upd[id]||{};o.hidden=!o.hidden}save();settings("kartu")});
   document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{if(b.dataset.c){CFG.cards=CFG.cards.filter(x=>x.id!==b.dataset.del);save();settings("kartu");toast("Kartu dihapus")}else{b.dataset.c=1;b.textContent="Yakin hapus?"}});
   document.querySelectorAll("[data-reset]").forEach(b=>b.onclick=()=>{const h=CFG.upd[b.dataset.reset].hidden;CFG.upd[b.dataset.reset]=h?{hidden:h}:{};save();settings("kartu");toast("Teks asli dipulihkan")});
-  $("ed").onclick=e=>{if(e.target.id==="ed")$("ed").classList.add("hide")};
   if(focus){const el=$(focus);if(el)setTimeout(()=>el.scrollIntoView({block:"start"}),0)}
 }
 
@@ -1461,13 +1542,13 @@ function editor(id){
   const base=!custom&&UPD.find(u=>u.id===id);
   let html;
   if(base){const o=CFG.upd[id]||{};
-    html=`<b style="font-size:18px">Ubah kartu</b><p class="mut">Kartu bawaan: label, tanggal, judul, dan catatan bisa diubah. Isi tabel dan angkanya tetap.</p>
+    html=`<b style="font-size:18px" id="edT">Ubah kartu</b><p class="mut">Kartu bawaan: label, tanggal, judul, dan catatan bisa diubah. Isi tabel dan angkanya tetap.</p>
     <label class="fl">Label</label><input class="in" id="eTag" value="${esc(o.tag||base.tag)}" maxlength="24">
     <label class="fl">Tanggal update</label><input class="in" id="eDate" value="${esc(o.date||base.date)}" maxlength="30">
     <label class="fl">Judul <span class="mut">(kata dalam [kurung siku] akan disorot)</span></label><input class="in" id="eTitle" value="${esc(o.title!=null?o.title:plainTitle(base.title))}" maxlength="80">
     <label class="fl">Catatan tambahan <span class="mut">(opsional, tampil di atas isi)</span></label><textarea class="in" id="eNote" rows="3">${esc(o.note||"")}</textarea>`;
   }else{const c=custom;const big=(c.big||[]).concat([{},{},{}]).slice(0,3);
-    html=`<b style="font-size:18px">${id?"Ubah kartu":"Kartu baru"}</b>
+    html=`<b style="font-size:18px" id="edT">${id?"Ubah kartu":"Kartu baru"}</b>
     <label class="fl">Label</label><input class="in" id="eTag" value="${esc(c.tag)}" placeholder="Misalnya: Jadwal" maxlength="24">
     <label class="fl">Tanggal update</label><input class="in" id="eDate" value="${esc(c.date)}" placeholder="Misalnya: 15 Des 2026" maxlength="30">
     <label class="fl">Judul <span class="mut">(kata dalam [kurung siku] akan disorot)</span></label><input class="in" id="eTitle" value="${esc(c.title)}" placeholder="Misalnya: Hasil [Administrasi] BPK" maxlength="80">
@@ -1478,8 +1559,8 @@ function editor(id){
     <label class="fl">Sumber <span class="mut">(satu per baris: Nama | https://tautan)</span></label><textarea class="in" id="eSrc" rows="2" placeholder="BKN | https://sscasn.bkn.go.id">${esc(c.src||"")}</textarea>`;
   }
   $("edIn").innerHTML=html+`<div style="display:flex;gap:10px;margin-top:14px"><button class="btn full" id="eCancel" style="background:var(--bg)">Batal</button><button class="btn full pri" id="eSave">Simpan</button></div>`;
-  $("ed").classList.remove("hide");
-  $("eCancel").onclick=()=>$("ed").classList.add("hide");
+  openDlg("ed",{focus:"#eTag"});
+  $("eCancel").onclick=()=>closeDlg("ed");
   $("eSave").onclick=()=>{
     const v=x=>($(x)?$(x).value.trim():"");
     if(base){const o=CFG.upd[id]=CFG.upd[id]||{};o.tag=v("eTag")||base.tag;o.date=v("eDate");o.title=v("eTitle")||plainTitle(base.title);o.note=v("eNote")}
@@ -1991,7 +2072,7 @@ function route(){
   const A=$("app");A.classList.remove("enter");void A.offsetWidth;A.classList.add("enter");
   window.scrollTo(0,0);
 }
-function go(h){if(location.hash===h)route();else location.hash=h}
+function go(h){if(location.hash===h){route();focusPage()}else location.hash=h}
 
 /* ============ BERANDA ============ */
 function subAcc(k){let n=0,v=0;(SETS[k]||[]).forEach(set=>{const st=setStat(set);n+=st.n;v+=set.qs.some(q=>q.sc)?st.pts/5:st.c});return n?Math.round(v/n*100):null}
@@ -2005,19 +2086,19 @@ function home(){
   {const run=TRYOUTS.find(T=>P.to[T.id]&&!P.to[T.id].end&&left(T,P.to[T.id])>0);if(run)cont=`<button class="cont" data-go="#to-${run.id}"><div><small>Tryout sedang berjalan</small><b>${esc(run.title)}</b><span class="sm">Sisa waktu ${mmss(left(run,P.to[run.id]))}</span></div><span class="go">${CHEV}</span></button>`}
   if(!cont)cont=`<button class="cont" data-go="#materi-twk"><div><small>Mulai dari sini</small><b>Baca materi TWK bab pertama</b></div><span class="go">${CHEV}</span></button>`;
   const subs=Object.keys(SUB).map(k=>{const S=SUB[k],r=readCount(k),n=S.sections.length,a=subAcc(k);
-    return `<button class="sub c-${k}" data-go="#materi-${k}"><span class="ico">${ICON[k]}</span><b>${S.code}</b><span class="nm">${SUBNM[k]}</span><span class="meta"><span><em>${r}/${n}</em> bab</span><span>${a==null?"belum latihan":`akurasi <em>${a}%</em>`}</span></span><div class="bar" style="width:100%"><i style="width:${Math.round(r/n*100)}%"></i></div></button>`}).join("");
+    return `<button class="sub c-${k}" data-go="#materi-${k}"><span class="ico">${ICON[k]}</span><b>${S.code}</b><span class="nm">${SUBNM[k]}</span><span class="meta"><span><em>${r}/${n}</em> bab</span><span>${a==null?"belum latihan":`${k==="tkp"?"capaian":"akurasi"} <em>${a}%</em>`}</span></span><div class="bar" style="width:100%"><i style="width:${Math.round(r/n*100)}%"></i></div></button>`}).join("");
   const dl=daysTo(DL_DAFTAR)>0,dn=dl?daysTo(DL_DAFTAR):Math.max(0,daysTo(DL_SKD));
   const nama=CFG.name===DEF_CFG.name&&P.profil&&P.profil.nama?P.profil.nama.split(" ")[0]:CFG.name;
   const tgl=new Date().toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long"});
   app(`<header class="top"><div class="wrap">
     <div class="hello"><div><span class="date">${esc(tgl)}</span><small>${esc(CFG.hello)}</small><b>${esc(nama)}</b></div><div class="hello-act"><span class="chip" title="Hari beruntun">${FLAME}${s} hari</span><button class="iconbtn glass" data-go="#pengaturan" aria-label="Pengaturan">${GEAR}</button></div></div>
   </div></header>
-  <main class="wrap lift">
+  <main class="wrap lift"><h1 class="sr">Beranda</h1>
   ${TAMU?`<div class="notice"><span><b>Mode tamu</b><span>Progres hanya tersimpan di browser ini.</span></span><button class="ch" data-go="#pengaturan" style="flex:none">Detail</button></div>`:""}
   <div class="dash">
    <div class="col">
     <section class="o1 card focus"><div class="head">${ring(t/TGT(),done?"var(--okfill)":"var(--brand)",Math.min(t,999)+`<small>dari ${TGT()}</small>`,84,9)}<div><span class="lbl">Target harian</span><b>${done?"Target hari ini tercapai!":`Sisa ${TGT()-t} soal lagi hari ini`}</b><p>${done?"Mantap. Tambah lagi kalau masih kuat.":`Jawab ${TGT()} soal hari ini untuk menjaga hari beruntun.`}</p></div></div>
-     <div class="mini"><div><b>${s}</b><span>hari beruntun</span></div><div><b>${A.n}</b><span>soal dijawab</span></div><div><b>${acc==null?"–":acc+"%"}</b><span>akurasi latihan</span></div></div>
+     <div class="mini"><div><b>${s}</b><span>hari beruntun</span></div><div><b>${A.n}</b><span>soal dijawab</span></div><div><b>${acc==null?"–":acc+"%"}</b><span>capaian latihan</span></div></div>
      ${cont}</section>
     <section class="o3"><h2>Materi per subtes</h2><div class="grid3">${subs}</div></section>
     <section class="o5"><h2>Latihan soal</h2>${Object.keys(SETS).flatMap(k=>SETS[k].map(set=>setCard(set,k))).join("")}</section>
@@ -2038,7 +2119,7 @@ function setCard(set,k){const st=setStat(set);
   return `<button class="setc c-${k}" data-go="#${st.n===st.total?"hasil":"soal"}-${set.id}"><span class="ico">${ICON[k]}</span><div class="t"><b>${esc(set.title)}</b><span class="mut">${esc(set.desc)}</span>
   <div class="bar"><i style="width:${Math.round(st.n/st.total*100)}%"></i></div></div>
   <span class="pill">${st.n===st.total?`${st.pts}/${st.total*5}`:st.n?"Lanjut":"Mulai"}</span></button>`}
-function seg(base,k){return `<div class="seg" role="tablist">${Object.keys(SUB).map(x=>`<button aria-pressed="${x===k}" data-go="#${base}-${x}">${SUB[x].code}</button>`).join("")}</div>`}
+function seg(base,k){return `<div class="seg" role="group" aria-label="Pilih subtes">${Object.keys(SUB).map(x=>`<button aria-pressed="${x===k}" data-go="#${base}-${x}">${SUB[x].code}</button>`).join("")}</div>`}
 
 /* ============ MATERI ============ */
 function materi(k,openId){
@@ -2053,8 +2134,8 @@ function materi(k,openId){
   </main>`);
   document.querySelectorAll("details").forEach(d=>d.addEventListener("toggle",()=>{if(d.open){P.last={type:"materi",sub:k,id:d.id.slice(2)};save()}}));
   document.querySelectorAll("[data-read]").forEach(b=>b.onclick=()=>{const id=b.dataset.read;P.read[id]=!P.read[id];save();
-    if(P.read[id]){toast("Bab selesai. Lanjut!");const i=S.sections.findIndex(x=>x.id===id),nx=S.sections[i+1];materi(k,nx?nx.id:null);const el=$("d-"+(nx?nx.id:id));if(el)el.scrollIntoView({block:"start"})}
-    else{materi(k,id);$("d-"+id).scrollIntoView({block:"start"})}});
+    if(P.read[id]){toast("Bab selesai. Lanjut!");const i=S.sections.findIndex(x=>x.id===id),nx=S.sections[i+1];materi(k,nx?nx.id:null);const el=$("d-"+(nx?nx.id:id));if(el){el.scrollIntoView({block:"start"});focusEl(el.querySelector(nx?"summary":"[data-read]"))}}
+    else{materi(k,id);$("d-"+id).scrollIntoView({block:"start"});focusEl($("d-"+id).querySelector("[data-read]"))}});
   if(openId){const el=$("d-"+openId);if(el)setTimeout(()=>el.scrollIntoView({block:"start"}),0)}
 }
 
@@ -2095,25 +2176,24 @@ function quiz(id){
     <div class="qmeta"><span class="qno"><b>${cur+1}</b><span class="tag">${esc(q.t)}</span></span><span>Soal ${cur+1} / ${set.qs.length}</span></div>
     <div class="card qcard"><div class="q">${esc(q.q)}</div></div>
     <div class="opts" role="group" aria-label="Pilihan jawaban">${q.o.map((o,i)=>{const isK=answered&&i===q.k,isW=answered&&i===my&&my!==q.k;
-      return `<button class="opt ${isK?"key":""} ${isW?"wrong":""} ${answered&&!isK&&!isW?"dim":""} ${an&&(isK||isW)?"anim":""}" data-o="${i}" ${answered?"disabled":""}><span class="l">${L[i]}</span><span class="tx">${esc(o)}</span>${answered&&q.sc?`<b class="sc">${q.sc[i]}</b>`:""}${isK?`<span class="st">${I_OK}</span>`:isW?`<span class="st">${I_NO}</span>`:""}</button>`}).join("")}</div>
+      return `<button class="opt ${isK?"key":""} ${isW?"wrong":""} ${answered&&!isK&&!isW?"dim":""} ${an&&(isK||isW)?"anim":""}" data-o="${i}" ${answered?'aria-disabled="true"':""}><span class="l">${L[i]}</span><span class="tx">${esc(o)}</span>${answered&&q.sc?`<b class="sc">${q.sc[i]}</b>`:""}${isK?`<span class="st">${I_OK}</span>`:isW?`<span class="st">${I_NO}</span>`:""}</button>`}).join("")}</div>
     ${answered?`<div class="fb ${my===q.k?"ok":"no"} ${an?"anim":""}" id="fb" role="status"><div class="v"><i>${my===q.k?I_OK:I_NO}</i>${q.sc?(my===q.k?"Skor 5, pilihan terbaik!":"Skor "+q.sc[my]+" · terbaik "+L[q.k]):my===q.k?"Benar! +5":"Belum tepat · kunci "+L[q.k]}</div><div class="h">Pembahasan</div><div class="e">${esc(q.e)}</div><div class="src">Rujukan: ${esc(q.s)}</div></div>`:""}
   </div>
-  <aside class="qside card"><b>Daftar soal</b><div class="sum"><div><b>${st.n}</b><span>dijawab</span></div><div><b>${right}</b><span>${set.qs.some(x=>x.sc)?"terbaik":"benar"}</span></div><div><b>${st.total-st.n}</b><span>belum</span></div></div>${dots}</aside></div></main>
+  <aside class="qside card"><b>Daftar soal</b><div class="sum"><div><b>${st.n}</b><span>dijawab</span></div><div><b>${right}</b><span>${set.qs.some(x=>x.sc)?"terbaik":"benar"}</span></div><div><b>${st.total-st.n}</b><span>belum</span></div></div><div class="qscroll">${dots}</div><span class="qmore" aria-hidden="true">Gulir untuk nomor lainnya ↓</span></aside></div></main>
   <div class="dock"><div class="wrap"><button class="btn ghost nav" id="prev" ${cur===0?"disabled":""} aria-label="Sebelumnya">${I_PREV}<span class="lbl">Sebelumnya</span></button>
   <button class="btn pri" id="next"><span>${cur===set.qs.length-1?"Lihat hasil":answered?"Lanjut":"Lewati"}</span>${I_NEXT}</button></div></div>
-  <div class="sheet hide" id="sheet"><div class="in"><b>Daftar soal</b>${dots}<button class="btn full" id="closeSheet">Tutup</button></div></div>`);
-  runBars();
+  <div class="sheet hide" role="dialog" aria-modal="true" id="sheet" aria-labelledby="sheetT"><div class="in" style="max-height:85vh;overflow:auto"><b id="sheetT">Daftar soal</b>${dots}<button class="btn full" id="closeSheet">Tutup</button></div></div>`);
+  runBars();sidePanel();
   P.last={type:"soal",id};save();
-  const goQ=i=>{P.pos[id]=i;save();quiz(id);window.scrollTo(0,0)};
-  document.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{const v=+b.dataset.o;a[cur]=v;bump();save();
+  const goQ=i=>{P.pos[id]=i;save();quiz(id);window.scrollTo(0,0);if(!document.activeElement.classList.contains("qmeta"))say(`Soal ${i+1} dari ${set.qs.length}`)};
+  document.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{if(answered)return;const v=+b.dataset.o;a[cur]=v;bump();save();
     if(v===q.k){combo++;if(combo>=3)toast(combo+" benar beruntun!")}else combo=0;
     if((P.days[today()]||0)===TGT())setTimeout(()=>toast("Target harian tercapai!"),combo>=3?1900:0);
     fresh=true;quiz(id);const fb=$("fb");if(fb)fb.scrollIntoView({block:"nearest",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})});
   $("prev").onclick=()=>goQ(cur-1);
   $("next").onclick=()=>{if(cur<set.qs.length-1)goQ(cur+1);else go("#hasil-"+id)};
-  $("gridBtn").onclick=()=>$("sheet").classList.remove("hide");
-  $("closeSheet").onclick=()=>$("sheet").classList.add("hide");
-  $("sheet").onclick=e=>{if(e.target.id==="sheet")$("sheet").classList.add("hide")};
+  $("gridBtn").onclick=()=>openDlg("sheet",{focus:".dot.cur"});
+  $("closeSheet").onclick=()=>closeDlg("sheet");
   document.querySelectorAll("[data-j]").forEach(b=>b.onclick=()=>goQ(+b.dataset.j));
   $("fsBtn").onclick=fsCycle;
 }
@@ -2121,13 +2201,13 @@ function quiz(id){
 function result(id,onlyWrong){
   setNav(null);
   const set=findSet(id),k=set.sub,a=P.ans[id]||{},st=setStat(set),by={},tkpSet=set.qs.some(q=>q.sc);
-  set.qs.forEach((q,i)=>{by[q.t]=by[q.t]||{n:0,c:0};by[q.t].n++;if(a[i]===q.k)by[q.t].c++});
-  const pct=st.c/st.total,msg=pct>=.8?"Luar biasa!":pct>=.6?"Bagus, tinggal sedikit lagi.":"Tetap semangat, ulangi materinya.";
+  set.qs.forEach((q,i)=>{by[q.t]=by[q.t]||{n:0,c:0};by[q.t].n++;if(tkpSet)by[q.t].c+=a[i]!=null?(q.sc[a[i]]||0)/5:0;else if(a[i]===q.k)by[q.t].c++});
+  const pct=tkpSet?st.pts/(st.total*5):st.c/st.total,msg=pct>=.8?"Luar biasa!":pct>=.6?"Bagus, tinggal sedikit lagi.":"Tetap semangat, ulangi materinya.";
   const list=set.qs.map((q,i)=>({q,i})).filter(x=>!onlyWrong||a[x.i]!==x.q.k);
   app(`<div class="qbar"><div class="wrap narrow"><div class="qrow"><button class="iconbtn" data-go="#latihan-${k}" aria-label="Kembali">←</button><b>Hasil ${esc(set.title)}</b></div></div></div>
   <main class="wrap narrow c-${k}">
   <div class="card hero-res" style="margin-top:16px">${ring(pct,COL[k][0],st.pts+`<small>skor</small>`,120,12)}<div><span class="pill ${pct>=.8?"ok":pct>=.6?"warn":"no"}">${msg}</span><div class="score">${st.pts}<small> / ${st.total*5}</small></div><div class="meta"><span>${tkpSet?`<b>${st.c}</b> pilihan terbaik (skor 5) dari ${st.total} soal`:`${st.c} benar dari ${st.total} soal`}</span><span>skor ${st.pts}/${st.total*5}</span>${st.n<st.total?`<span>${st.total-st.n} belum dijawab</span>`:""}</div></div></div>
-  <div class="card"><span class="ctitle">Per materi</span><div class="rows">${Object.keys(by).map(t=>`<div class="r"><span>${esc(t)}</span><div class="bar"><i style="width:${Math.round(by[t].c/by[t].n*100)}%;background:${by[t].c===by[t].n?"var(--okfill)":COL[k][0]}"></i></div><span>${by[t].c}/${by[t].n}</span></div>`).join("")}</div></div>
+  <div class="card"><span class="ctitle">Per materi</span><div class="rows">${Object.keys(by).map(t=>`<div class="r"><span>${esc(t)}</span><div class="bar"><i style="width:${Math.round(by[t].c/by[t].n*100)}%;background:${by[t].c>=by[t].n?"var(--okfill)":COL[k][0]}"></i></div><span>${tkpSet?`skor ${Math.round(by[t].c*5)}/${by[t].n*5}`:`${by[t].c}/${by[t].n}`}</span></div>`).join("")}</div></div>
   <div class="btns"><button class="btn pri" id="again">Ulangi set</button><button class="btn ghost" data-go="#materi-${k}">Buka materi</button></div>
   <h2>Pembahasan</h2>
   <div class="seg"><button aria-pressed="${!onlyWrong}" id="fAll">Semua soal</button><button aria-pressed="${!!onlyWrong}" id="fWrong">Yang salah saja</button></div>
@@ -2149,11 +2229,12 @@ function stats(){
   const keys=Object.keys(A.by).sort((x,y)=>A.by[x].c/A.by[x].n-A.by[y].c/A.by[y].n);
   app(`<header class="top slim"><div class="wrap narrow"><h1>Statistik</h1><p>Lihat kebiasaan belajar dan materi yang masih lemah.</p></div></header>
   <main class="wrap narrow" style="padding-top:14px">
-  <div class="kpi"><div><b>${streak()}</b><span>hari beruntun</span></div><div><b>${A.n}</b><span>soal dijawab</span></div><div><b>${acc}%</b><span>akurasi</span></div></div>
+  <div class="kpi"><div><b>${streak()}</b><span>hari beruntun</span></div><div><b>${A.n}</b><span>soal dijawab</span></div><div><b>${acc}%</b><span>capaian</span></div></div>
   <div class="card" style="margin-top:14px"><span class="ctitle">7 hari terakhir <small>· soal dijawab per hari</small></span>
   <div class="week">${days.map(d=>`<div><span>${d.v||""}</span><i class="${d.v?"":"z"}" style="height:${Math.max(4,d.v/mx*80)}px" title="${d.v} soal"></i><span>${d.l}</span></div>`).join("")}</div></div>
-  <div class="card"><span class="ctitle">Akurasi per materi <small>· terlemah di atas</small></span>
-  ${keys.length?`<div class="rows">${keys.map(t=>{const v=A.by[t],p=v.c/v.n;return `<div class="r"><span>${esc(t)}</span><div class="bar"><i style="width:${Math.round(p*100)}%;background:${p>=.8?"var(--okfill)":p>=.6?"var(--tkp)":"var(--badfill)"}"></i></div><span>${v.c}/${v.n}</span></div>`}).join("")}</div>`:`<p class="mut">Belum ada data. Kerjakan satu set latihan dulu.</p>`}</div>
+  <div class="card"><span class="ctitle">Capaian per materi <small>· terlemah di atas</small></span>
+  <p class="mut" style="margin:4px 0 0">TWK dan TIU: jumlah jawaban benar. TKP: skor dibagi skor maksimal 5 (skor 4 = 80%).</p>
+  ${keys.length?`<div class="rows">${keys.map(t=>{const v=A.by[t],p=v.c/v.n;return `<div class="r"><span>${esc(t)}</span><div class="bar"><i style="width:${Math.round(p*100)}%;background:${p>=.8?"var(--okfill)":p>=.6?"var(--tkp)":"var(--badfill)"}"></i></div><span>${v.tkp?`skor ${Math.round(v.c*5)}/${v.n*5}`:`${v.c}/${v.n}`}</span></div>`}).join("")}</div>`:`<p class="mut">Belum ada data. Kerjakan satu set latihan dulu.</p>`}</div>
   <div class="card"><b>Materi dibaca</b><div class="rows">${Object.keys(SUB).map(k=>{const r=readCount(k),n=SUB[k].sections.length;return `<div class="r"><span>${SUB[k].code}</span><div class="bar"><i style="width:${Math.round(r/n*100)}%;background:${COL[k][0]}"></i></div><span>${r}/${n}</span></div>`}).join("")}</div></div>
   <p class="mut">${FB.user?"Progres tersimpan di perangkat ini dan di akun Google Anda.":TAMU?"Mode tamu: progres tersimpan di browser ini saja.":"Progres tersimpan di browser perangkat ini saja."}</p>
   <button class="btn ghost" id="reset">Hapus semua progres</button>
@@ -2163,7 +2244,8 @@ function stats(){
 
 document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(!g)return;e.preventDefault();
   pendingOpen=g.dataset.open||null;go(g.dataset.go)});
-addEventListener("hashchange",route);
+addEventListener("hashchange",()=>{route();focusPage()});
+$("skip").onclick=e=>{e.preventDefault();focusPage()};
 /* Bila web dibuka di dua tab, tab ini mengambil progres terbaru dari tab lain agar tidak saling menimpa. */
 addEventListener("storage",e=>{if(e.key!==KEY||!e.newValue)return;try{const o=JSON.parse(e.newValue);if(o&&(o.mt||0)>(P.mt||0)){adoptP(o);if(!GATE)route()}}catch(x){}});
 boot();

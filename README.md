@@ -55,4 +55,4 @@ Nilai ambang batas SKD ada di satu tempat: `const PG=` di `index.html` (tahun, d
 
 ## Uji regresi
 
-`bash tests/jalankan.sh` (butuh Node dan Playwright). Menguji bank soal, mode tamu, latihan, tryout (timer, refresh, jam dimundurkan, waktu habis, hitung skor manual), tampilan HP sampai laptop, serta login dan sinkron memakai Firebase tiruan. Cara menguji aturan Firestore di emulator ada di akhir skrip.
+`bash tests/jalankan.sh` (butuh Node dan Playwright). Menguji bank soal, mode tamu, latihan, tryout (timer, refresh, jam dimundurkan, waktu habis, hitung skor manual), tampilan HP sampai laptop, login dan sinkron memakai Firebase tiruan, serta aksesibilitas (dialog dengan Escape dan focus trap, fokus keyboard, kontras, panel nomor soal, layar pendek) di `tests/aksesibilitas.js`. Cara menguji aturan Firestore di emulator (31 kasus di `tests/rules.test.js`) ada di akhir skrip.
