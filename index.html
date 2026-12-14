@@ -873,6 +873,9 @@ const TAMU=(()=>{try{if(new URLSearchParams(location.search).has("tamu"))localSt
 const KEY=TAMU?"skd-belajar-tamu":"skd-belajar-v1";
 let P={read:{},ans:{},pos:{},days:{},last:null,fs:17};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s)P=Object.assign(P,s)}catch(e){}
+/* Web ini pribadi untuk Randy. Mode tamu tanpa profil memakai jurusan Randy agar Update dan formasi langsung terfokus. Bisa diubah lewat Pengaturan > Profil. */
+const PROFIL_BAWAAN={nama:"",jenjang:"S1",jurusan:"Ilmu Politik",jurusan2:"Ilmu Pemerintahan",prodi:"Ilmu Politik dan Pemerintahan",setara:true,instansi:""};
+if(TAMU&&!(P.profil&&P.profil.jenjang))P.profil=Object.assign({},PROFIL_BAWAAN,{nama:(P.profil&&P.profil.nama)||""});
 const save=()=>{P.mt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){};syncSoon()};
 const FB={on:!TAMU&&typeof FIREBASE_CONFIG==="object"&&!!FIREBASE_CONFIG&&!!FIREBASE_CONFIG.apiKey,user:null,lib:null,timer:null};
 let GATE=null; // bila terisi, layar ini menggantikan semua halaman (login / profil wajib)

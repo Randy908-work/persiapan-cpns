@@ -9,6 +9,8 @@ await p.clock.install({time:new Date('2026-12-14T09:00:00+07:00')});
 await p.goto(U+'?tamu');await p.waitForTimeout(300);
 ok('S1 beranda tamu tampil',await p.locator('#app').innerText().then(t=>t.length>100));
 ok('S1 tamu tidak memuat Firebase',await p.evaluate(()=>!performance.getEntriesByType('resource').some(r=>/firebase/.test(r.name))));
+await p.goto(U+'?tamu#update');await p.waitForTimeout(200);
+ok('S1 Update tamu langsung terfokus ke jurusan Randy',await p.evaluate(()=>/Ilmu Politik \+ Ilmu Pemerintahan/.test(document.querySelector('header p').innerText)&&!!document.getElementById('u-jur')&&!document.getElementById('u-bpk')));
 await p.goto(U+'?tamu#materi-twk');await p.waitForTimeout(200);
 ok('S1 materi TWK terbuka',(await p.locator('#app').innerText()).includes('TWK'));
 const sid=await p.evaluate(()=>window.__T.SETS.twk[0].id);
