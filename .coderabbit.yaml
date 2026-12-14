@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+# Pengaturan CodeRabbit (reviewer otomatis untuk setiap pull request).
+# Dokumentasi: https://docs.coderabbit.ai/getting-started/configure-coderabbit
+
+language: "id-ID"   # review ditulis dalam Bahasa Indonesia
+tone_instructions: "Gunakan Bahasa Indonesia sederhana untuk pemula. Fokus pada bug nyata dan risiko, bukan gaya penulisan."
+
+reviews:
+  profile: "chill"                 # tidak terlalu cerewet; fokus ke masalah penting
+  request_changes_workflow: false
+  high_level_summary: true
+  review_status: true
+  collapse_walkthrough: true
+  poem: false
+  sequence_diagrams: false
+
+  auto_review:
+    enabled: true                  # review otomatis setiap PR dibuka atau diperbarui
+    drafts: false
+    base_branches:
+      - "main"
+
+  # File yang tidak perlu direview: biner, arsip, dan salinan lama.
+  path_filters:
+    - "!**/*.zip"
+    - "!**/*.bundle"
+    - "!**/*.png"
+    - "!**/*.jpg"
+    - "!**/*.jpeg"
+    - "!**/*.webp"
+    - "!**/*.ico"
+    - "!**/*.pdf"
+    - "!arsip/**"
+    - "!netlify/index.html"
+    - "!_site/**"
+
+  path_instructions:
+    - path: "index.html"
+      instructions: |
+        Web belajar SKD CPNS dalam satu file (HTML, CSS, JS, data materi dan soal).
+        Perhatikan terutama: error JavaScript, tampilan HP, kunci jawaban yang salah.
+        Key localStorage "skd-belajar-v1" dan id set soal tidak boleh diganti
+        karena progres belajar lama tersimpan dengan nama itu.
+        Nilai FIREBASE_CONFIG memang publik, bukan rahasia.
+    - path: "firestore.rules"
+      instructions: |
+        Pastikan hanya pemilik akun yang bisa membaca dan menulis dokumen users/{uid}.
+        EMAIL_YANG_DIIZINKAN sengaja dibiarkan sebagai placeholder.
+
+chat:
+  auto_reply: true
