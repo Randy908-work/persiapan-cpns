@@ -139,9 +139,10 @@ Aturan validasi `cekRubrik`: 5 opsi, setiap skor bilangan bulat 1–5, tepat sat
 | Kelompok | Jumlah | Hasil |
 | --- | --- | --- |
 | Rubrik eksplisit baru (`tkp-rubrik-1`) | 6 | 6 lolos. Skor tersimpan persis seperti ditulis. |
-| Soal TKP lama (latihan + tryout) | 60 | 21 lolos. **39 memakai skor kembar** (misalnya `[1,5,2,1,3]`): 1 di latihan Gaya Buku, 28 di Tryout SKD 1, 10 di Tryout Kilat 1. |
+| Soal TKP lama yang dulu memakai skor kembar | 39 | Ditulis ulang (PR lanjutan, keputusan Randy 15-12-2026): skor 1–5 berbeda, alasan per opsi, dan kompetensi yang diukur. Opsi skor 5 tidak berubah. 45/45 rubrik eksplisit lolos. |
+| Soal TKP lama lain (skor sudah 1–5 berbeda) | 21 | Lolos validasi skor, tetapi belum punya alasan per opsi. Masuk daftar kerja berikutnya. |
 
-Temuan penting: kode lama merapikan skor kembar secara otomatis menjadi peringkat 1–5. Ini adalah normalisasi otomatis yang tidak diinginkan. Kode itu **belum dicabut**, karena mencabutnya akan mengubah nilai tryout yang sudah tersimpan di riwayat. Skor asli 39 soal itu kini dicatat (`RAW_SC`) dan ditampilkan di Peta kurikulum TKP sebagai "perlu review". Langkah yang disarankan: penyusun menulis ulang rubrik 39 soal itu secara eksplisit, lalu normalisasi lama dicabut di PR terpisah.
+Perapian skor otomatis lama sudah **dicabut**. Kini skor setiap soal TKP dipakai persis seperti ditulis penyusun. Nilai di riwayat tryout tetap seperti tersimpan, karena riwayat menyimpan angka totalnya. Bila hasil tryout lama dibuka ulang, rincian per soal dihitung dengan rubrik baru, jadi bisa sedikit berbeda dari total yang tercatat.
 
 ## 8. Hasil uji regresi
 
@@ -151,7 +152,7 @@ Temuan penting: kode lama merapikan skor kembar secara otomatis menjadi peringka
 - E2E tamu, tryout, penilaian, layar: semua lulus, tanpa perubahan.
 - Akun dan sinkron (Firebase tiruan): semua lulus, tanpa perubahan.
 - Aksesibilitas (temuan QA Phase 4): semua lulus.
-- **Baru**, `tests/kurikulum.js` (32 uji): progres lama tetap terbaca, id set lama tetap, semua soal punya kategori, semua kompetensi resmi terwakili, data figural valid, rubrik baru lolos dan tidak dinormalisasi, 39 skor kembar dilaporkan, format tryout lengkap 110/100, label simulasi singkat, figural tampil dengan deskripsi, tanpa gulir samping di 360 px, jawaban figural dinilai, rubrik per opsi tampil, tabel tampil, peta kurikulum (11 tema TIU, 8 tema TWK, filter kompetensi, tanpa duplikasi), submateri Bahasa, dan tidak ada error JavaScript.
+- **Baru**, `tests/kurikulum.js` (32 uji): progres lama tetap terbaca, id set lama tetap, semua soal punya kategori, semua kompetensi resmi terwakili, data figural valid, rubrik eksplisit lolos (45) dan tidak dinormalisasi, tidak ada lagi skor kembar, format tryout lengkap 110/100, label simulasi singkat, figural tampil dengan deskripsi, tanpa gulir samping di 360 px, jawaban figural dinilai, rubrik per opsi tampil, tabel tampil, peta kurikulum (11 tema TIU, 8 tema TWK, filter kompetensi, tanpa duplikasi), submateri Bahasa, dan tidak ada error JavaScript.
 
 ## 9. File yang diubah
 

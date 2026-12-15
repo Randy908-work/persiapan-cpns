@@ -31,9 +31,9 @@ ok('K3 semua kompetensi resmi 674/2026 punya minimal satu soal',Object.values(T.
 ok('K3 semua modul di peta kurikulum ada di materi',!T.mod.length,T.mod.join(', '));
 ok('K3 empat tingkat kesulitan dipakai',JSON.stringify(T.lv)===JSON.stringify(['dasar','hots','menengah','sulit']),T.lv.join(','));
 ok('K4 data figural valid (tanpa elemen ditolak)',!T.figErr.length,T.figErr.join('; '));
-ok('K5 rubrik TKP eksplisit lolos validasi',T.nBaru===6&&!T.valBaru.length,T.valBaru.join('; '));
+ok('K5 rubrik TKP eksplisit lolos validasi (6 baru + 39 soal lama yang ditulis ulang)',T.nBaru===45&&!T.valBaru.length,T.valBaru.join('; '));
 ok('K5 skor rubrik baru tidak dinormalisasi (sama dengan yang ditulis)',T.rubRaw.join(',')==='31254,15324,52134,21453,12435,23514',T.rubRaw.join(','));
-ok('K5 skor kembar soal TKP lama dilaporkan, tidak disembunyikan',T.lamaKembar===39,String(T.lamaKembar));
+ok('K5 tidak ada lagi soal TKP dengan skor kembar',T.lamaKembar===0,String(T.lamaKembar));
 ok('K6 Tryout SKD 1 = TWK 30, TIU 35, TKP 45, 110 soal, 100 menit',T.skd.n===110&&T.skd.min===100&&T.skd.parts==='twk30/tiu35/tkp45');
 ok('K6 tryout pendek berlabel simulasi singkat',T.short.every(d=>/Simulasi singkat/.test(d)&&/Bukan simulasi CAT lengkap/.test(d)));
 // figural di layar HP
