@@ -28,6 +28,7 @@ ok('K2 set baru terdaftar sekali',['tiu-figural-1','tiu-numerik-1','twk-bahasa-1
 ok('K3 setiap soal latihan punya tema, kompetensi, dan tingkat kesulitan',!T.untag.length,T.untag.join(', '));
 ok('K3 setiap soal tryout punya tema dan kompetensi',!T.untagTO.length,T.untagTO.slice(0,5).join(', '));
 ok('K3 semua kompetensi resmi 674/2026 punya minimal satu soal',Object.values(T.komp).every(a=>!a.length),JSON.stringify(T.komp));
+ok('K3 soal lama dipetakan lewat rujukannya (beasiswa → UUD 1945, konjungsi → kalimat efektif)',await p.evaluate(()=>{const T=window.__T,f=s=>{for(const t of T.TRYOUTS)for(const it of t.items)if(it.q.q.includes(s))return T.tagOf('twk',it.q,t.id).tema};return f('beasiswa')==='uud'&&f('konjungsinya')==='efektif'}));
 ok('K3 semua modul di peta kurikulum ada di materi',!T.mod.length,T.mod.join(', '));
 ok('K3 empat tingkat kesulitan dipakai',JSON.stringify(T.lv)===JSON.stringify(['dasar','hots','menengah','sulit']),T.lv.join(','));
 ok('K4 data figural valid (tanpa elemen ditolak)',!T.figErr.length,T.figErr.join('; '));
