@@ -62,10 +62,16 @@ Web memakai **Firebase Authentication** (login Google) dan **Cloud Firestore** (
 
 Siapa pun yang punya link https://randy908-work.github.io/persiapan-cpns/?tamu bisa membuka materi, latihan, tryout, dan Update tanpa login. Di layar login juga ada tombol "Lihat tanpa login". Mode tamu tidak memuat Firebase sama sekali; progres dan profil tamu disimpan di localStorage key `skd-belajar-tamu` (terpisah dari `skd-belajar-v1` milik akun). Keluar lewat Pengaturan > Mode tamu > Keluar mode tamu.
 
+## Peta kurikulum (Phase 5.2)
+
+Setiap materi dan soal punya dua kategori: **tema buku** (struktur SKD HOTS Al Faiz 2026, sebagai referensi belajar) dan **kompetensi resmi** (KepmenPANRB 674/2026), ditambah jenis kemampuan dan tingkat kesulitan (Dasar, Menengah, Sulit, HOTS). Buka lewat Latihan > Peta kurikulum & bank soal (`#kurikulum-twk`, `#kurikulum-tiu`, `#kurikulum-tkp`). Soal figural memakai data bentuk terstruktur dan renderer SVG internal. Soal TKP baru memakai rubrik eksplisit per opsi yang tidak dinormalisasi otomatis. Laporan lengkap: [`docs/kurikulum-alfaiz.md`](docs/kurikulum-alfaiz.md).
+
+Semua soal dibuat sendiri. PDF buku tidak disimpan di repo ini.
+
 ## Passing grade
 
 Nilai ambang batas SKD ada di satu tempat: `const PG=` di `index.html` (tahun, dasar hukum, tautan sumber, jalur umum/cum laude-diaspora/disabilitas-Papua). Ubah hanya setelah dicek ke keputusan MenPAN-RB yang resmi. Saat ini: KepmenPANRB No. 674 Tahun 2026, Lampiran II.
 
 ## Uji regresi
 
-`bash tests/jalankan.sh` (butuh Node dan Playwright). Menguji bank soal, mode tamu, latihan, tryout (timer, refresh, jam dimundurkan, waktu habis, hitung skor manual), tampilan HP sampai laptop, login dan sinkron memakai Firebase tiruan, serta aksesibilitas (dialog dengan Escape dan focus trap, fokus keyboard, kontras, panel nomor soal, layar pendek) di `tests/aksesibilitas.js`. Cara menguji aturan Firestore di emulator (31 kasus di `tests/rules.test.js`) ada di akhir skrip.
+`bash tests/jalankan.sh` (butuh Node dan Playwright). Menguji bank soal, mode tamu, latihan, tryout (timer, refresh, jam dimundurkan, waktu habis, hitung skor manual), tampilan HP sampai laptop, login dan sinkron memakai Firebase tiruan, peta kurikulum, figural, dan rubrik TKP di `tests/kurikulum.js`, serta aksesibilitas (dialog dengan Escape dan focus trap, fokus keyboard, kontras, panel nomor soal, layar pendek) di `tests/aksesibilitas.js`. Cara menguji aturan Firestore di emulator (31 kasus di `tests/rules.test.js`) ada di akhir skrip.
