@@ -1252,13 +1252,15 @@ const LVNM=id=>{const x=KUR.lv.find(c=>c[0]===id);return x?x[1]:id};
 /* Kategori soal lama diturunkan dari label q.t (tidak mengubah data soal). */
 function tagOf(k,q,setId){
   if(q.tm)return {tema:q.tm,komp:q.kp,lv:q.lv||"menengah",jn:q.jn||""};
-  const t=q.t||"",x=q.q||"";let tema="",komp="";
+  const t=q.t||"",x=q.q||"",ref=q.s||"";let tema="",komp="";
   if(k==="twk"){
     if(t==="Nasionalisme"){tema="nasionalisme";komp="nasionalisme"}
     else if(t==="Integritas"){tema="integritas";komp="integritas"}
     else if(t==="Bela Negara"){tema="belanegara";komp="belanegara"}
-    else if(/^Bahasa/.test(t)){komp="bahasa";tema=/efektif|baku|ejaan|kesejajaran|penulisan|huruf/i.test(x)?"efektif":"gagasan"}
-    else{komp="konsensus";tema=/UUD|Pasal|Mahkamah|DPR|MPR|DPD|konstitusi|undang-undang|Peraturan Pemerintah|lembaga|Ombudsman|angket/i.test(x)?"uud":/Pancasila|sila|Garuda|perisai/i.test(x)?"pancasila":"pilar"}
+    else if(/^Bahasa/.test(t)){komp="bahasa";tema=/efektif|baku|ejaan|kesejajaran|penulisan|huruf|konjungsi|kata hubung/i.test(x+" "+ref)?"efektif":"gagasan"}
+    else{komp="konsensus";const uud=/UUD|Pasal|Mahkamah|DPR|MPR|DPD|konstitusi|undang-undang|Peraturan Pemerintah|lembaga|Ombudsman|angket/i,pcs=/Pancasila|sila|Garuda|perisai/i;
+      /* rujukan (q.s) menyebut materi yang diuji, jadi diperiksa lebih dulu daripada teks kasusnya */
+      tema=uud.test(ref)?"uud":pcs.test(ref)?"pancasila":uud.test(x)?"uud":pcs.test(x)?"pancasila":"pilar"}
   }else if(k==="tiu"){
     const M={"Pecahan dan desimal":["pecahan","n-berhitung"],"Berhitung":["pecahan","n-berhitung"],"Hubungan X dan Y":["xy","n-kuantitatif"],"Soal cerita":["perbandingan","n-cerita"],"Deret":["polabilangan","n-deret"],"Pola bilangan":["polabilangan","n-deret"],"Silogisme":["silogisme","v-silogisme"],"Penalaran induktif":["analitis","v-induktif"],"Penalaran analitis":["analitis","v-analitis"],"Pola kalimat":["polakalimat","pendukung"],"Analogi":["analogi","pendukung"],"Tabel":["tabel","n-cerita"]};
     [tema,komp]=M[t]||["",""];
