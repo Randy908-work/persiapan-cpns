@@ -60,12 +60,12 @@ Buku tidak punya tema penalaran induktif tersendiri. Soal induktif ditempatkan d
 
 | # | Tema buku | Kompetensi resmi | Modul | Latihan | Tryout |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Pelayanan Publik | Pelayanan publik | tkp-pelayanan | 2 | 10 |
-| 2 | Profesionalisme | Profesionalisme | tkp-profesional | 2 | 10 |
-| 3 | Jejaring Kerja | Jejaring kerja | tkp-jejaring | 2 | 10 |
-| 4 | Teknologi Informasi dan Komunikasi | Adaptasi terhadap perkembangan TIK | tkp-tik | 2 | 8 |
-| 5 | Sosial Budaya | Sosial budaya | tkp-sosbud | 2 | 8 |
-| 6 | Anti Radikalisme | Anti radikalisme | tkp-radikal | 1 | 9 |
+| 1 | Pelayanan Publik | Pelayanan publik | tkp-pelayanan | 6 | 10 |
+| 2 | Profesionalisme | Profesionalisme | tkp-profesional | 6 | 10 |
+| 3 | Jejaring Kerja | Jejaring kerja | tkp-jejaring | 6 | 10 |
+| 4 | Teknologi Informasi dan Komunikasi | Adaptasi terhadap perkembangan TIK | tkp-tik | 6 | 8 |
+| 5 | Sosial Budaya | Sosial budaya | tkp-sosbud | 6 | 8 |
+| 6 | Anti Radikalisme | Anti radikalisme | tkp-radikal | 6 | 9 |
 
 ## 2. Materi yang sudah tersedia
 
@@ -89,7 +89,7 @@ Kriterianya: setiap tema punya materi, contoh soal, latihan mandiri, pembahasan,
 
 Urutan prioritas, dengan target awal per kompetensi:
 
-1. **TKP**: 4 soal lagi per tema (target 6 per tema, total 24), dengan rubrik eksplisit seperti `tkp-rubrik-1`.
+1. ~~**TKP**: target 6 soal latihan per tema~~ Selesai di tahap 1 (25 soal baru di `tkp-rubrik-2`/`tkp-rubrik-3`; 91 soal TKP kini punya rubrik eksplisit).
 2. **TIU verbal analitis**: 6 soal (susunan duduk, jadwal, urutan).
 3. **TIU figural**: 3 soal lagi per tipe (serial, analogi, matriks), lalu paket figural untuk Tryout SKD 2.
 4. **TIU tabel dan soal cerita**: 5 soal.
@@ -140,7 +140,8 @@ Aturan validasi `cekRubrik`: 5 opsi, setiap skor bilangan bulat 1–5, tepat sat
 | --- | --- | --- |
 | Rubrik eksplisit baru (`tkp-rubrik-1`) | 6 | 6 lolos. Skor tersimpan persis seperti ditulis. |
 | Soal TKP lama yang dulu memakai skor kembar | 39 | Ditulis ulang (PR lanjutan, keputusan Randy 15-12-2026): skor 1–5 berbeda, alasan per opsi, dan kompetensi yang diukur. Opsi skor 5 tidak berubah. 45/45 rubrik eksplisit lolos. |
-| Soal TKP lama lain (skor sudah 1–5 berbeda) | 21 | Lolos validasi skor, tetapi belum punya alasan per opsi. Masuk daftar kerja berikutnya. |
+| Soal TKP lama lain (skor sudah 1–5 berbeda) | 21 | Alasan per opsi dan kompetensi ditambahkan (tahap 1); skor tidak diubah. |
+| Set baru `tkp-rubrik-2` dan `tkp-rubrik-3` (tahap 1) | 25 | Ditulis dengan rubrik eksplisit sejak awal. Setiap tema TKP kini punya 6 soal latihan. |
 
 Perapian skor otomatis lama sudah **dicabut**. Kini skor setiap soal TKP dipakai persis seperti ditulis penyusun. Nilai di riwayat tryout tetap seperti tersimpan, karena riwayat menyimpan angka totalnya. Bila hasil tryout lama dibuka ulang, rincian per soal dihitung dengan rubrik baru, jadi bisa sedikit berbeda dari total yang tercatat.
 
@@ -148,11 +149,11 @@ Perapian skor otomatis lama sudah **dicabut**. Kini skor setiap soal TKP dipakai
 
 `bash tests/jalankan.sh` lulus (exit 0):
 
-- Bank soal: 228 soal (sebelumnya 195), 0 masalah, 0 duplikat. Ukuran tryout tetap: skd-1 30/35/45, kilat-1 10/10/10, twk-1 20. Ambang batas tetap.
+- Bank soal: 253 soal setelah tahap 1 (228 di PR awal, 195 sebelum Phase 5.2), 0 masalah, 0 duplikat. Ukuran tryout tetap: skd-1 30/35/45, kilat-1 10/10/10, twk-1 20. Ambang batas tetap.
 - E2E tamu, tryout, penilaian, layar: semua lulus, tanpa perubahan.
 - Akun dan sinkron (Firebase tiruan): semua lulus, tanpa perubahan.
 - Aksesibilitas (temuan QA Phase 4): semua lulus.
-- **Baru**, `tests/kurikulum.js` (32 uji): progres lama tetap terbaca, id set lama tetap, semua soal punya kategori, semua kompetensi resmi terwakili, data figural valid, rubrik eksplisit lolos (45) dan tidak dinormalisasi, tidak ada lagi skor kembar, format tryout lengkap 110/100, label simulasi singkat, figural tampil dengan deskripsi, tanpa gulir samping di 360 px, jawaban figural dinilai, rubrik per opsi tampil, tabel tampil, peta kurikulum (11 tema TIU, 8 tema TWK, filter kompetensi, tanpa duplikasi), submateri Bahasa, dan tidak ada error JavaScript.
+- **Baru**, `tests/kurikulum.js` (34 uji): progres lama tetap terbaca, id set lama tetap, semua soal punya kategori, semua kompetensi resmi terwakili, data figural valid, rubrik eksplisit lolos untuk semua 91 soal TKP dan tidak dinormalisasi, tidak ada lagi skor kembar, setiap tema TKP punya minimal 6 soal, format tryout lengkap 110/100, label simulasi singkat, figural tampil dengan deskripsi, tanpa gulir samping di 360 px, jawaban figural dinilai, rubrik per opsi tampil, tabel tampil, peta kurikulum (11 tema TIU, 8 tema TWK, filter kompetensi, tanpa duplikasi), submateri Bahasa, dan tidak ada error JavaScript.
 
 ## 9. File yang diubah
 
