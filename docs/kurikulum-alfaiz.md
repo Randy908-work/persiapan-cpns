@@ -60,12 +60,12 @@ Buku tidak punya tema penalaran induktif tersendiri. Soal induktif ditempatkan d
 
 | # | Tema buku | Kompetensi resmi | Modul | Latihan | Tryout |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Pelayanan Publik | Pelayanan publik | tkp-pelayanan | 2 | 10 |
-| 2 | Profesionalisme | Profesionalisme | tkp-profesional | 2 | 10 |
-| 3 | Jejaring Kerja | Jejaring kerja | tkp-jejaring | 2 | 10 |
-| 4 | Teknologi Informasi dan Komunikasi | Adaptasi terhadap perkembangan TIK | tkp-tik | 2 | 8 |
-| 5 | Sosial Budaya | Sosial budaya | tkp-sosbud | 2 | 8 |
-| 6 | Anti Radikalisme | Anti radikalisme | tkp-radikal | 1 | 9 |
+| 1 | Pelayanan Publik | Pelayanan publik | tkp-pelayanan | 6 | 10 |
+| 2 | Profesionalisme | Profesionalisme | tkp-profesional | 6 | 10 |
+| 3 | Jejaring Kerja | Jejaring kerja | tkp-jejaring | 6 | 10 |
+| 4 | Teknologi Informasi dan Komunikasi | Adaptasi terhadap perkembangan TIK | tkp-tik | 6 | 8 |
+| 5 | Sosial Budaya | Sosial budaya | tkp-sosbud | 6 | 8 |
+| 6 | Anti Radikalisme | Anti radikalisme | tkp-radikal | 6 | 9 |
 
 ## 2. Materi yang sudah tersedia
 
