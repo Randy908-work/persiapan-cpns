@@ -516,6 +516,35 @@ select.in{appearance:auto}
 @keyframes modalIn{from{transform:translateY(10px) scale(.98);opacity:0}}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--bad) 45%,transparent)}50%{box-shadow:0 0 0 6px transparent}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+/* Phase 5.2: figural, tabel soal, rubrik TKP, peta kurikulum */
+.fig{display:grid;gap:8px;margin-top:14px;color:var(--ink,currentColor)}
+.fig.m{grid-template-columns:repeat(3,minmax(0,1fr));max-width:min(100%,330px)}
+.fig.s{grid-template-columns:repeat(var(--n),minmax(0,1fr));max-width:min(100%,calc(var(--n) * 104px))}
+.fig.a{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);max-width:min(100%,440px);align-items:center}
+.fig .pn{aspect-ratio:1;border:1.5px solid var(--line);border-radius:10px;background:var(--card);display:grid;place-items:center;padding:7%;min-width:0}
+.fig .pn svg{width:100%;height:100%;display:block}
+.fig .pn.qm{font-weight:800;font-size:clamp(20px,6vw,30px);color:var(--mut);border-style:dashed}
+.fig .sep{font-weight:800;font-size:18px;color:var(--mut);padding:0 2px}
+.opt .fo,.ro .fo{display:inline-grid;place-items:center;width:clamp(60px,18vw,84px);aspect-ratio:1;border:1.5px solid var(--line);border-radius:10px;background:var(--card);padding:5px;vertical-align:middle}
+.opt .fo svg,.ro .fo svg{width:100%;height:100%;display:block}
+.tbw{overflow-x:auto;margin-top:12px}
+.tb{border-collapse:collapse;font-size:calc(var(--fs) - 1px);min-width:220px}
+.tb th,.tb td{border:1px solid var(--line);padding:6px 12px;text-align:left}
+.tb thead th{background:var(--card2)}
+.tb td{font-variant-numeric:tabular-nums;text-align:right}
+.fb .rb{margin:6px 0 0;padding-left:1.1em;font-size:calc(var(--fs) - 2px);line-height:1.5}
+.fb .rb li{margin:4px 0}.fb .rb li.me{font-weight:600}
+.rvw{color:var(--bad)}
+.kmeta{display:block;font-weight:500;font-size:12.5px;color:var(--mut);margin-top:2px}
+.cks{display:flex;flex-wrap:wrap;gap:6px}
+.ck{font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--card2);color:var(--mut)}
+.ck.y{background:var(--okbg);color:var(--ok)}
+.kql{margin-top:10px;display:grid;gap:6px}
+.kq{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);cursor:pointer;min-height:48px;color:inherit;font:inherit}
+.kq:hover{border-color:var(--c,var(--brand))}
+.kq .kt{flex:1;min-width:0;display:grid;gap:2px}.kq .kt b{font-size:13px}.kq .kt span{font-size:13.5px;color:var(--mut)}
+.kq .kp{flex:none;display:grid;gap:4px;justify-items:end;font-size:12.5px}
+.kq .ks{font-weight:700}.kq .ks.ok{color:var(--ok)}.kq .ks.no{color:var(--bad)}
 </style>
 </head>
 <body>
@@ -742,7 +771,8 @@ sections:[
 <li>Analogi: terapkan transformasi gambar 1→2 ke gambar 3. Cek arah, posisi, warna.</li>
 <li>Ketidaksamaan: yang berbeda sering karena pencerminan, bukan rotasi.</li>
 <li>Lewati bila tidak terlihat dalam ±40 detik.</li></ul>
-<div class="warn">Latihan figural sebaiknya langsung dari buku: Al Faiz PDF 322–366, Alman PDF 203–228.</div>`},
+<p><button class="btn" data-go="#soal-tiu-figural-1">Latihan figural bergambar (12 soal)</button></p>
+<div class="src">Tipe penalaran: Al Faiz 2026 (PDF 322–366), Alman (PDF 203–228). Soal di web dibuat sendiri, bukan salinan buku.</div>`},
 {id:"tiu-strategi",title:"Strategi TIU",html:`<ul>
 <li>Ambang 80 = minimal 16 benar dari 35.</li>
 <li>Kerjakan dulu yang cepat (pecahan, deret, perbandingan, silogisme, analogi); tunda soal cerita panjang, analitis, figural rumit.</li>
@@ -865,6 +895,8 @@ SETS.tkp.push({id:"tkp-gaya-buku",title:"TKP Gaya Buku · Set 1",desc:"5 soal si
 {t:"Teknologi informasi dan komunikasi",q:"Atasan mendorong pegawai memakai aplikasi kecerdasan buatan untuk menyusun draf laporan. Anda khawatir hasilnya tidak akurat.",o:["Menolak memakai aplikasi tersebut","Memakai aplikasi untuk draf awal, lalu memeriksa kembali data dan isinya sebelum diserahkan","Menyerahkan hasil aplikasi tanpa diperiksa agar cepat","Memakai aplikasi diam-diam tanpa memberi tahu atasan","Menunggu pelatihan resmi sebelum mencoba"],sc:[1,5,2,3,4],e:"Skor 5: adaptif terhadap teknologi sekaligus akuntabel atas hasil kerja. Menolak (skor 1) dan memakai tanpa pemeriksaan (skor 2) sama-sama kurang tepat."},
 {t:"Sosial budaya",q:"Seorang warga baru yang berbeda agama ingin ikut ronda malam, tetapi sebagian warga merasa kurang nyaman dan menolaknya. Anda adalah ketua RT.",o:["Menuruti keinginan warga yang menolak","Mengajak warga bermusyawarah, menekankan bahwa ronda adalah kewajiban bersama tanpa membedakan agama, lalu menjadwalkan warga baru","Menjadwalkan warga baru ronda sendirian","Meminta warga baru tidak usah ikut ronda","Menjadwalkan warga baru tanpa membicarakannya dengan warga lain"],sc:[1,5,2,1,4],e:"Skor 5: mengelola keragaman lewat musyawarah dan memastikan semua warga diperlakukan setara. Skor 4: benar tetapi tanpa membangun penerimaan warga."}
 ]});
+/* Phase 5.2: simpan skor TKP asli sebelum dirapikan (hanya untuk laporan validasi rubrik; perilaku lama tidak berubah). */
+const RAW_SC=new Map();SETS.tkp.forEach(s=>s.qs.forEach(q=>{if(q.sc)RAW_SC.set(q,q.sc.slice())}));
 SETS.tkp.forEach(s=>s.qs.forEach(q=>{if(q.sc){const idx=q.sc.map((v,i)=>[v,i]).sort((a,b)=>a[0]-b[0]||b[1]-a[1]);const r=[];idx.forEach(([v,i],k)=>r[i]=k+1);q.sc=r;q.k=r.indexOf(5)}}));
 
 /* ============ STATE ============ */
@@ -1123,10 +1155,10 @@ const TO_TKP2=[
 /* acak urutan opsi soal tryout (tetap sama setiap kali dibuka) dan rapikan skor TKP */
 {let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 [TO_TWK1,TO_TIU1,TO_TKP1,TO_TWK2,TO_TIU2,TO_TKP2].forEach(arr=>arr.forEach(q=>{
-  if(q.sc){const idx=q.sc.map((v,i)=>[v,i]).sort((a,b)=>a[0]-b[0]||b[1]-a[1]);const r=[];idx.forEach(([v,i],k)=>r[i]=k+1);q.sc=r}
+  if(q.sc){RAW_SC.set(q,q.sc.slice());const idx=q.sc.map((v,i)=>[v,i]).sort((a,b)=>a[0]-b[0]||b[1]-a[1]);const r=[];idx.forEach(([v,i],k)=>r[i]=k+1);q.sc=r}
   if(/^(Silogisme|Penalaran analitis|Hubungan X dan Y)$/.test(q.t)||q.o.some(o=>/^(pertama|1\/2)$/.test(o)))return;
   const p=[0,1,2,3,4];for(let i=4;i>0;i--){const j=Math.floor(rnd()*(i+1));[p[i],p[j]]=[p[j],p[i]]}
-  q.o=p.map(i=>q.o[i]);if(q.sc)q.sc=p.map(i=>q.sc[i]);if(q.k!=null)q.k=p.indexOf(q.k);
+  q.o=p.map(i=>q.o[i]);if(q.fo)q.fo=p.map(i=>q.fo[i]);if(q.sc)q.sc=p.map(i=>q.sc[i]);if(q.k!=null)q.k=p.indexOf(q.k);
   q.e=q.e.replace(/\b([A-E])\b/g,(m,x)=>"ABCDE"[p.indexOf("ABCDE".indexOf(x))]);
 }))}
 
@@ -1153,15 +1185,435 @@ function ambangTO(T,j){const J=PG.jalur[jalurOf(j)],sub={};let maxAll=0,maxStd=0
   const full=T.parts.length===3&&T.parts.every(p=>T.max[p.sub]===PG.maks[p.sub]);
   return {sub,total:J.total!=null?Math.ceil(J.total/550*maxAll):null,full,nama:J.nama}}
 const TRYOUTS=[
-{id:"skd-1",title:"Tryout SKD 1",desc:"Simulasi lengkap seperti CAT BKN",min:100,parts:[{sub:"twk",qs:TO_TWK1},{sub:"tiu",qs:TO_TIU1},{sub:"tkp",qs:TO_TKP1}]},
-{id:"kilat-1",title:"Tryout Kilat 1",desc:"Versi pendek, 10 soal per subtes",min:27,parts:[{sub:"twk",qs:TO_TWK2},{sub:"tiu",qs:TO_TIU2},{sub:"tkp",qs:TO_TKP2}]},
-{id:"twk-1",title:"Tryout TWK 1",desc:"Gabungan dua set latihan TWK, dengan waktu",min:18,parts:[{sub:"twk",qs:SETS.twk.filter(s=>s.id==="twk-dasar-1"||s.id==="twk-hots-1").flatMap(s=>s.qs)}]}
+{id:"skd-1",title:"Tryout SKD 1",desc:"Simulasi SKD lengkap: TWK 30, TIU 35, TKP 45, 110 soal, 100 menit (format KepmenPANRB 674/2026)",min:100,parts:[{sub:"twk",qs:TO_TWK1},{sub:"tiu",qs:TO_TIU1},{sub:"tkp",qs:TO_TKP1}]},
+{id:"kilat-1",title:"Tryout Kilat 1",desc:"Simulasi singkat, 10 soal per subtes. Bukan simulasi CAT lengkap.",min:27,parts:[{sub:"twk",qs:TO_TWK2},{sub:"tiu",qs:TO_TIU2},{sub:"tkp",qs:TO_TKP2}]},
+{id:"twk-1",title:"Tryout TWK 1",desc:"Simulasi singkat TWK saja (dua set latihan). Bukan simulasi CAT lengkap.",min:18,parts:[{sub:"twk",qs:SETS.twk.filter(s=>s.id==="twk-dasar-1"||s.id==="twk-hots-1").flatMap(s=>s.qs)}]}
 ];
 TRYOUTS.forEach(T=>{T.items=T.parts.flatMap(p=>p.qs.map(q=>({sub:p.sub,q})));T.n=T.items.length;
   T.max={};T.parts.forEach(p=>{T.max[p.sub]=p.qs.length*5});
   T.amb=ambangTO(T,"umum").sub});
 const findTO=id=>TRYOUTS.find(t=>t.id===id);
 P.to=P.to||{};P.toHist=P.toHist||{};
+
+/* ============ PHASE 5.2: KURIKULUM AL FAIZ × KOMPETENSI RESMI ============
+   Dua kategori untuk setiap materi dan soal:
+   1. tema  = tema pembelajaran mengikuti struktur buku SKD HOTS Al Faiz 2026 (referensi belajar, bukan aturan).
+   2. komp  = kompetensi resmi SKD menurut KepmenPANRB Nomor 674 Tahun 2026 (dasar resmi).
+   Ditambah tag jenis kemampuan (jn) dan tingkat kesulitan (lv: dasar/menengah/sulit/hots).
+   Soal LAMA tidak diubah: kategorinya diturunkan dari q.t + set (lihat tagOf). Soal BARU menulis tm/kp/lv/jn sendiri.
+   Satu soal hanya disimpan sekali (di SETS); filter tema/kompetensi/kesulitan hanya membaca rujukan, tanpa menyalin data. */
+const KUR={
+  dasar:"KepmenPANRB Nomor 674 Tahun 2026",
+  buku:"SKD HOTS Al Faiz CPNS & Kedinasan 2026 (struktur tema)",
+  lv:[["dasar","Dasar"],["menengah","Menengah"],["sulit","Sulit"],["hots","HOTS"]],
+  komp:{
+    twk:[["nasionalisme","Nasionalisme"],["integritas","Integritas"],["belanegara","Bela negara"],["konsensus","Empat konsensus kebangsaan (Pancasila, UUD 1945, NKRI, Bhinneka Tunggal Ika)"],["bahasa","Bahasa Indonesia"]],
+    tiu:[["v-silogisme","Verbal · silogisme"],["v-induktif","Verbal · penalaran induktif"],["v-analitis","Verbal · analitis"],["n-berhitung","Numerik · berhitung"],["n-deret","Numerik · deret angka"],["n-kuantitatif","Numerik · perbandingan kuantitatif"],["n-cerita","Numerik · soal cerita"],["f-serial","Figural · serial"],["f-analogi","Figural · analogi"],["f-matriks","Figural · penalaran matriks"],["pendukung","Latihan pendukung (tidak disebut di kisi-kisi 2026)"]],
+    tkp:[["pelayanan","Pelayanan publik"],["jejaring","Jejaring kerja"],["sosbud","Sosial budaya"],["tik","Adaptasi terhadap perkembangan TIK"],["profesional","Profesionalisme"],["radikal","Anti radikalisme"]]
+  },
+  /* tema buku -> kompetensi resmi, modul materi (id bab di SUB), catatan */
+  tema:{
+    twk:[
+      {id:"pancasila",nm:"Implementasi Pancasila",komp:["konsensus"],mod:["twk-pancasila"]},
+      {id:"uud",nm:"Implementasi UUD 1945",komp:["konsensus"],mod:["twk-pembukaan","twk-lembaga"]},
+      {id:"nasionalisme",nm:"Nasionalisme",komp:["nasionalisme"],mod:["twk-nasionalisme"]},
+      {id:"pilar",nm:"Pilar NKRI",komp:["konsensus"],mod:["twk-nkri"]},
+      {id:"integritas",nm:"Integritas",komp:["integritas"],mod:["twk-integritas"]},
+      {id:"belanegara",nm:"Bela Negara",komp:["belanegara"],mod:["twk-belanegara"]},
+      {id:"gagasan",nm:"Gagasan Utama",komp:["bahasa"],mod:["twk-bahasa","twk-bhs-gagasan"]},
+      {id:"efektif",nm:"Kalimat Efektif",komp:["bahasa"],mod:["twk-bhs-efektif","twk-bhs-ejaan"]}
+    ],
+    tiu:[
+      {id:"pecahan",nm:"Pecahan dan Desimal",komp:["n-berhitung"],mod:["tiu-pecahan"]},
+      {id:"xy",nm:"Hubungan X dan Y",komp:["n-kuantitatif"],mod:["tiu-xy"]},
+      {id:"analogi",nm:"Analogi Kata dan Kalimat",komp:["pendukung"],mod:["tiu-analogi"],cat:"Analogi kata tidak lagi disebut di kisi-kisi verbal 2026 (diganti penalaran induktif). Disimpan sebagai latihan pendukung."},
+      {id:"polakalimat",nm:"Pola Kalimat",komp:["pendukung"],mod:["tiu-polakalimat"],cat:"Tidak disebut di kisi-kisi 2026. Berguna juga untuk TWK Bahasa Indonesia."},
+      {id:"silogisme",nm:"Silogisme",komp:["v-silogisme"],mod:["tiu-silogisme"]},
+      {id:"polabilangan",nm:"Pola Bilangan",komp:["n-deret"],mod:["tiu-deret"]},
+      {id:"perbandingan",nm:"Perbandingan Senilai dan Tak Senilai",komp:["n-cerita","n-berhitung"],mod:["tiu-perbandingan"]},
+      {id:"figural9",nm:"Figural 9 Kotak",komp:["f-matriks"],mod:["tiu-figural9"]},
+      {id:"figural",nm:"Figural",komp:["f-serial","f-analogi","pendukung"],mod:["tiu-figural"],cat:"Klasifikasi gambar (ketidaksamaan) diganti penalaran matriks di kisi-kisi 2026, jadi dihitung latihan pendukung."},
+      {id:"analitis",nm:"Penalaran Analitis",komp:["v-analitis","v-induktif"],mod:["tiu-analitis"],cat:"Buku tidak punya tema penalaran induktif tersendiri; soal induktif ditempatkan di sini."},
+      {id:"tabel",nm:"Tabel",komp:["n-cerita","n-berhitung"],mod:["tiu-tabel"]}
+    ],
+    tkp:[
+      {id:"pelayanan",nm:"Pelayanan Publik",komp:["pelayanan"],mod:["tkp-pelayanan"]},
+      {id:"profesional",nm:"Profesionalisme",komp:["profesional"],mod:["tkp-profesional"]},
+      {id:"jejaring",nm:"Jejaring Kerja",komp:["jejaring"],mod:["tkp-jejaring"]},
+      {id:"tik",nm:"Teknologi Informasi dan Komunikasi",komp:["tik"],mod:["tkp-tik"]},
+      {id:"sosbud",nm:"Sosial Budaya",komp:["sosbud"],mod:["tkp-sosbud"]},
+      {id:"radikal",nm:"Anti Radikalisme",komp:["radikal"],mod:["tkp-radikal"]}
+    ]
+  }
+};
+const KNM=(k,id)=>{const x=KUR.komp[k].find(c=>c[0]===id);return x?x[1]:id};
+const LVNM=id=>{const x=KUR.lv.find(c=>c[0]===id);return x?x[1]:id};
+/* Kategori soal lama diturunkan dari label q.t (tidak mengubah data soal). */
+function tagOf(k,q,setId){
+  if(q.tm)return {tema:q.tm,komp:q.kp,lv:q.lv||"menengah",jn:q.jn||""};
+  const t=q.t||"",x=q.q||"";let tema="",komp="";
+  if(k==="twk"){
+    if(t==="Nasionalisme"){tema="nasionalisme";komp="nasionalisme"}
+    else if(t==="Integritas"){tema="integritas";komp="integritas"}
+    else if(t==="Bela Negara"){tema="belanegara";komp="belanegara"}
+    else if(/^Bahasa/.test(t)){komp="bahasa";tema=/efektif|baku|ejaan|kesejajaran|penulisan|huruf/i.test(x)?"efektif":"gagasan"}
+    else{komp="konsensus";tema=/UUD|Pasal|Mahkamah|DPR|MPR|DPD|konstitusi|undang-undang|Peraturan Pemerintah|lembaga|Ombudsman|angket/i.test(x)?"uud":/Pancasila|sila|Garuda|perisai/i.test(x)?"pancasila":"pilar"}
+  }else if(k==="tiu"){
+    const M={"Pecahan dan desimal":["pecahan","n-berhitung"],"Berhitung":["pecahan","n-berhitung"],"Hubungan X dan Y":["xy","n-kuantitatif"],"Soal cerita":["perbandingan","n-cerita"],"Deret":["polabilangan","n-deret"],"Pola bilangan":["polabilangan","n-deret"],"Silogisme":["silogisme","v-silogisme"],"Penalaran induktif":["analitis","v-induktif"],"Penalaran analitis":["analitis","v-analitis"],"Pola kalimat":["polakalimat","pendukung"],"Analogi":["analogi","pendukung"],"Tabel":["tabel","n-cerita"]};
+    [tema,komp]=M[t]||["",""];
+  }else{
+    const M={"Pelayanan publik":"pelayanan","Profesionalisme":"profesional","Jejaring kerja":"jejaring","Teknologi informasi dan komunikasi":"tik","Sosial budaya":"sosbud","Anti radikalisme":"radikal"};
+    tema=komp=M[t]||"";
+  }
+  const lv=/hots/.test(setId||"")?"hots":/dasar/.test(setId||"")?"dasar":"menengah";
+  const jn=k==="tiu"?(/^n-/.test(komp)?"Numerik":/^f-/.test(komp)?"Figural":"Verbal"):k==="tkp"?"Situasional":/\n\n/.test(x)?"Analisis kasus":"Pemahaman konsep";
+  return {tema,komp,lv,jn};
+}
+/* Semua soal sebagai rujukan (set + nomor), tanpa menyalin isi soal. */
+function bankRefs(k){const out=[];(SETS[k]||[]).forEach(s=>s.qs.forEach((q,i)=>out.push({set:s.id,title:s.title,i,q,tag:tagOf(k,q,s.id)})));return out}
+function toRefs(k){const out=[];TRYOUTS.forEach(T=>T.items.forEach((it,i)=>{if(it.sub===k)out.push({to:T.id,i,q:it.q,tag:tagOf(k,it.q,T.id)})}));return out}
+
+/* ============ FIGURAL: data visual terstruktur + renderer SVG internal ============
+   Data soal hanya berisi angka dan nama bentuk dari daftar tetap. Renderer menyusun SVG sendiri;
+   tidak ada SVG/HTML mentah dari data soal. Elemen yang tidak valid dibuang dan dicatat di FIG_ERR. */
+const FIG_SH={circle:"lingkaran",square:"persegi",triangle:"segitiga",diamond:"belah ketupat",pentagon:"segi lima",hexagon:"segi enam",star:"bintang",cross:"tanda tambah",arrow:"panah"};
+const FIG_FL={none:"putih",solid:"hitam",half:"setengah hitam",dot:"putih bertitik"};
+const FIG_ERR=[];let FIGN=0;
+const fnum=(v,lo,hi,d)=>{v=Number(v);return Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):d};
+function figEl(e,where){
+  if(!e||typeof e!=="object"||!FIG_SH[e.sh]){FIG_ERR.push(where+": bentuk tidak dikenal");return null}
+  if(e.fl!=null&&!FIG_FL[e.fl]){FIG_ERR.push(where+": isian tidak dikenal");return null}
+  return {sh:e.sh,fl:e.fl||"none",r:((fnum(e.r,-720,720,0)%360)+360)%360,s:fnum(e.s,.15,1.2,1),x:fnum(e.x,0,100,50),y:fnum(e.y,0,100,50)};
+}
+function figPanel(p,where){
+  if(p==null)return null;
+  const els=Array.isArray(p.el)?p.el:Array.isArray(p)?p:[p];
+  return {fr:!!p.fr,el:els.map((e,i)=>figEl(e,where+"#"+i)).filter(Boolean)};
+}
+const r2=v=>Math.round(v*100)/100;
+function polyPts(n,R,a0=-90){const o=[];for(let i=0;i<n;i++){const a=(a0+360/n*i)*Math.PI/180;o.push(r2(R*Math.cos(a))+","+r2(R*Math.sin(a)))}return o.join(" ")}
+function shapeTag(sh,R){
+  switch(sh){
+    case "circle":return `<circle r="${r2(R)}"/>`;
+    case "square":{const h=r2(R*.82);return `<rect x="${-h}" y="${-h}" width="${2*h}" height="${2*h}"/>`}
+    case "triangle":return `<polygon points="${polyPts(3,R)}"/>`;
+    case "diamond":return `<polygon points="${polyPts(4,R)}"/>`;
+    case "pentagon":return `<polygon points="${polyPts(5,R)}"/>`;
+    case "hexagon":return `<polygon points="${polyPts(6,R)}"/>`;
+    case "star":{const o=[];for(let i=0;i<10;i++){const rr=i%2?R*.45:R,a=(-90+36*i)*Math.PI/180;o.push(r2(rr*Math.cos(a))+","+r2(rr*Math.sin(a)))}return `<polygon points="${o.join(" ")}"/>`}
+    case "cross":{const w=r2(R*.32),R1=r2(R);return `<polygon points="${-w},${-R1} ${w},${-R1} ${w},${-w} ${R1},${-w} ${R1},${w} ${w},${w} ${w},${R1} ${-w},${R1} ${-w},${w} ${-R1},${w} ${-R1},${-w} ${-w},${-w}"/>`}
+    case "arrow":{const a=r2(R),b=r2(R*.2),c=r2(R*.28),d=r2(R*.62);return `<polygon points="${-a},${-c} ${b},${-c} ${b},${-d} ${a},0 ${b},${d} ${b},${c} ${-a},${c}"/>`}
+  }
+  return "";
+}
+function elSvg(e){
+  const R=38*e.s,t=shapeTag(e.sh,R),sw=3.5;
+  let body;
+  if(e.fl==="solid")body=`<g fill="currentColor" stroke="currentColor" stroke-width="${sw}" stroke-linejoin="round">${t}</g>`;
+  else{
+    body=`<g fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linejoin="round">${t}</g>`;
+    if(e.fl==="half"){const id="fgc"+(++FIGN);body=`<clipPath id="${id}"><rect x="-60" y="-60" width="60" height="120"/></clipPath><g clip-path="url(#${id})" fill="currentColor">${t}</g>`+body}
+    if(e.fl==="dot")body+=`<circle r="${r2(Math.max(3,R*.2))}" fill="currentColor"/>`;
+  }
+  return `<g transform="translate(${r2(e.x)} ${r2(e.y)}) rotate(${r2(e.r)})">${body}</g>`;
+}
+const panelSvg=p=>`<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">${p.fr?`<rect x="4" y="4" width="92" height="92" rx="6" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".55"/>`:""}${p.el.map(elSvg).join("")}</svg>`;
+/* Deskripsi aksesibilitas otomatis dari data yang sama dengan gambarnya. */
+const ARAH=["kanan","kanan bawah","bawah","kiri bawah","kiri","kiri atas","atas","kanan atas"];
+function elDesc(e,withPos){
+  let d=FIG_SH[e.sh]+" "+FIG_FL[e.fl];
+  d+=e.s<=.4?" kecil":e.s>=.8?" besar":"";
+  if(e.sh==="arrow")d+=" menunjuk ke "+ARAH[Math.round(e.r/45)%8];
+  else if(e.sh==="triangle")d+=" berujung ke "+ARAH[(Math.round(e.r/45)+6)%8];
+  if(e.fl==="half")d+=" (bagian hitam di "+ARAH[(Math.round(e.r/45)+4)%8]+")";
+  if(withPos)d+=" di "+posTxt(e);
+  return d;
+}
+function posTxt(e){const h=e.x<35?"kiri":e.x>65?"kanan":"",v=e.y<35?"atas":e.y>65?"bawah":"";return (v||h)?[h,v].filter(Boolean).join(" "):"tengah"}
+function panelDesc(p){
+  if(!p||!p.el.length)return "kosong";
+  const g=[];p.el.forEach(e=>{const key=elDesc(e,false),x=g.find(y=>y.key===key);if(x){x.n++;x.m.push(e)}else g.push({key,n:1,e,m:[e]})});
+  const parts=g.map(x=>x.n>1?x.n+" "+x.key+" ("+x.m.map(posTxt).join(", ")+")":(p.el.length>1||p.fr||x.e.x!==50||x.e.y!==50?elDesc(x.e,true):x.key));
+  return parts.join(", ")+(p.fr?", dalam bingkai":"");
+}
+/* Siapkan soal figural: validasi panel, isi teks opsi (deskripsi) bila belum ada. Data asli tidak diubah selain menambah q.o. */
+function prepFig(q,where){
+  if(!q.fig)return;
+  const F=q.fig,tp=F.tp;
+  if(!["matriks","serial","analogi","klasifikasi"].includes(tp))FIG_ERR.push(where+": tipe figural tidak dikenal");
+  q._cells=(F.cells||[]).map((c,i)=>figPanel(c,where+" sel "+(i+1)));
+  q._fo=(q.fo||[]).map((c,i)=>figPanel(c,where+" opsi "+L[i]));
+  if(q._fo.length!==5)FIG_ERR.push(where+": opsi gambar bukan 5");
+  if(!q.o)q.o=q._fo.map(panelDesc);
+  if(tp==="matriks"&&q._cells.length!==9)FIG_ERR.push(where+": matriks harus 9 sel");
+}
+function figAlt(q){
+  const tp=q.fig.tp,c=q._cells.map(p=>p?panelDesc(p):"tanda tanya (gambar yang dicari)");
+  if(tp==="matriks")return "Matriks 3 kali 3. "+[0,1,2].map(r=>`Baris ${r+1}: `+c.slice(r*3,r*3+3).join("; ")).join(". ")+".";
+  if(tp==="serial")return "Deret gambar dari kiri ke kanan: "+c.map((x,i)=>`gambar ${i+1}: ${x}`).join("; ")+".";
+  if(tp==="analogi")return `Analogi: gambar 1 (${c[0]}) berbanding gambar 2 (${c[1]}) sama dengan gambar 3 (${c[2]}) berbanding ${c[3]}.`;
+  return "";
+}
+function figHtml(q){
+  if(!q.fig||q.fig.tp==="klasifikasi"||!q._cells)return "";
+  const tp=q.fig.tp,cell=p=>p?`<div class="pn">${panelSvg(p)}</div>`:`<div class="pn qm" aria-hidden="true">?</div>`;
+  let inner;
+  if(tp==="analogi")inner=cell(q._cells[0])+`<span class="sep" aria-hidden="true">:</span>`+cell(q._cells[1])+`<span class="sep" aria-hidden="true">=</span>`+cell(q._cells[2])+`<span class="sep" aria-hidden="true">:</span>`+cell(q._cells[3]);
+  else inner=q._cells.map(cell).join("");
+  return `<div class="fig ${tp==="matriks"?"m":tp==="analogi"?"a":"s"}" style="--n:${q._cells.length}" role="img" aria-label="${esc(figAlt(q))}">${inner}</div>`;
+}
+/* Pengganti esc(q.q) dan esc(o) di latihan/tryout: teks tetap di-escape, visual dari renderer internal. */
+function tblHtml(q){if(!q.tb)return "";const T=q.tb;return `<div class="tbw"><table class="tb"><thead><tr>${T.h.map(h=>`<th scope="col">${esc(h)}</th>`).join("")}</tr></thead><tbody>${T.r.map(r=>`<tr>${r.map((c,i)=>i?`<td>${esc(c)}</td>`:`<th scope="row">${esc(c)}</th>`).join("")}</tr>`).join("")}</tbody></table></div>`}
+const qHtml=q=>`<div class="q">${esc(q.q)}</div>${tblHtml(q)}${figHtml(q)}`;
+const oHtml=(q,j)=>q._fo&&q._fo[j]?`<span class="fo">${panelSvg(q._fo[j])}</span><span class="sr">${esc(q.o[j])}</span>`:esc(q.o[j]);
+/* Rubrik TKP per opsi (hanya soal yang punya rubrik eksplisit). */
+function rubrikHtml(q,my){
+  if(!q.rb)return "";
+  return `<div class="h">Rubrik per opsi</div><ul class="rb">${q.o.map((o,j)=>`<li class="${j===my?"me":""}"><b>${L[j]} · skor ${q.sc[j]}</b>${j===my?" (pilihan Anda)":""}: ${esc(q.rb[j])}</li>`).join("")}</ul>
+  <div class="src">Kompetensi yang diukur: ${esc(q.ukur||KNM("tkp",q.kp))}. Rubrik latihan buatan sendiri, bukan kunci resmi BKN.${q.review?` <b class="rvw">Perlu review: ${esc(q.review.join("; "))}</b>`:""}</div>`;
+}
+
+/* ============ VALIDASI RUBRIK TKP (tanpa mengubah skor) ============
+   Aturan: 5 opsi, tiap skor bilangan bulat 1–5, tepat satu skor 5, setiap skor berbeda, tiap opsi punya alasan.
+   Skor yang tidak memenuhi aturan TIDAK dinormalisasi: soal ditandai q.review untuk diperiksa penyusun.
+   Catatan: soal TKP lama (sebelum Phase 5.2) masih dirapikan oleh kode lama (peringkat otomatis) agar nilai
+   dan riwayat yang sudah tersimpan tetap sama. Skor aslinya dicatat di RAW_SC dan dilaporkan di sini. */
+function cekRubrik(sc,rb){
+  const iss=[];
+  if(!Array.isArray(sc)||sc.length!==5)return ["jumlah skor bukan 5"];
+  if(sc.some(v=>!Number.isInteger(v)||v<1||v>5))iss.push("ada skor di luar 1–5");
+  if(sc.filter(v=>v===5).length!==1)iss.push("skor 5 tidak tepat satu");
+  if(new Set(sc).size!==5)iss.push("ada skor kembar");
+  if(rb!==undefined&&(!Array.isArray(rb)||rb.length!==5||rb.some(x=>!x||String(x).trim().length<15)))iss.push("alasan per opsi belum lengkap");
+  return iss;
+}
+function validasiTKP(){
+  const baru=[],lama=[];
+  const lihat=(where,q)=>{
+    if(q.rb){const iss=cekRubrik(q.sc,q.rb);if(!q.ukur&&!q.kp)iss.push("kompetensi belum ditulis");if(iss.length)q.review=iss;baru.push({where,ok:!iss.length,iss})}
+    else if(RAW_SC.has(q)){const iss=cekRubrik(RAW_SC.get(q));lama.push({where,ok:!iss.length,iss,raw:RAW_SC.get(q),now:q.sc})}
+  };
+  SETS.tkp.forEach(s=>s.qs.forEach((q,i)=>lihat(s.id+" #"+(i+1),q)));
+  TRYOUTS.forEach(T=>T.items.forEach((it,i)=>{if(it.sub==="tkp")lihat(T.id+" #"+(i+1),it.q)}));
+  return {baru,lama};
+}
+
+/* ============ SET BARU PHASE 5.2 (soal orisinal; tipe penalaran mengikuti tema buku) ============
+   Field baru: tm (tema buku), kp (kompetensi resmi), lv (dasar/menengah/sulit/hots), jn (jenis kemampuan).
+   Figural: fig {tp, cells} + fo (5 panel opsi). TKP: sc eksplisit + rb (alasan per opsi) + ukur (kompetensi). */
+{
+const E=(sh,fl,o)=>Object.assign({sh,fl},o||{});
+const SM=.3,POS={TL:[28,28],TR:[72,28],BL:[28,72],BR:[72,72],C:[50,50]};
+const dots=(...ks)=>({fr:true,el:ks.map(k=>E("circle","solid",{s:.17,x:POS[k][0],y:POS[k][1]}))});
+const many=(sh,n)=>{const P={1:[[50,50]],2:[[28,50],[72,50]],3:[[50,27],[27,72],[73,72]],4:[[28,28],[72,28],[28,72],[72,72]]}[n];return {el:P.map(([x,y])=>E(sh,"none",{s:SM,x,y}))}};
+const RF="Soal orisinal. ",SRC9="Tema Figural 9 Kotak (struktur Al Faiz 2026) · kompetensi figural penalaran matriks (KepmenPANRB 674/2026)",SRCF="Tema Figural (struktur Al Faiz 2026)";
+const QM="Perhatikan matriks 3 × 3 berikut. Gambar yang tepat untuk mengisi kotak bertanda tanya adalah ...",
+      QS="Perhatikan deret gambar berikut dari kiri ke kanan. Gambar berikutnya adalah ...",
+      QA="Gambar 1 berhubungan dengan gambar 2. Gambar yang berhubungan dengan gambar 3 dengan cara yang sama adalah ...",
+      QK="Empat dari lima gambar pada pilihan jawaban mengikuti aturan yang sama. Gambar yang berbeda adalah ...";
+const shp=["circle","square","triangle"],fls=["none","half","solid"];
+const lat=[["circle","square","triangle"],["square","triangle","circle"],["triangle","circle","square"]];
+const arr=(r,fl)=>E("arrow",fl,{r,s:.85});
+SETS.tiu.push({id:"tiu-figural-1",title:"TIU Figural · Set 1",desc:"12 soal gambar: matriks 3×3, serial, analogi, klasifikasi",qs:[
+{t:"Figural 9 kotak",tm:"figural9",kp:"f-matriks",lv:"dasar",jn:"Figural",q:QM,
+ fig:{tp:"matriks",cells:[0,1,2].flatMap(r=>[0,1,2].map(c=>r===2&&c===2?null:E(shp[r],fls[c])))},
+ fo:[E("triangle","half"),E("square","solid"),E("triangle","solid"),E("triangle","none"),E("circle","solid")],k:2,
+ e:"Aturan baris: setiap baris memakai satu bentuk (lingkaran, persegi, segitiga). Aturan kolom: isian berubah dari putih, setengah hitam, lalu hitam penuh. Baris ketiga adalah segitiga dan kolom ketiga berisi hitam penuh, jadi jawabannya segitiga hitam (C). Cek selalu dua arah: baris menentukan bentuk, kolom menentukan isian.",s:RF+SRC9},
+{t:"Figural 9 kotak",tm:"figural9",kp:"f-matriks",lv:"menengah",jn:"Figural",q:QM,
+ fig:{tp:"matriks",cells:[0,1,2].flatMap(r=>[0,1,2].map(c=>r===2&&c===2?null:many(lat[r][c],c+1)))},
+ fo:[many("square",2),many("square",3),many("circle",3),many("triangle",3),many("square",4)],k:1,
+ e:"Dua aturan berjalan bersamaan. (1) Jumlah bentuk bertambah ke kanan: 1, 2, 3. (2) Setiap bentuk muncul tepat sekali di tiap baris dan tiap kolom (pola sudoku). Baris ketiga sudah memakai segitiga dan lingkaran, dan kolom ketiga sudah memakai segitiga dan lingkaran, jadi yang hilang adalah persegi. Kolom ketiga berisi 3 bentuk, maka jawabannya 3 persegi (B).",s:RF+SRC9},
+{t:"Figural 9 kotak",tm:"figural9",kp:"f-matriks",lv:"sulit",jn:"Figural",q:QM,
+ fig:{tp:"matriks",cells:[0,1,2].flatMap(r=>[0,1,2].map(c=>r===2&&c===2?null:arr(45*r+90*c,r===1?"solid":"none")))},
+ fo:[arr(270,"solid"),arr(90,"none"),arr(180,"none"),arr(225,"none"),arr(270,"none")],k:4,
+ e:"Ke kanan, panah berputar 90° searah jarum jam. Ke bawah, panah berputar 45° searah jarum jam. Warna mengikuti baris: hanya baris kedua yang hitam. Baris ketiga dimulai dari panah ke bawah (90°), lalu ke kiri (180°), sehingga kotak terakhir 270°, yaitu panah putih menunjuk ke atas (E). Pilihan A memakai arah yang benar tetapi warnanya salah; pilihan D hanya menambah 45°.",s:RF+SRC9},
+{t:"Figural 9 kotak",tm:"figural9",kp:"f-matriks",lv:"hots",jn:"Figural",q:QM,
+ fig:{tp:"matriks",cells:[dots("TL","C"),dots("C","BR"),dots("TL","BR"),dots("TR"),dots("TR","BL"),dots("BL"),dots("TL","BL","C"),dots("BL","BR"),null]},
+ fo:[dots("TL","BL","C","BR"),dots("BL"),dots("TL","BR"),dots("TL","C","BR"),dots("C","BR")],k:3,
+ e:"Kolom ketiga adalah gabungan kolom pertama dan kedua, tetapi titik yang muncul di kedua gambar hilang (pola XOR). Baris 1: {kiri atas, tengah} + {tengah, kanan bawah} = {kiri atas, kanan bawah}; titik tengah yang sama hilang. Baris 3: {kiri atas, kiri bawah, tengah} + {kiri bawah, kanan bawah}; kiri bawah hilang, tersisa kiri atas, tengah, kanan bawah (D). Pilihan A adalah gabungan biasa tanpa menghapus yang sama, B hanya titik yang sama.",s:RF+SRC9},
+{t:"Figural serial",tm:"figural",kp:"f-serial",lv:"dasar",jn:"Figural",q:QS,
+ fig:{tp:"serial",cells:[dots("TL"),{fr:true,el:[E("circle","none",{s:.17,x:72,y:28})]},dots("BR"),{fr:true,el:[E("circle","none",{s:.17,x:28,y:72})]},null]},
+ fo:[{fr:true,el:[E("circle","none",{s:.17,x:28,y:28})]},dots("TR"),dots("TL"),dots("C"),{fr:true,el:[E("circle","none",{s:.17,x:72,y:72})]}],k:2,
+ e:"Lingkaran kecil berpindah searah jarum jam ke sudut berikutnya (kiri atas, kanan atas, kanan bawah, kiri bawah) dan warnanya bergantian hitam lalu putih. Setelah kiri bawah (putih), gerakan kembali ke kiri atas dengan warna hitam (C).",s:RF+SRCF},
+{t:"Figural serial",tm:"figural",kp:"f-serial",lv:"menengah",jn:"Figural",q:QS,
+ fig:{tp:"serial",cells:[E("triangle","none"),E("square","solid"),E("pentagon","none"),null]},
+ fo:[E("hexagon","none"),E("pentagon","solid"),E("star","solid"),E("hexagon","solid"),E("square","none")],k:3,
+ e:"Jumlah sisi bertambah satu: segitiga (3), persegi (4), segi lima (5), lalu segi enam (6). Isian bergantian putih dan hitam, sehingga gambar keempat hitam. Jawabannya segi enam hitam (D).",s:RF+SRCF},
+{t:"Figural serial",tm:"figural",kp:"f-serial",lv:"sulit",jn:"Figural",q:QS,
+ fig:{tp:"serial",cells:[0,1,2,3].map(i=>({el:[E("arrow","none",{r:90*i,s:.7}),E("circle",i%2?"solid":"none",{s:.25,x:20,y:20})]})).concat([null])},
+ fo:[{el:[E("arrow","none",{r:0,s:.7}),E("circle","none",{s:.25,x:20,y:20})]},{el:[E("arrow","none",{r:0,s:.7}),E("circle","solid",{s:.25,x:20,y:20})]},{el:[E("arrow","none",{r:90,s:.7}),E("circle","none",{s:.25,x:20,y:20})]},{el:[E("arrow","none",{r:180,s:.7}),E("circle","none",{s:.25,x:20,y:20})]},{el:[E("arrow","none",{r:270,s:.7}),E("circle","solid",{s:.25,x:20,y:20})]}],k:0,
+ e:"Ada dua unsur yang diamati terpisah. Panah berputar 90° searah jarum jam tiap langkah (kanan, bawah, kiri, atas), sehingga berikutnya kembali menunjuk ke kanan. Lingkaran di kiri atas bergantian putih dan hitam; gambar keempat hitam, maka berikutnya putih. Jawabannya panah ke kanan dengan lingkaran putih (A). Pisahkan unsur gambar lalu cari pola masing-masing.",s:RF+SRCF},
+{t:"Figural analogi",tm:"figural",kp:"f-analogi",lv:"dasar",jn:"Figural",q:QA,
+ fig:{tp:"analogi",cells:[E("square","none"),E("square","solid"),E("triangle","none"),null]},
+ fo:[E("triangle","none"),E("square","solid"),E("triangle","half"),E("triangle","solid"),E("circle","solid")],k:3,
+ e:"Dari gambar 1 ke gambar 2 bentuknya tetap, hanya isiannya berubah dari putih menjadi hitam penuh. Terapkan perubahan yang sama pada segitiga putih: hasilnya segitiga hitam (D).",s:RF+SRCF},
+{t:"Figural analogi",tm:"figural",kp:"f-analogi",lv:"menengah",jn:"Figural",q:QA,
+ fig:{tp:"analogi",cells:[{el:[E("circle","none"),E("square","none",{s:.35})]},{el:[E("square","none"),E("circle","none",{s:.35})]},{el:[E("triangle","none"),E("diamond","none",{s:.35})]},null]},
+ fo:[{el:[E("triangle","none"),E("diamond","none",{s:.35})]},{el:[E("diamond","none"),E("triangle","none",{s:.35})]},{el:[E("diamond","none"),E("diamond","none",{s:.35})]},{el:[E("diamond","none"),E("circle","none",{s:.35})]},{el:[E("triangle","none"),E("triangle","none",{s:.35})]}],k:1,
+ e:"Bentuk luar dan bentuk dalam bertukar tempat: lingkaran besar berisi persegi kecil menjadi persegi besar berisi lingkaran kecil. Maka segitiga besar berisi belah ketupat kecil menjadi belah ketupat besar berisi segitiga kecil (B).",s:RF+SRCF},
+{t:"Figural analogi",tm:"figural",kp:"f-analogi",lv:"sulit",jn:"Figural",q:QA,
+ fig:{tp:"analogi",cells:[E("arrow","none"),E("arrow","solid",{r:90}),E("triangle","solid"),null]},
+ fo:[E("triangle","solid",{r:90}),E("triangle","none"),E("triangle","none",{r:90}),E("triangle","none",{r:270}),E("triangle","none",{r:180})],k:2,
+ e:"Ada dua perubahan sekaligus: gambar diputar 90° searah jarum jam dan warnanya dibalik (putih menjadi hitam, hitam menjadi putih). Segitiga hitam yang berujung ke atas diputar 90° menjadi berujung ke kanan, lalu warnanya dibalik menjadi putih (C). Pilihan A hanya memutar, B hanya membalik warna.",s:RF+SRCF},
+{t:"Figural klasifikasi",tm:"figural",kp:"pendukung",lv:"dasar",jn:"Figural",q:QK,
+ fig:{tp:"klasifikasi"},
+ fo:[E("circle","solid"),E("square","solid"),E("pentagon","none"),E("triangle","solid"),E("hexagon","solid")],k:2,
+ e:"Empat gambar berisi hitam penuh, hanya segi lima yang putih (C). Pada soal klasifikasi, cari ciri yang dimiliki empat gambar: isian, jumlah sisi, arah, atau posisi. Catatan: klasifikasi gambar tidak lagi disebut di kisi-kisi figural 2026, jadi ini latihan pendukung.",s:RF+SRCF},
+{t:"Figural klasifikasi",tm:"figural",kp:"pendukung",lv:"menengah",jn:"Figural",q:QK,
+ fig:{tp:"klasifikasi"},
+ fo:["circle","square","hexagon","triangle","diamond"].map((sh,i)=>({el:[E(sh,"none",{s:.8}),E("circle","solid",{s:.17,x:i===3?86:50,y:i===3?86:50})]})),k:3,
+ e:"Bentuk luarnya berbeda-beda, jadi bentuk bukan aturannya. Yang sama pada empat gambar adalah titik hitam berada di dalam bangun. Pada segitiga (D) titiknya berada di luar bangun. Jangan terkecoh oleh bentuk luar yang memang sengaja dibuat beragam.",s:RF+SRCF}
+]});
+
+SETS.tiu.push({id:"tiu-numerik-1",title:"TIU Numerik · Set 1",desc:"9 soal: pecahan, X dan Y, perbandingan, deret, tabel",qs:[
+{t:"Pecahan dan desimal",tm:"pecahan",kp:"n-berhitung",lv:"dasar",jn:"Numerik",q:"3/8 + 0,125 × 6 − 1/4 = ...",o:["5/8","7/8","1 1/8","3/4","1/2"],k:1,
+ e:"Kerjakan perkalian dulu: 0,125 × 6 = 0,75. Ubah ke desimal: 3/8 = 0,375 dan 1/4 = 0,25. Hasil: 0,375 + 0,75 − 0,25 = 0,875 = 7/8 (B). Hafalkan pecahan per delapan (1/8 = 0,125) agar cepat.",s:"Soal orisinal. Tema Pecahan dan Desimal · numerik berhitung"},
+{t:"Pecahan dan desimal",tm:"pecahan",kp:"n-berhitung",lv:"menengah",jn:"Numerik",q:"15% dari 240 + 2/3 dari 45 − 0,4 × 50 = ...",o:["56","36","46","66","26"],k:2,
+ e:"15% × 240 = 36; 2/3 × 45 = 30; 0,4 × 50 = 20. Jadi 36 + 30 − 20 = 46 (C).",s:"Soal orisinal. Tema Pecahan dan Desimal · numerik berhitung"},
+{t:"Hubungan X dan Y",tm:"xy",kp:"n-kuantitatif",lv:"menengah",jn:"Numerik",q:"X = 30% dari 70\nY = 70% dari 30\n\nHubungan X dan Y yang tepat adalah ...",o:["X > Y","X < Y","X = Y","X = 2Y","Hubungan X dan Y tidak dapat ditentukan"],k:2,
+ e:"X = 0,3 × 70 = 21 dan Y = 0,7 × 30 = 21, jadi X = Y (C). Sifat yang berguna: a% dari b selalu sama dengan b% dari a.",s:"Soal orisinal. Tema Hubungan X dan Y · perbandingan kuantitatif"},
+{t:"Hubungan X dan Y",tm:"xy",kp:"n-kuantitatif",lv:"sulit",jn:"Numerik",q:"x² = 49\ny = 7\n\nHubungan x dan y yang tepat adalah ...",o:["x > y","x < y","x = y","x = −y","Hubungan x dan y tidak dapat ditentukan"],k:4,
+ e:"Dari x² = 49, nilai x bisa 7 atau −7. Bila x = 7 maka x = y; bila x = −7 maka x < y. Karena hubungannya bergantung pada nilai x yang tidak pasti, jawabannya tidak dapat ditentukan (E). Jebakan umum: lupa akar negatif.",s:"Soal orisinal. Tema Hubungan X dan Y · perbandingan kuantitatif"},
+{t:"Perbandingan senilai",tm:"perbandingan",kp:"n-cerita",lv:"dasar",jn:"Numerik",q:"Untuk mengecat dinding seluas 15 m² dibutuhkan 6 liter cat. Banyak cat yang dibutuhkan untuk dinding seluas 40 m² dengan ketebalan yang sama adalah ... liter",o:["12","15","16","18","20"],k:2,
+ e:"Perbandingan senilai: makin luas dinding, makin banyak cat. 6/15 = x/40, maka x = 6 × 40 / 15 = 16 liter (C).",s:"Soal orisinal. Tema Perbandingan Senilai dan Tak Senilai · soal cerita"},
+{t:"Perbandingan tak senilai",tm:"perbandingan",kp:"n-cerita",lv:"menengah",jn:"Numerik",q:"Sebuah pekerjaan dijadwalkan selesai dalam 20 hari oleh 12 pekerja. Setelah 5 hari bekerja, 3 pekerja dipindahkan ke proyek lain. Sisa pekerjaan akan selesai dalam ... hari lagi",o:["15","18","20","22","25"],k:2,
+ e:"Total pekerjaan = 12 × 20 = 240 pekerja-hari. Setelah 5 hari, terselesaikan 12 × 5 = 60, sisa 180 pekerja-hari. Pekerja tinggal 9 orang, jadi 180 / 9 = 20 hari lagi (C). Pilihan E (25) adalah total waktu dari awal, bukan sisa waktu.",s:"Soal orisinal. Tema Perbandingan Senilai dan Tak Senilai · soal cerita"},
+{t:"Pola bilangan",tm:"polabilangan",kp:"n-deret",lv:"hots",jn:"Numerik",q:"2, 3, 5, 9, 17, ...",o:["31","25","33","34","35"],k:2,
+ e:"Selisihnya 1, 2, 4, 8, lalu 16 (dikali 2), sehingga 17 + 16 = 33 (C). Cara lain: setiap suku = suku sebelumnya × 2 − 1 (3×2−1 = 5, 5×2−1 = 9, 17×2−1 = 33). Bila dua cara memberi jawaban sama, Anda bisa yakin.",s:"Soal orisinal. Tema Pola Bilangan · deret angka"},
+{t:"Tabel",tm:"tabel",kp:"n-cerita",lv:"sulit",jn:"Numerik",q:"Tabel berikut menunjukkan jumlah permohonan izin usaha yang diterima sebuah kecamatan.\n\nKenaikan persentase terbesar dari satu bulan ke bulan berikutnya terjadi pada ...",
+ tb:{h:["Bulan","Permohonan"],r:[["Januari","120"],["Februari","150"],["Maret","135"],["April","180"]]},
+ o:["Januari ke Februari, 25%","Maret ke April, sekitar 33,3%","Februari ke Maret, 10%","Januari ke April, 50%","Maret ke April, 45%"],k:1,
+ e:"Hitung perubahan per bulan terhadap bulan sebelumnya. Jan→Feb: (150−120)/120 = 25%. Feb→Mar: turun 15/150 = −10%. Mar→Apr: (180−135)/135 = 45/135 ≈ 33,3% (B). Pilihan D bukan bulan ke bulan berikutnya, pilihan E membagi selisih dengan angka yang salah.",s:"Soal orisinal. Tema Tabel · soal cerita numerik"},
+{t:"Soal cerita",tm:"perbandingan",kp:"n-cerita",lv:"menengah",jn:"Numerik",q:"Rata-rata nilai 5 peserta pelatihan adalah 72. Satu peserta mengundurkan diri sehingga rata-rata nilai 4 peserta sisanya menjadi 70. Nilai peserta yang mengundurkan diri adalah ...",o:["70","72","78","80","82"],k:3,
+ e:"Jumlah nilai awal = 5 × 72 = 360. Jumlah nilai sisa = 4 × 70 = 280. Nilai peserta yang keluar = 360 − 280 = 80 (D).",s:"Soal orisinal. Tema Perbandingan/soal cerita · numerik soal cerita"}
+]});
+
+SETS.twk.push({id:"twk-bahasa-1",title:"TWK Bahasa Indonesia · Set 1",desc:"6 soal: gagasan utama, kalimat efektif, ejaan",qs:[
+{t:"Bahasa Negara",tm:"gagasan",kp:"bahasa",lv:"dasar",jn:"Bahasa",q:"Bacalah paragraf berikut!\n\nPerpustakaan desa kini menjadi pusat kegiatan warga. Setiap pagi, ibu-ibu belajar membuat pembukuan usaha kecil di ruang baca. Siang hari, anak-anak mengerjakan tugas sekolah dengan bantuan relawan. Pada malam hari, karang taruna memakai ruangannya untuk pelatihan desain grafis.\n\nGagasan utama paragraf tersebut adalah ...",
+ o:["Ibu-ibu belajar pembukuan usaha kecil","Perpustakaan desa menjadi pusat kegiatan warga","Relawan membantu anak-anak mengerjakan tugas","Karang taruna mengadakan pelatihan desain grafis","Perpustakaan desa buka dari pagi sampai malam"],k:1,
+ e:"Paragraf ini deduktif: kalimat pertama berisi gagasan umum, kalimat sesudahnya contoh pendukung (pagi, siang, malam). Pilihan A, C, dan D hanya rincian. Pilihan E tidak dinyatakan sebagai gagasan, hanya bisa disimpulkan dari rincian.",s:"Soal orisinal. Tema Gagasan Utama · Bahasa Indonesia"},
+{t:"Bahasa Negara",tm:"gagasan",kp:"bahasa",lv:"menengah",jn:"Bahasa",q:"Bacalah paragraf berikut!\n\nBanyak pemohon datang ke kantor layanan tanpa membawa berkas lengkap. Sebagian pemohon mengaku hanya mendapat informasi dari tetangga. Di laman resmi, daftar persyaratan ditulis di bagian bawah dan sulit ditemukan. Akibatnya, petugas harus berulang kali menjelaskan syarat yang sama. Jadi, penyampaian informasi persyaratan yang buruk menjadi akar masalah antrean di kantor layanan.\n\nGagasan utama paragraf tersebut adalah ...",
+ o:["Pemohon sering tidak membawa berkas lengkap","Laman resmi kantor layanan sulit diakses","Penyampaian informasi persyaratan yang buruk menjadi akar masalah antrean","Petugas harus berulang kali menjelaskan syarat","Pemohon mendapat informasi dari tetangga"],k:2,
+ e:"Paragraf induktif: gagasan utama ada di akhir, ditandai kata 'Jadi'. Kalimat-kalimat sebelumnya adalah fakta pendukung. Pilihan B keliru karena teks menyebut daftar sulit ditemukan, bukan laman sulit diakses.",s:"Soal orisinal. Tema Gagasan Utama · Bahasa Indonesia"},
+{t:"Bahasa Negara",tm:"efektif",kp:"bahasa",lv:"dasar",jn:"Bahasa",q:"Kalimat berikut yang paling hemat dan efektif adalah ...",
+ o:["Para hadirin dimohon untuk naik ke atas panggung.","Hadirin dimohon naik ke panggung.","Para hadirin-hadirin dimohon naik ke panggung.","Hadirin semua dimohon agar supaya naik ke panggung.","Kepada hadirin dimohon naik ke panggung."],k:1,
+ e:"Kalimat efektif hemat kata. 'Para hadirin' mubazir karena 'hadirin' sudah jamak; 'naik ke atas' mubazir; 'agar supaya' dua kata bermakna sama; 'Kepada hadirin' membuat kalimat kehilangan subjek. Jawabannya B.",s:"Soal orisinal. Tema Kalimat Efektif · Bahasa Indonesia"},
+{t:"Bahasa Negara",tm:"efektif",kp:"bahasa",lv:"hots",jn:"Bahasa",q:"Perhatikan kalimat berikut!\n\nDalam rapat koordinasi itu membahas percepatan pelayanan izin usaha.\n\nPerbaikan yang membuat kalimat tersebut efektif adalah ...",
+ o:["Menambahkan kata 'yang' sebelum 'membahas'","Menghilangkan kata 'Dalam' sehingga 'rapat koordinasi itu' menjadi subjek","Mengganti 'membahas' dengan 'pembahasan'","Menambahkan kata 'telah' sebelum 'membahas'","Memindahkan 'percepatan pelayanan izin usaha' ke awal kalimat"],k:1,
+ e:"Kata depan 'Dalam' membuat 'rapat koordinasi itu' menjadi keterangan, sehingga kalimat tidak punya subjek. Menghapus 'Dalam' memunculkan subjek: 'Rapat koordinasi itu membahas percepatan pelayanan izin usaha.' (B). Pilihan lain tidak memunculkan subjek.",s:"Soal orisinal. Tema Kalimat Efektif · Bahasa Indonesia"},
+{t:"Bahasa Negara",tm:"efektif",kp:"bahasa",lv:"menengah",jn:"Bahasa",q:"Kalimat yang penulisan kata depan dan imbuhannya sesuai EYD adalah ...",
+ o:["Berkas itu di simpan di lemari arsip.","Berkas itu disimpan dilemari arsip.","Berkas itu disimpan di lemari arsip.","Berkas itu di simpan dilemari arsip.","Berkas itu disimpan di-lemari arsip."],k:2,
+ e:"'di' sebagai imbuhan (pembentuk kata kerja pasif) ditulis serangkai: disimpan. 'di' sebagai kata depan (menunjukkan tempat) ditulis terpisah: di lemari. Uji cepat: kata depan bisa diganti 'ke' atau 'dari' (ke lemari), imbuhan tidak. Jawabannya C.",s:"Soal orisinal. Tema Kalimat Efektif · Ejaan Bahasa Indonesia (EYD edisi V)"},
+{t:"Bahasa Negara",tm:"efektif",kp:"bahasa",lv:"sulit",jn:"Bahasa",q:"Kalimat yang penggunaan huruf kapitalnya tepat adalah ...",
+ o:["Tim survei menyeberangi selat Manipa menuju pulau Seram.","Tim survei berangkat ke Pulau Seram melalui Selat Manipa.","Tim survei berangkat ke Pulau Seram pada Hari Senin.","Tim survei menjelajahi Kepulauan maluku melalui Selat Manipa.","Menurut tim survei, Pulau Seram dan selat Manipa kaya terumbu karang."],k:1,
+ e:"Unsur nama geografi yang diikuti nama diri (pulau, selat, kepulauan) ditulis dengan huruf kapital, begitu pula nama dirinya: Pulau Seram, Selat Manipa, Kepulauan Maluku. Pilihan A dan E menulis 'pulau'/'selat' dengan huruf kecil, D menulis 'maluku' dengan huruf kecil. Pada C, nama hari ditulis kapital (Senin), tetapi kata 'hari' tidak. Jawabannya B.",s:"Soal orisinal. Tema Kalimat Efektif · Ejaan Bahasa Indonesia (EYD edisi V)"}
+]});
+
+/* TKP: skor ditulis eksplisit oleh penyusun (sc) dan TIDAK dirapikan otomatis. Alasan per opsi di rb. */
+SETS.tkp.push({id:"tkp-rubrik-1",title:"TKP Rubrik · Set 1",desc:"6 kasus, satu per tema, rubrik dan alasan tiap opsi",qs:[
+{t:"Pelayanan publik",tm:"pelayanan",kp:"pelayanan",lv:"menengah",jn:"Situasional",ukur:"Pelayanan publik: mengutamakan kepentingan pengguna layanan, informatif, dan tetap sesuai prosedur",
+ q:"Anda petugas layanan administrasi kependudukan. Seorang warga lansia datang 10 menit sebelum loket tutup untuk mengurus KTP yang hilang. Berkasnya kurang satu, yaitu surat keterangan kehilangan dari kepolisian. Warga tersebut tinggal cukup jauh dan sudah dua kali datang.",
+ o:["Meminta warga mengurus semuanya secara daring dari rumah", "Menolak berkas karena tidak lengkap dan meminta warga kembali lain hari", "Memproses KTP tanpa surat kehilangan karena kasihan kepada warga", "Menerima berkas yang ada, menjelaskan dengan jelas satu syarat yang kurang, membantu mencatat langkah mengurus surat kehilangan, dan menjadwalkan agar berkas bisa diselesaikan tanpa antre ulang", "Menjelaskan syarat yang kurang lalu mempersilakan warga mengambil antrean baru di hari berikutnya"],
+ sc:[3, 1, 2, 5, 4],
+ rb:["Memberi alternatif, tetapi belum tentu sesuai kemampuan warga lansia dan tidak menyelesaikan masalah syarat yang kurang.", "Benar secara prosedur tetapi tidak membantu sama sekali, padahal warga lansia sudah berulang kali datang.", "Terlihat ramah, tetapi melanggar prosedur dan berisiko penyalahgunaan dokumen. Empati tidak boleh mengalahkan aturan.", "Tetap sesuai prosedur (syarat tidak dilewati) sekaligus mengurangi beban warga: informasi jelas, langkah dicatat, dan tidak perlu antre dari awal. Ini inti pelayanan prima.", "Informatif dan sesuai aturan, tetapi warga harus mengulang antrean sehingga kurang memudahkan."],
+ e:"Pola skor TKP pelayanan publik: tindakan terbaik tetap patuh prosedur sambil memudahkan pengguna layanan. Melanggar aturan demi kasihan bukan pelayanan yang baik.",s:"Soal orisinal. Tema Pelayanan Publik · kompetensi pelayanan publik"},
+{t:"Profesionalisme",tm:"profesional",kp:"profesional",lv:"menengah",jn:"Situasional",ukur:"Profesionalisme: tanggung jawab atas kualitas kerja, jujur mengakui kesalahan, dan memperbaikinya",
+ q:"Sehari setelah laporan anggaran diserahkan kepada atasan, Anda menemukan salah hitung yang membuat total belanja lebih kecil Rp12 juta. Laporan itu akan dibahas dalam rapat pimpinan dua hari lagi.",
+ o:["Diam saja karena selisihnya kecil dan belum tentu diperiksa","Segera memberi tahu atasan, menjelaskan letak kesalahan, dan menyerahkan laporan yang sudah diperbaiki sebelum rapat","Memperbaiki file di folder bersama tanpa memberi tahu siapa pun","Menunggu sampai ada yang menemukan kesalahan, lalu baru memperbaikinya","Meminta rekan memeriksa ulang laporan sebelum Anda memutuskan langkah"],
+ sc:[1,5,3,2,4],
+ rb:["Menyembunyikan kesalahan merusak akurasi data yang dipakai pimpinan; bertentangan dengan tanggung jawab profesional.","Jujur, cepat, dan disertai solusi sebelum laporan dipakai. Atasan tahu ada perubahan dan pembahasan rapat memakai angka yang benar.","Kesalahan diperbaiki, tetapi diam-diam; atasan bisa memakai versi lama yang sudah dibagikan.","Reaktif, bukan proaktif; ada risiko keputusan rapat memakai angka keliru.","Baik untuk memastikan ketelitian, tetapi menunda pemberitahuan padahal kesalahan sudah jelas."],
+ e:"Profesionalisme menilai tanggung jawab atas hasil kerja. Skor tertinggi: mengakui dan memperbaiki sebelum dampaknya terjadi.",s:"Soal orisinal. Tema Profesionalisme · kompetensi profesionalisme"},
+{t:"Jejaring kerja",tm:"jejaring",kp:"jejaring",lv:"sulit",jn:"Situasional",ukur:"Jejaring kerja: membangun dan memelihara kerja sama lintas unit untuk tujuan bersama",
+ q:"Unit Anda membutuhkan data penerima bantuan dari dinas lain untuk menyusun laporan tahunan. Permintaan resmi sudah dikirim dua minggu lalu, tetapi belum ada jawaban. Tenggat laporan tinggal satu minggu.",
+ o:["Menghubungi langsung pejabat penghubung di dinas tersebut, menanyakan kendalanya, dan menawarkan format data yang lebih mudah disiapkan","Melaporkan dinas tersebut kepada pimpinan karena menghambat pekerjaan","Menyusun laporan memakai data tahun lalu tanpa keterangan","Mengirim ulang surat resmi dan menunggu jawaban","Meminta data itu dari kenalan pribadi di dinas tersebut tanpa prosedur"],
+ sc:[5,2,1,3,4],
+ rb:["Membuka komunikasi langsung lewat jalur resmi, mencari akar kendala, dan memudahkan mitra. Ini memperkuat hubungan kerja dan menyelesaikan masalah.","Bisa merusak hubungan antarinstansi dan belum mencoba komunikasi langsung.","Laporan menjadi tidak akurat dan menyesatkan pembaca; mengabaikan kerja sama.","Tetap prosedural, tetapi pasif sehingga tenggat berisiko terlewat.","Cepat dan memanfaatkan jaringan, tetapi melewati prosedur resmi sehingga data bisa bermasalah secara administrasi."],
+ e:"Pada jejaring kerja, skor tertinggi biasanya untuk tindakan yang aktif berkomunikasi dan mencari solusi bersama tanpa melanggar prosedur. Memakai kenalan pribadi lebih baik daripada pasif, tetapi kalah dari jalur resmi yang aktif.",s:"Soal orisinal. Tema Jejaring Kerja · kompetensi jejaring kerja"},
+{t:"Teknologi informasi dan komunikasi",tm:"tik",kp:"tik",lv:"menengah",jn:"Situasional",ukur:"Adaptasi terhadap perkembangan TIK: mau mempelajari sistem baru dan memakainya secara aman",
+ q:"Kantor Anda beralih ke sistem persuratan elektronik mulai bulan depan. Anda belum pernah memakainya, sementara beberapa rekan senior meminta Anda tetap mengetik dan mencetak surat seperti biasa.",
+ o:["Menunggu ada rekan yang mengajari secara pribadi", "Ikut rekan senior memakai cara lama sampai sistem baru benar-benar wajib", "Mempelajari sistem baru sendiri tanpa memengaruhi cara kerja rekan lain", "Mempelajari panduan dan mengikuti pelatihan, mencoba sistem untuk surat sehari-hari, lalu membantu rekan senior yang kesulitan", "Memakai sistem baru, tetapi membagikan kata sandi akun kepada rekan agar mereka bisa ikut mengirim surat"],
+ sc:[2, 1, 4, 5, 3],
+ rb:["Ada kemauan, tetapi pasif dan bergantung pada orang lain.", "Menolak perubahan dan menunda adaptasi teknologi.", "Proaktif untuk diri sendiri, tetapi tidak ikut mendorong adaptasi tim.", "Proaktif belajar, langsung menerapkan, dan ikut membantu adaptasi tim. Ini wujud adaptasi TIK yang paling lengkap.", "Mau memakai teknologi, tetapi melanggar keamanan informasi (kata sandi pribadi). Nilainya turun karena risiko keamanan."],
+ e:"Kompetensi TIK di kisi-kisi 2026 disebut 'adaptasi terhadap perkembangan TIK'. Skor tertinggi: belajar aktif, menerapkan, membantu orang lain, dan tetap aman.",s:"Soal orisinal. Tema Teknologi Informasi dan Komunikasi · kompetensi adaptasi TIK"},
+{t:"Sosial budaya",tm:"sosbud",kp:"sosbud",lv:"menengah",jn:"Situasional",ukur:"Sosial budaya: menghargai perbedaan, beradaptasi, dan menjaga keharmonisan di lingkungan majemuk",
+ q:"Anda baru ditempatkan di kantor daerah yang budayanya berbeda dari daerah asal Anda. Dalam rapat, rekan-rekan sering memakai bahasa daerah sehingga Anda kesulitan mengikuti pembahasan.",
+ o:["Meminta pimpinan melarang bahasa daerah di kantor", "Diam dan mengikuti rapat semampunya", "Meminta rekan memakai bahasa Indonesia ketika membahas hal yang Anda tangani", "Hanya bergaul dengan rekan yang berasal dari daerah yang sama dengan Anda", "Mengikuti rapat, mencatat istilah yang tidak dipahami, menanyakannya dengan sopan, dan mulai belajar bahasa daerah setempat"],
+ sc:[1, 2, 4, 3, 5],
+ rb:["Memaksakan aturan dan tidak menghargai budaya setempat; bisa memicu ketegangan.", "Tidak menimbulkan konflik, tetapi pasif sehingga pekerjaan bisa terganggu.", "Wajar dan sopan karena bahasa Indonesia adalah bahasa resmi, tetapi belum menunjukkan upaya beradaptasi.", "Menghindari masalah, tetapi membentuk kelompok eksklusif dan menghambat adaptasi.", "Menghargai budaya setempat sekaligus aktif beradaptasi dan tetap memastikan pekerjaan dipahami."],
+ e:"Sosial budaya menilai kemampuan menyesuaikan diri dan menghargai keragaman. Skor tertinggi menggabungkan penghargaan budaya lokal dengan upaya aktif beradaptasi.",s:"Soal orisinal. Tema Sosial Budaya · kompetensi sosial budaya"},
+{t:"Anti radikalisme",tm:"radikal",kp:"radikal",lv:"hots",jn:"Situasional",ukur:"Anti radikalisme: menolak paham kekerasan dan intoleransi, serta mencegah penyebarannya secara bijak",
+ q:"Di grup percakapan alumni, seorang anggota mulai rutin membagikan video yang mengajak membenci kelompok agama tertentu dan menyebut kekerasan sebagai jalan yang dibenarkan. Beberapa anggota lain mulai ikut membagikan.",
+ o:["Keluar dari grup agar tidak terlibat","Membalas dengan kata-kata kasar kepada anggota tersebut","Mengingatkan di grup bahwa konten itu provokatif, meminta admin menghapusnya, dan melaporkan konten ke kanal aduan resmi","Membiarkan saja karena setiap orang bebas berpendapat","Mengirim pesan pribadi kepada anggota tersebut untuk mengingatkannya"],
+ sc:[2,3,5,1,4],
+ rb:["Menjauh dari pengaruh buruk, tetapi membiarkan konten tetap menyebar kepada anggota lain.","Menunjukkan penolakan, tetapi caranya kasar sehingga bisa memperkeruh suasana.","Menolak secara terbuka dengan cara santun, menghentikan penyebaran lewat admin, dan memakai saluran resmi. Paling efektif mencegah radikalisme.","Membiarkan ajakan kekerasan sama dengan memberi ruang bagi paham radikal; kebebasan berpendapat tidak mencakup hasutan kekerasan.","Santun dan menghormati orang tersebut, tetapi konten yang sudah tersebar di grup tidak tertangani."],
+ e:"Anti radikalisme menilai sikap menolak kekerasan dan intoleransi serta mencegah penyebarannya. Skor tertinggi: tegas, santun, dan memakai saluran resmi.",s:"Soal orisinal. Tema Anti Radikalisme · kompetensi anti radikalisme"}
+]});
+/* kunci TKP baru = opsi dengan skor 5 yang ditulis penyusun (tanpa mengubah sc) */
+SETS.tkp.find(s=>s.id==="tkp-rubrik-1").qs.forEach(q=>{q.k=q.sc.indexOf(5)});
+/* siapkan semua soal figural (validasi + deskripsi opsi) */
+for(const k in SETS)SETS[k].forEach(s=>s.qs.forEach((q,i)=>prepFig(q,s.id+" #"+(i+1))));
+}
+
+/* ============ MATERI BARU PHASE 5.2 ============
+   Modul Bahasa Negara dipecah menjadi submateri (teori, contoh, latihan, pembahasan). Bab lama twk-bahasa tetap ada
+   sebagai ringkasan agar status "selesai dibaca" yang lama tidak hilang. Figural 9 kotak dipisah dari bab Figural. */
+{
+const lat=(id,txt)=>`<h3>Latihan</h3><p>${txt}</p><button class="btn" data-go="#soal-${id}">Buka latihan</button>`;
+const BHS=[
+{id:"twk-bhs-gagasan",title:"Bahasa Indonesia: gagasan utama",html:`
+<h3>Teori</h3><ul>
+<li><b>Gagasan utama</b> = hal yang dibahas seluruh paragraf. Biasanya ada di kalimat utama.</li>
+<li><b>Deduktif</b>: kalimat utama di awal. <b>Induktif</b>: di akhir, sering ditandai jadi, dengan demikian, oleh karena itu. <b>Campuran</b>: di awal lalu ditegaskan lagi di akhir.</li>
+<li><b>Ineratif</b>: gagasan utama di tengah paragraf (jarang).</li>
+<li>Uji pilihan: gagasan utama harus mencakup semua kalimat penjelas. Bila hanya cocok dengan satu kalimat, itu rincian.</li></ul>
+<h3>Contoh</h3>
+<p>“Pasar tradisional kini menerima pembayaran nontunai. Pedagang sayur memasang kode QR. Penjual daging mencatat transaksi lewat aplikasi. Juru parkir pun menerima transfer.”</p>
+<p><b>Pembahasan:</b> kalimat pertama umum, sisanya contoh. Gagasan utamanya: pasar tradisional mulai memakai pembayaran nontunai (deduktif). “Pedagang sayur memasang kode QR” hanya rincian.</p>
+${lat("twk-bahasa-1","Soal 1–2 set TWK Bahasa Indonesia melatih gagasan utama deduktif dan induktif.")}
+<div class="src">Kompetensi resmi: Bahasa Indonesia (KepmenPANRB 674/2026) · Tema buku: Gagasan Utama</div>`},
+{id:"twk-bhs-efektif",title:"Bahasa Indonesia: kalimat efektif",html:`
+<h3>Teori: enam ciri kalimat efektif</h3><ul>
+<li><b>Kesatuan</b>: punya subjek dan predikat jelas. Kata depan (dalam, bagi, kepada, di) di depan subjek menghilangkan subjek.</li>
+<li><b>Kehematan</b>: tidak mubazir (para hadirin, naik ke atas, agar supaya, sangat ... sekali, adalah merupakan).</li>
+<li><b>Kesejajaran</b>: unsur yang dirinci memakai bentuk sama (mempelajari, menghadiri, mengumpulkan).</li>
+<li><b>Kelogisan</b>: makna masuk akal (“Waktu dan tempat kami persilakan” tidak logis).</li>
+<li><b>Ketepatan</b>: pilihan kata dan ejaan tepat.</li>
+<li><b>Kepaduan</b>: tidak ada kata yang memisahkan predikat dan objek secara janggal (membicarakan tentang → membicarakan).</li></ul>
+<h3>Contoh</h3>
+<p>“Bagi peserta yang terlambat harus melapor ke panitia.”</p>
+<p><b>Pembahasan:</b> “Bagi” membuat “peserta yang terlambat” menjadi keterangan, kalimat tanpa subjek. Perbaikan: “Peserta yang terlambat harus melapor ke panitia.”</p>
+${lat("twk-bahasa-1","Soal 3–4 melatih kehematan dan kesatuan subjek.")}
+<div class="src">Kompetensi resmi: Bahasa Indonesia · Tema buku: Kalimat Efektif</div>`},
+{id:"twk-bhs-ejaan",title:"Bahasa Indonesia: ejaan (EYD edisi V)",html:`
+<h3>Teori yang sering diuji</h3><ul>
+<li><b>di/ke sebagai kata depan</b> ditulis terpisah (di kantor, ke pasar). <b>di- sebagai imbuhan</b> ditulis serangkai (dikirim). Uji: kata depan bisa diganti ke/dari.</li>
+<li><b>Huruf kapital</b>: awal kalimat, nama diri, unsur geografi yang diikuti nama diri (Pulau Seram, Sungai Musi), nama jabatan yang diikuti nama orang/instansi/tempat. Tidak kapital bila umum (pergi ke pulau, menjadi gubernur).</li>
+<li><b>Gabungan kata</b>: terpisah bila berdiri sendiri (tanggung jawab), serangkai bila mendapat awalan dan akhiran sekaligus (pertanggungjawaban).</li>
+<li><b>Kata baku</b> yang sering keluar: analisis, praktik, efektif, kualitas, risiko, sistem, apotek, jadwal, izin.</li>
+<li><b>Tanda koma</b> sebelum tetapi, melainkan, sedangkan; setelah ungkapan penghubung antarkalimat (Oleh karena itu, ...).</li></ul>
+<h3>Contoh</h3>
+<p>Mana yang tepat: “dikantor” atau “di kantor”?</p>
+<p><b>Pembahasan:</b> “kantor” adalah tempat, jadi “di” kata depan dan ditulis terpisah: <b>di kantor</b>.</p>
+${lat("twk-bahasa-1","Soal 5–6 melatih penulisan di- dan huruf kapital nama geografi.")}
+<div class="src">Kompetensi resmi: Bahasa Indonesia · Tema buku: Kalimat Efektif (ejaan) · Rujukan kaidah: EYD edisi V (2022)</div>`}
+];
+const i=SUB.twk.sections.findIndex(s=>s.id==="twk-bahasa");
+SUB.twk.sections.splice(i+1,0,...BHS);
+const F9={id:"tiu-figural9",title:"Figural 9 kotak (matriks 3×3)",html:`
+<h3>Teori</h3><ul>
+<li>Baca matriks dua arah: <b>baris</b> (kiri ke kanan) dan <b>kolom</b> (atas ke bawah). Sering kali baris mengatur satu sifat dan kolom mengatur sifat lain.</li>
+<li>Sifat yang diamati: bentuk, jumlah, isian (putih, setengah, hitam), arah/rotasi, posisi.</li>
+<li><b>Pola sudoku</b>: setiap bentuk muncul tepat sekali di tiap baris dan kolom.</li>
+<li><b>Pola gabungan</b>: kolom 3 = kolom 1 + kolom 2. Varian XOR: unsur yang muncul di keduanya hilang.</li>
+<li><b>Pola rotasi</b>: tiap langkah berputar 45° atau 90°; arah ke kanan dan ke bawah bisa berbeda besarnya.</li></ul>
+<h3>Contoh</h3>
+<p>Baris 1: 1 lingkaran, 2 lingkaran, 3 lingkaran. Baris 2: 1 persegi, 2 persegi, 3 persegi. Baris 3: 1 segitiga, 2 segitiga, ?</p>
+<p><b>Pembahasan:</b> baris menentukan bentuk, kolom menentukan jumlah. Jawabannya 3 segitiga.</p>
+${lat("tiu-figural-1","Soal 1–4 set TIU Figural adalah matriks 3×3 bergambar, dari dasar sampai HOTS.")}
+<div class="src">Kompetensi resmi: figural · penalaran matriks (KepmenPANRB 674/2026) · Tema buku: Figural 9 Kotak</div>`};
+const j=SUB.tiu.sections.findIndex(s=>s.id==="tiu-figural");
+SUB.tiu.sections.splice(j,0,F9);
+}
 let tick=null;
 const mmss=s=>{s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=s%60;return (h?h+":"+String(m).padStart(2,"0"):String(m).padStart(2,"0"))+":"+String(r).padStart(2,"0")};
 /* Sisa waktu dihitung dari jam mulai, jadi refresh atau menutup halaman tidak mengulang timer.
@@ -1237,8 +1689,8 @@ function runTO(id){
   </div></div>
   <main class="wrap c-${it.sub}"><div class="cat"><div class="qmain">
     <div class="qmeta"><span class="qno"><b>${i+1}</b><span class="tag">${it.sub.toUpperCase()} · ${esc(q.t)}</span>${st.flag[i]?`<span class="pill warn">${I_FLAG}Ragu</span>`:""}</span><span>Soal ${i+1} / ${T.n}</span></div>
-    <div class="card qcard"><div class="q">${esc(q.q)}</div></div>
-    <div class="opts" role="radiogroup" aria-label="Pilihan jawaban">${q.o.map((o,j)=>`<button class="opt ${my===j?"sel":""}" data-o="${j}" role="radio" aria-checked="${my===j}"><span class="l">${L[j]}</span><span class="tx">${esc(o)}</span></button>`).join("")}</div>
+    <div class="card qcard">${qHtml(q)}</div>
+    <div class="opts" role="radiogroup" aria-label="Pilihan jawaban">${q.o.map((o,j)=>`<button class="opt ${my===j?"sel":""}" data-o="${j}" role="radio" aria-checked="${my===j}"><span class="l">${L[j]}</span><span class="tx">${oHtml(q,j)}</span></button>`).join("")}</div>
     <p class="mut" style="margin:6px 2px 0;font-size:13px">Ketuk lagi pilihan yang sama untuk membatalkan jawaban.</p>
   </div>
   <aside class="qside card"><b>Navigasi soal</b><div class="sum"><div><b>${answered}</b><span>dijawab</span></div><div><b>${flags}</b><span>ragu</span></div><div><b>${T.n-answered}</b><span>kosong</span></div></div><div class="qscroll">${dots}</div><span class="qmore" aria-hidden="true">Gulir untuk nomor lainnya ↓</span><button class="btn pri full" data-endto>Selesai ujian</button></aside></div></main>
@@ -1347,7 +1799,7 @@ function toResult(id,filter){
     const got=a==null?0:tkp?q.sc[a]:(a===q.k?5:0),good=tkp?got===5:got===5;
     const best=tkp?q.sc.indexOf(5):q.k;
     return `<div class="rv"><div class="qmeta"><span class="tag ${good?"ok":"no"}">Soal ${i+1} · ${a==null?"kosong":tkp?"skor "+got:good?"benar":"salah"}${st.flag[i]?" · ragu":""}</span><span>${it.sub.toUpperCase()} · ${esc(q.t)}</span></div>
-    <div class="q">${esc(q.q)}</div>${q.o.map((o,j)=>`<div class="ro ${j===best?"key":j===a?"wrong":""}"><b>${L[j]}.</b> ${esc(o)}${tkp?` <b style="float:right">${q.sc[j]}</b>`:""}${j===a?" ← jawaban Anda":""}</div>`).join("")}
+    <div class="q">${esc(q.q)}</div>${tblHtml(q)}${figHtml(q)}${q.o.map((o,j)=>`<div class="ro ${j===best?"key":j===a?"wrong":""}"><b>${L[j]}.</b> ${oHtml(q,j)}${tkp?` <b style="float:right">${q.sc[j]}</b>`:""}${j===a?" ← jawaban Anda":""}</div>`).join("")}
     <div class="fb ${good?"ok":"no"}" style="margin-top:10px"><div class="e" style="margin:0">${esc(q.e)}</div>${q.s?`<div class="src">Rujukan: ${esc(q.s)}</div>`:""}</div></div>`}).join(""):`<div class="card empty"><b>Tidak ada soal di kategori ini.</b></div>`}
   </div>
   </main>`);
@@ -2061,6 +2513,7 @@ function route(){
   if(m=h.match(/^(twk|tiu|tkp)(?:-(materi|latihan))?$/)) return go("#"+(m[2]||"materi")+"-"+m[1]);
   if(m=h.match(/^materi-(twk|tiu|tkp)$/)){const o=pendingOpen;pendingOpen=null;materi(m[1],o);if(o)return}
   else if(m=h.match(/^latihan-(twk|tiu|tkp)$/)) latihan(m[1]);
+  else if(m=h.match(/^kurikulum-(twk|tiu|tkp)$/)) kurikulum(m[1]);
   else if((m=h.match(/^soal-(.+)$/))&&findSet(m[1])) quiz(m[1]);
   else if((m=h.match(/^hasil-(.+)$/))&&findSet(m[1])) result(m[1]);
   else if(h==="tryout") tryoutList();
@@ -2132,6 +2585,7 @@ function materi(k,openId){
   <main class="wrap narrow c-${k}" style="padding-top:16px">
   ${seg("materi",k)}
   <div class="card target">${ring(r/n,COL[k][0],Math.round(r/n*100)+"%",64,8)}<div class="txt"><b>${r} dari ${n} bab selesai</b><span>Ketuk bab untuk membuka, lalu tandai selesai.</span></div></div>
+  <button class="setc c-${k} kur" data-go="#kurikulum-${k}"><span class="ico">${I_CHART}</span><div class="t"><b>Peta kurikulum & bank soal</b><span class="mut">Per tema buku, kompetensi resmi 2026, atau tingkat kesulitan</span></div><span class="arr">${CHEV}</span></button>
   ${S.sections.map((s,i)=>`<details id="d-${s.id}"${s.id===openId?" open":""}><summary><span class="num ${P.read[s.id]?"done":""}">${P.read[s.id]?"✓":i+1}</span><span class="ttl">${s.title}</span><span class="arr">${CHEV}</span></summary>
   <div class="body">${s.html}<button class="btn full ${P.read[s.id]?"":"ok"}" style="margin-top:12px" data-read="${s.id}">${P.read[s.id]?"Tandai belum selesai":"Selesai dibaca ✓"}</button></div></details>`).join("")}
   </main>`);
@@ -2148,9 +2602,58 @@ function latihan(k){
   const S=SUB[k],sets=SETS[k];
   app(`<header class="top slim" style="--hc:${COL[k][0]}"><div class="wrap narrow"><h1>Latihan ${S.code}</h1><p>Soal satu per satu, pembahasan langsung muncul.</p></div></header>
   <main class="wrap narrow c-${k}" style="padding-top:16px">${seg("latihan",k)}
+  <button class="setc c-${k} kur" data-go="#kurikulum-${k}"><span class="ico">${I_CHART}</span><div class="t"><b>Peta kurikulum & bank soal</b><span class="mut">Per tema buku, kompetensi resmi 2026, atau tingkat kesulitan</span></div><span class="arr">${CHEV}</span></button>
   ${sets.length?sets.map(s=>setCard(s,k)).join("")+`<p class="mut">Soal buatan sendiri berdasarkan buku Al Faiz 2026, Alman, dan kisi-kisi KemenPAN-RB. Bukan soal asli BKN.</p>`
   :`<div class="card empty"><div class="ico">${ICON[k]}</div><b>Soal ${S.code} sedang disiapkan</b><p class="mut">Sambil menunggu, pelajari materinya dulu.</p><button class="btn pri" data-go="#materi-${k}">Buka materi ${S.code}</button></div>`}
   </main>`);
+}
+
+
+/* ============ PETA KURIKULUM & BANK SOAL PER KATEGORI ============
+   #kurikulum-<subtes>: tema buku, kompetensi resmi, atau tingkat kesulitan. Soal ditampilkan sebagai rujukan ke set
+   aslinya; jawaban tetap tersimpan di P.ans[set] seperti biasa (tidak ada salinan soal, tidak ada key baru). */
+let KV="tema";
+const VAL_TKP=validasiTKP();
+function refStatus(r){const a=(P.ans[r.set]||{})[r.i];if(a==null)return {d:false,v:0,txt:"belum"};
+  if(r.q.sc){const s=r.q.sc[a]||0;return {d:true,v:s/5,txt:"skor "+s}}return {d:true,v:a===r.q.k?1:0,txt:a===r.q.k?"benar":"salah"}}
+function kurikulum(k){
+  setNav("latihan");
+  const S=SUB[k],bank=bankRefs(k),to=toRefs(k);
+  const modOfKomp=id=>[...new Set(KUR.tema[k].filter(t=>t.komp.includes(id)).flatMap(t=>t.mod))];
+  let G=KV==="komp"?KUR.komp[k].map(([id,nm])=>({id,nm,mod:modOfKomp(id),f:r=>r.tag.komp===id}))
+    :KV==="lv"?KUR.lv.map(([id,nm])=>({id,nm,mod:[],f:r=>r.tag.lv===id}))
+    :KUR.tema[k].map(t=>({id:t.id,nm:t.nm,komp:t.komp,mod:t.mod,cat:t.cat,f:r=>r.tag.tema===t.id}));
+  const lost=bank.filter(r=>KV==="komp"?!r.tag.komp:KV==="lv"?!r.tag.lv:!r.tag.tema);
+  if(lost.length)G=G.concat([{id:"-",nm:"Belum terpetakan",mod:[],f:r=>lost.includes(r)}]);
+  const card=(g,gi)=>{
+    const qs=bank.filter(g.f),tq=to.filter(g.f).length,st=qs.map(refStatus),done=st.filter(x=>x.d).length,val=st.reduce((a,x)=>a+x.v,0);
+    const mods=g.mod.map(id=>S.sections.find(s=>s.id===id)).filter(Boolean),rd=mods.filter(m=>P.read[m.id]).length;
+    const contoh=mods.some(m=>/<h3>Contoh/.test(m.html));
+    const pct=qs.length?Math.round(done/qs.length*100):0;
+    const chk=(ok,t)=>`<span class="ck ${ok?"y":"n"}">${ok?"✓":"–"} ${t}</span>`;
+    return `<details id="kg-${esc(g.id)}"><summary><span class="num ${qs.length&&done===qs.length?"done":""}">${KV==="tema"?gi+1:qs.length}</span><span class="ttl">${esc(g.nm)}<small class="kmeta">${KV!=="lv"?`${rd}/${mods.length} bab dibaca · `:""}${done}/${qs.length} soal latihan dijawab${tq?` · ${tq} di tryout`:""}</small></span><span class="arr">${CHEV}</span></summary>
+    <div class="body">
+    ${KV!=="lv"?`<div class="cks">${chk(mods.length,"Materi")}${chk(contoh,"Contoh soal")}${chk(qs.length,"Latihan mandiri")}${chk(qs.length&&qs.every(r=>r.q.e),"Pembahasan")}${chk(done,"Progres "+pct+"%")}</div>`:""}
+    ${g.komp?`<p class="mut" style="margin:8px 0 0">Kompetensi resmi: ${g.komp.map(c=>esc(KNM(k,c))).join("; ")}</p>`:""}
+    ${g.cat?`<div class="warn" style="margin-top:8px">${esc(g.cat)}</div>`:""}
+    ${mods.length?`<div class="chips" style="margin-top:10px">${mods.map(m=>`<button class="ch" data-go="#materi-${k}" data-open="${m.id}">${P.read[m.id]?"✓ ":""}${esc(m.title)}</button>`).join("")}</div>`:""}
+    ${qs.length?`<div class="kql">${qs.map((r,j)=>`<button class="kq" data-qref="${esc(r.set)}|${r.i}"><span class="kt"><b>${esc(r.title)} · no. ${r.i+1}</b><span>${esc(r.q.q.replace(/\s+/g," ").slice(0,90))}${r.q.q.length>90?"…":""}</span></span><span class="kp"><span class="pill neutral">${esc(LVNM(r.tag.lv))}</span><span class="ks ${st[j].d?(st[j].v>=1?"ok":"no"):""}">${st[j].txt}</span></span></button>`).join("")}</div>`
+      :`<div class="card empty" style="margin:10px 0 0"><b>Latihan untuk kategori ini belum ada</b><p class="mut">Masuk daftar soal yang perlu dibuat secara orisinal.</p></div>`}
+    ${qs.length?`<p class="mut" style="margin:8px 0 0">Ketuk soal untuk membukanya di set aslinya. Jawaban dan progres tetap tercatat di set tersebut.</p>`:""}
+    </div></details>`};
+  const tot=bank.length,dn=bank.filter(r=>refStatus(r).d).length;
+  const vt=k==="tkp"?(()=>{const b=VAL_TKP.baru,l=VAL_TKP.lama,lb=l.filter(x=>!x.ok).length;
+    return `<div class="card"><span class="ctitle">Validasi rubrik TKP</span><p class="mut" style="margin:6px 0 0">Rubrik eksplisit: <b>${b.filter(x=>x.ok).length}/${b.length}</b> soal lolos (skor 1–5 berbeda, satu skor 5, alasan tiap opsi).${b.some(x=>!x.ok)?` ${b.filter(x=>!x.ok).length} soal ditandai perlu review dan skornya tidak diubah.`:""} Soal TKP lama: ${l.length} soal, <b>${lb}</b> memakai skor kembar yang masih dirapikan otomatis oleh sistem lama agar nilai dan riwayat tidak berubah; skor aslinya perlu ditinjau penyusun.</p><p class="mut" style="margin:6px 0 0">Semua rubrik adalah rubrik latihan buatan sendiri, bukan kunci resmi BKN.</p></div>`})():"";
+  app(`<header class="top slim c-${k}" style="--hc:${COL[k][0]}"><div class="wrap narrow"><button class="back" data-go="#latihan-${k}">← Latihan ${S.code}</button><h1>Peta kurikulum ${S.code}</h1><p>Tema buku Al Faiz 2026 dipetakan ke kompetensi resmi ${esc(KUR.dasar)}.</p></div></header>
+  <main class="wrap narrow c-${k}" style="padding-top:16px">${seg("kurikulum",k)}
+  <div class="chips" role="group" aria-label="Kelompokkan menurut" style="margin:12px 0">${[["tema","Tema buku"],["komp","Kompetensi resmi"],["lv","Tingkat kesulitan"]].map(([v,n])=>`<button class="ch" data-kv="${v}" aria-pressed="${KV===v}">${n}</button>`).join("")}</div>
+  <div class="card target">${ring(tot?dn/tot:0,COL[k][0],(tot?Math.round(dn/tot*100):0)+"%",64,8)}<div class="txt"><b>${dn} dari ${tot} soal latihan dijawab</b><span>${KV==="tema"?"Tiap tema: materi, contoh, latihan, pembahasan, progres.":KV==="komp"?"Satu soal muncul di kompetensinya tanpa disalin.":"Dasar, Menengah, Sulit, HOTS."}</span></div></div>
+  ${vt}
+  ${G.map(card).join("")}
+  <p class="mut">Soal latihan buatan sendiri. Tema mengikuti struktur buku sebagai referensi belajar; soal tidak disalin dari buku dan bukan soal asli BKN.</p>
+  </main>`);
+  document.querySelectorAll("[data-kv]").forEach(b=>b.onclick=()=>{KV=b.dataset.kv;kurikulum(k)});
+  document.querySelectorAll("[data-qref]").forEach(b=>b.onclick=()=>{const [s,i]=b.dataset.qref.split("|");P.pos[s]=+i;save();go("#soal-"+s)});
 }
 
 /* Bar progres soal bergerak halus dari nilai sebelumnya (halaman digambar ulang tiap jawaban). */
@@ -2177,10 +2680,10 @@ function quiz(id){
   </div></div></div>
   <main class="wrap c-${k}"><div class="cat"><div class="qmain">
     <div class="qmeta"><span class="qno"><b>${cur+1}</b><span class="tag">${esc(q.t)}</span></span><span>Soal ${cur+1} / ${set.qs.length}</span></div>
-    <div class="card qcard"><div class="q">${esc(q.q)}</div></div>
+    <div class="card qcard">${qHtml(q)}</div>
     <div class="opts" role="group" aria-label="Pilihan jawaban">${q.o.map((o,i)=>{const isK=answered&&i===q.k,isW=answered&&i===my&&my!==q.k;
-      return `<button class="opt ${isK?"key":""} ${isW?"wrong":""} ${answered&&!isK&&!isW?"dim":""} ${an&&(isK||isW)?"anim":""}" data-o="${i}" ${answered?'aria-disabled="true"':""}><span class="l">${L[i]}</span><span class="tx">${esc(o)}</span>${answered&&q.sc?`<b class="sc">${q.sc[i]}</b>`:""}${isK?`<span class="st">${I_OK}</span>`:isW?`<span class="st">${I_NO}</span>`:""}</button>`}).join("")}</div>
-    ${answered?`<div class="fb ${my===q.k?"ok":"no"} ${an?"anim":""}" id="fb" role="status"><div class="v"><i>${my===q.k?I_OK:I_NO}</i>${q.sc?(my===q.k?"Skor 5, pilihan terbaik!":"Skor "+q.sc[my]+" · terbaik "+L[q.k]):my===q.k?"Benar! +5":"Belum tepat · kunci "+L[q.k]}</div><div class="h">Pembahasan</div><div class="e">${esc(q.e)}</div><div class="src">Rujukan: ${esc(q.s)}</div></div>`:""}
+      return `<button class="opt ${isK?"key":""} ${isW?"wrong":""} ${answered&&!isK&&!isW?"dim":""} ${an&&(isK||isW)?"anim":""}" data-o="${i}" ${answered?'aria-disabled="true"':""}><span class="l">${L[i]}</span><span class="tx">${oHtml(q,i)}</span>${answered&&q.sc?`<b class="sc">${q.sc[i]}</b>`:""}${isK?`<span class="st">${I_OK}</span>`:isW?`<span class="st">${I_NO}</span>`:""}</button>`}).join("")}</div>
+    ${answered?`<div class="fb ${my===q.k?"ok":"no"} ${an?"anim":""}" id="fb" role="status"><div class="v"><i>${my===q.k?I_OK:I_NO}</i>${q.sc?(my===q.k?"Skor 5, pilihan terbaik!":"Skor "+q.sc[my]+" · terbaik "+L[q.k]):my===q.k?"Benar! +5":"Belum tepat · kunci "+L[q.k]}</div><div class="h">Pembahasan</div><div class="e">${esc(q.e)}</div>${rubrikHtml(q,my)}<div class="src">Rujukan: ${esc(q.s)}</div></div>`:""}
   </div>
   <aside class="qside card"><b>Daftar soal</b><div class="sum"><div><b>${st.n}</b><span>dijawab</span></div><div><b>${right}</b><span>${set.qs.some(x=>x.sc)?"terbaik":"benar"}</span></div><div><b>${st.total-st.n}</b><span>belum</span></div></div><div class="qscroll">${dots}</div><span class="qmore" aria-hidden="true">Gulir untuk nomor lainnya ↓</span></aside></div></main>
   <div class="dock"><div class="wrap"><button class="btn ghost nav" id="prev" ${cur===0?"disabled":""} aria-label="Sebelumnya">${I_PREV}<span class="lbl">Sebelumnya</span></button>
@@ -2215,8 +2718,8 @@ function result(id,onlyWrong){
   <h2>Pembahasan</h2>
   <div class="seg"><button aria-pressed="${!onlyWrong}" id="fAll">Semua soal</button><button aria-pressed="${!!onlyWrong}" id="fWrong">Yang salah saja</button></div>
   ${list.length?list.map(({q,i})=>`<div class="rv"><div class="qmeta"><span class="tag ${a[i]===q.k?"ok":"no"}">Soal ${i+1} · ${a[i]==null?"kosong":q.sc?"skor "+q.sc[a[i]]:a[i]===q.k?"benar":"salah"}</span><span>${esc(q.t)}</span></div>
-  <div class="q">${esc(q.q)}</div>${q.o.map((o,j)=>`<div class="ro ${j===q.k?"key":j===a[i]?"wrong":""}"><b>${L[j]}.</b> ${esc(o)}${q.sc?` <b style="float:right">${q.sc[j]}</b>`:""}${j===q.k?" ✓":j===a[i]&&!q.sc?" ✗":""}${q.sc&&j===a[i]?" ← jawaban Anda":""}</div>`).join("")}
-  <div class="fb ${a[i]===q.k?"ok":"no"}" style="margin-top:10px"><div class="e" style="margin:0">${esc(q.e)}</div><div class="src">Rujukan: ${esc(q.s)}</div></div></div>`).join(""):`<div class="card empty"><b>Tidak ada jawaban salah.</b><p class="mut">${tkpSet?"Semua soal sudah mendapat skor 5.":"Semua soal di set ini sudah benar."}</p></div>`}
+  <div class="q">${esc(q.q)}</div>${tblHtml(q)}${figHtml(q)}${q.o.map((o,j)=>`<div class="ro ${j===q.k?"key":j===a[i]?"wrong":""}"><b>${L[j]}.</b> ${oHtml(q,j)}${q.sc?` <b style="float:right">${q.sc[j]}</b>`:""}${j===q.k?" ✓":j===a[i]&&!q.sc?" ✗":""}${q.sc&&j===a[i]?" ← jawaban Anda":""}</div>`).join("")}
+  <div class="fb ${a[i]===q.k?"ok":"no"}" style="margin-top:10px"><div class="e" style="margin:0">${esc(q.e)}</div>${rubrikHtml(q,a[i])}<div class="src">Rujukan: ${esc(q.s)}</div></div></div>`).join(""):`<div class="card empty"><b>Tidak ada jawaban salah.</b><p class="mut">${tkpSet?"Semua soal sudah mendapat skor 5.":"Semua soal di set ini sudah benar."}</p></div>`}
   </main>`);
   $("again").onclick=()=>{P.ans[id]={};P.pos[id]=0;save();go("#soal-"+id)};
   $("fAll").onclick=()=>result(id,false);

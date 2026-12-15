@@ -12,8 +12,8 @@ const r=await p.evaluate(()=>{const T=window.__T,out=[];
   if(iss.length)out.push(where+' ['+q.t+'] '+q.q.slice(0,60)+' :: '+iss.join('; '))};
  let n=0;for(const k in T.SETS)T.SETS[k].forEach(s=>s.qs.forEach((q,i)=>{n++;chk(s.id+'#'+(i+1),q)}));
  T.TRYOUTS.forEach(t=>t.items.forEach((it,i)=>{n++;chk(t.id+'#'+(i+1),it.q)}));
- // duplicates
- const seen={};for(const k in T.SETS)T.SETS[k].forEach(s=>s.qs.forEach((q,i)=>{(seen[q.q]=seen[q.q]||[]).push(s.id+'#'+(i+1))}));
+ // duplicates (soal figural dibedakan oleh gambarnya, bukan hanya teks perintahnya)
+ const seen={};for(const k in T.SETS)T.SETS[k].forEach(s=>s.qs.forEach((q,i)=>{{const key=q.q+(q.fig?JSON.stringify([q.fig,q.fo]):'');(seen[key]=seen[key]||[]).push(s.id+'#'+(i+1))}}));
  T.TRYOUTS.filter(t=>t.id!=='twk-1').forEach(t=>t.items.forEach((it,i)=>{(seen[it.q.q]=seen[it.q.q]||[]).push(t.id+'#'+(i+1))}));
  const dup=Object.entries(seen).filter(([q,v])=>v.length>1).map(([q,v])=>v.join(',')+' :: '+q.slice(0,50));
  const sizes=T.TRYOUTS.map(t=>t.id+': '+t.parts.map(p=>p.sub+p.qs.length).join('/')+' amb='+JSON.stringify(t.amb));
