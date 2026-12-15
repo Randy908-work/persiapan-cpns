@@ -17,10 +17,10 @@ const T=await p.evaluate(()=>{const T=window.__T,out={};
  out.komp={};for(const k of ['twk','tiu','tkp']){const valid=T.KUR.komp[k].map(c=>c[0]);out.komp[k]=valid.filter(c=>c!=='pendukung'&&!T.SETS[k].some(s=>s.qs.some(q=>T.tagOf(k,q,s.id).komp===c))&&!T.TRYOUTS.some(t=>t.items.some(it=>it.sub===k&&T.tagOf(k,it.q,t.id).komp===c)))}
  out.mod=[];for(const k in T.KUR.tema)T.KUR.tema[k].forEach(t=>t.mod.forEach(m=>{if(!T.SUB[k].sections.some(s=>s.id===m))out.mod.push(m)}));
  out.figErr=T.FIG_ERR.slice();
- out.valBaru=T.VAL_TKP.baru.filter(x=>!x.ok).map(x=>x.where+': '+x.iss.join(','));out.nBaru=T.VAL_TKP.baru.length;out.nLama=T.VAL_TKP.lama.length;out.nTKP=T.SETS.tkp.reduce((n,st)=>n+st.qs.length,0)+T.TRYOUTS.reduce((n,t)=>n+t.items.filter(it=>it.sub==='tkp').length,0);out.tkpIds=T.KUR.tema.tkp.map(t=>t.id);out.tkpTema={};T.SETS.tkp.forEach(st=>st.qs.forEach(q=>{const g=T.tagOf('tkp',q,st.id).tema;out.tkpTema[g]=(out.tkpTema[g]||0)+1}));out.lamaKembar=T.VAL_TKP.lama.filter(x=>!x.ok).length;
+ out.valBaru=T.VAL_TKP.baru.filter(x=>!x.ok).map(x=>x.where+': '+x.iss.join(','));out.nBaru=T.VAL_TKP.baru.length;out.nLama=T.VAL_TKP.lama.length;out.nTKP=new Set(T.SETS.tkp.flatMap(st=>st.qs).concat(T.TRYOUTS.flatMap(t=>t.items.filter(it=>it.sub==='tkp').map(it=>it.q)))).size;out.tkpIds=T.KUR.tema.tkp.map(t=>t.id);out.tkpTema={};T.SETS.tkp.forEach(st=>st.qs.forEach(q=>{const g=T.tagOf('tkp',q,st.id).tema;out.tkpTema[g]=(out.tkpTema[g]||0)+1}));out.lamaKembar=T.VAL_TKP.lama.filter(x=>!x.ok).length;
  const rub=T.SETS.tkp.find(s=>s.id==='tkp-rubrik-1');out.rubRaw=rub.qs.map(q=>q.sc.join(''));
  out.skd=T.TRYOUTS.find(t=>t.id==='skd-1');out.skd={n:out.skd.n,min:out.skd.min,parts:out.skd.parts.map(p=>p.sub+p.qs.length).join('/'),desc:out.skd.desc};
- out.short=T.TRYOUTS.filter(t=>t.id!=='skd-1').map(t=>t.desc);
+ out.short=T.TRYOUTS.filter(t=>!/^skd-/.test(t.id)).map(t=>t.desc);
  out.lv=[...new Set(Object.values(T.SETS).flat().flatMap(s=>s.qs.map(q=>q.lv)).filter(Boolean))].sort();
  return out});
 ok('K2 id set lama tetap ada',['twk-dasar-1','twk-hots-1','twk-gaya-buku','tiu-gaya-buku','tkp-gaya-buku'].every(i=>T.ids.includes(i)));
@@ -40,6 +40,21 @@ ok('K5 tidak ada lagi soal TKP dengan skor kembar',T.lamaKembar===0,String(T.lam
 ok('K5 setiap tema TKP punya minimal 6 soal latihan',T.tkpIds.length===6&&T.tkpIds.every(id=>(T.tkpTema[id]||0)>=6),JSON.stringify(T.tkpTema));
 ok('K6 Tryout SKD 1 = TWK 30, TIU 35, TKP 45, 110 soal, 100 menit',T.skd.n===110&&T.skd.min===100&&T.skd.parts==='twk30/tiu35/tkp45');
 ok('K6 tryout pendek berlabel simulasi singkat',T.short.every(d=>/Simulasi singkat/.test(d)&&/Bukan simulasi CAT lengkap/.test(d)));
+const S2=await p.evaluate(()=>{const T=window.__T,t=T.findTO('skd-2'),s1=T.findTO('skd-1'),o={};
+ o.err=(t.err||['err tidak ada']).slice();o.n=t.n;o.min=t.min;o.parts=t.parts.map(p=>p.sub+p.qs.length).join('/');o.desc=t.desc;
+ o.uniq=new Set(t.items.map(it=>it.q)).size;o.overlap1=t.items.filter(it=>s1.items.some(x=>x.q===it.q)).length;
+ o.s1=s1.n+'/'+s1.parts.map(p=>p.sub+p.qs.length).join('/');o.idx=T.TRYOUTS.map(x=>x.id).join(',');
+ o.komp={};t.items.forEach(it=>{const c=T.tagOf(it.sub,it.q,'skd-2').komp;o.komp[c]=(o.komp[c]||0)+1});
+ o.amb=JSON.stringify(t.amb);o.max=JSON.stringify(t.max);
+ const st={ans:{},jalur:'umum'};t.items.forEach((it,i)=>{st.ans[i]=it.sub==='tkp'?it.q.sc.indexOf(5):it.q.k});const r=T.scoreTO(t,st);o.full=r.tot+'/'+r.pass;
+ return o});
+ok('K15 Tryout SKD 2 = TWK 30, TIU 35, TKP 45, 110 soal, 100 menit, tanpa rujukan rusak',S2.n===110&&S2.min===100&&S2.parts==='twk30/tiu35/tkp45'&&!S2.err.length,JSON.stringify([S2.parts,S2.err]));
+ok('K15 Tryout SKD 2 memuat 12 soal figural (4 matriks, 4 serial, 4 analogi)',S2.komp['f-matriks']===4&&S2.komp['f-serial']===4&&S2.komp['f-analogi']===4,JSON.stringify(S2.komp));
+ok('K15 Tryout SKD 2 mencakup semua kompetensi resmi 674/2026',['nasionalisme','integritas','belanegara','konsensus','bahasa','v-silogisme','v-induktif','v-analitis','n-berhitung','n-deret','n-kuantitatif','n-cerita','f-serial','f-analogi','f-matriks','pelayanan','jejaring','sosbud','tik','profesional','radikal'].every(c=>S2.komp[c]>0));
+ok('K15 tiap soal SKD 2 muncul sekali dan tidak ada yang sama dengan SKD 1',S2.uniq===110&&S2.overlap1===0,S2.uniq+' / '+S2.overlap1);
+ok('K15 SKD 1 tidak berubah dan berada tetap di urutan pertama',S2.s1==='110/twk30/tiu35/tkp45'&&S2.idx.startsWith('skd-1,skd-2,kilat-1'),S2.idx);
+ok('K15 skor maksimal dan ambang batas sama dengan SKD 1 (150/175/225; 65/80/166)',S2.max==='{"twk":150,"tiu":175,"tkp":225}'&&S2.amb==='{"twk":65,"tiu":80,"tkp":166}'&&S2.full==='550/true',S2.max+' '+S2.amb+' '+S2.full);
+ok('K15 deskripsi SKD 2 jujur: disusun dari bank latihan',/Disusun dari bank latihan/.test(S2.desc));
 // figural di layar HP
 await p.goto(U+'?tamu#soal-tiu-figural-1');await p.waitForTimeout(250);
 const f=await p.evaluate(()=>{const fig=document.querySelector('.fig');return {img:fig&&fig.getAttribute('role')==='img',alt:fig?fig.getAttribute('aria-label'):'',cells:document.querySelectorAll('.fig .pn').length,svgOpt:document.querySelectorAll('.opt .fo svg').length,sr:[...document.querySelectorAll('.opt .sr')].map(x=>x.textContent),hidden:[...document.querySelectorAll('.fig svg,.opt svg')].every(s=>s.getAttribute('aria-hidden')==='true'),ov:document.documentElement.scrollWidth>innerWidth,raw:document.querySelectorAll('.fig script,.fig foreignObject,.opt foreignObject').length}});
@@ -57,6 +72,10 @@ await p.goto(U+'?tamu#soal-tkp-rubrik-1');await p.waitForTimeout(250);await p.cl
 const tk=await p.evaluate(()=>({t:document.getElementById('fb').innerText,pts:window.__T.setStat(window.__T.SETS.tkp.find(s=>s.id==='tkp-rubrik-1')).pts}));
 ok('K9 TKP: skor sesuai rubrik penyusun (opsi A = 3)',tk.pts===3,String(tk.pts));
 ok('K9 TKP: alasan tiap opsi + kompetensi + bukan kunci resmi BKN',/A · skor 3/.test(tk.t)&&/E · skor 4/.test(tk.t)&&/Kompetensi yang diukur/.test(tk.t)&&/bukan kunci resmi BKN/.test(tk.t));
+await p.goto(U+'?tamu#to-skd-2');await p.waitForTimeout(200);await p.click('#startTO');await p.waitForTimeout(200);
+await p.evaluate(()=>document.querySelector('.qside [data-j="53"]').click());await p.waitForTimeout(250);
+ok('K15 soal figural tampil di Tryout SKD 2 (gambar + 5 opsi gambar)',await p.evaluate(()=>document.querySelectorAll('.fig svg').length>=1&&[...document.querySelectorAll('[data-o]')].filter(b=>b.querySelector('svg')).length===5));
+await p.evaluate(()=>{const P=window.__T.P;delete P.to['skd-2']});
 // tabel
 await p.goto(U+'?tamu#soal-tiu-numerik-1');await p.waitForTimeout(250);await p.evaluate(()=>document.querySelector('.qside [data-j="7"]').click());await p.waitForTimeout(250);
 ok('K10 soal tabel menampilkan tabel data',await p.evaluate(()=>document.querySelectorAll('.qcard table.tb tbody tr').length===4));

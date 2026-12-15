@@ -1390,8 +1390,9 @@ function cekRubrik(sc,rb){
   return iss;
 }
 function validasiTKP(){
-  const baru=[],lama=[];
+  const baru=[],lama=[],seen=new Set();
   const lihat=(where,q)=>{
+    if(seen.has(q))return;seen.add(q); /* soal yang dirujuk ulang (mis. Tryout SKD 2) dihitung sekali */
     if(q.rb){const iss=cekRubrik(q.sc,q.rb);if(!q.ukur&&!q.kp)iss.push("kompetensi belum ditulis");if(iss.length)q.review=iss;baru.push({where,ok:!iss.length,iss})}
     else if(RAW_SC.has(q)){const iss=cekRubrik(RAW_SC.get(q));lama.push({where,ok:!iss.length,iss,raw:RAW_SC.get(q),now:q.sc})}
   };
@@ -1815,6 +1816,24 @@ SETS.tiu.push({id:"tiu-analitis-1",title:"TIU Verbal Analitis · Set 1",desc:"6 
 ]});
 for(const id of ["tiu-figural-2","tiu-analitis-1"])SETS.tiu.find(s=>s.id===id).qs.forEach((q,i)=>prepFig(q,id+" #"+(i+1)));
 }
+/* ============ TRYOUT SKD 2 (Phase 5.2 tahap 3) ============
+   Disusun dari RUJUKAN soal yang sudah ada di bank (set latihan dan Tryout Kilat 1), tanpa menyalin data soal dan tanpa
+   menulis soal massal baru. Format KepmenPANRB 674/2026: TWK 30, TIU 35 (verbal 11, numerik 12, figural 12), TKP 45, 100 menit.
+   Komposisi per kompetensi diuji di tests/kurikulum.js (K15). URUTAN DAFTAR INI JANGAN DIUBAH: jawaban tryout yang sedang
+   berjalan dan riwayatnya disimpan per nomor soal. Opsi tidak diacak ulang (soal yang sama dengan latihan tampil sama). */
+const SKD2_REF={
+twk:[["twk-hots-1",6],["twk-hots-1",7],["twk-hots-1",3],["twk-dasar-1",5],["kilat-1",4],["twk-dasar-1",1],["kilat-1",6],["kilat-1",5],["twk-hots-1",1],["twk-dasar-1",6],["twk-hots-1",4],["twk-dasar-1",3],["twk-dasar-1",7],["twk-dasar-1",0],["twk-gaya-buku",4],["twk-hots-1",8],["twk-dasar-1",8],["twk-hots-1",0],["kilat-1",0],["twk-gaya-buku",2],["twk-gaya-buku",0],["twk-gaya-buku",3],["twk-hots-1",9],["twk-hots-1",5],["twk-hots-1",2],["twk-dasar-1",9],["twk-bahasa-1",0],["kilat-1",3],["twk-dasar-1",2],["twk-dasar-1",4]],
+tiu:[["tiu-analitis-1",4],["tiu-analitis-1",2],["kilat-1",11],["kilat-1",16],["tiu-analitis-1",3],["tiu-analitis-1",0],["tiu-analitis-1",1],["tiu-gaya-buku",3],["tiu-gaya-buku",2],["kilat-1",10],["tiu-analitis-1",5],["tiu-gaya-buku",0],["tiu-numerik-1",4],["tiu-gaya-buku",1],["tiu-numerik-1",5],["tiu-numerik-1",1],["tiu-numerik-1",6],["kilat-1",12],["tiu-numerik-1",3],["tiu-numerik-1",7],["tiu-numerik-1",0],["tiu-gaya-buku",4],["tiu-numerik-1",2],["tiu-figural-1",5],["tiu-figural-1",8],["tiu-figural-1",0],["tiu-figural-1",4],["tiu-figural-1",2],["tiu-figural-1",1],["tiu-figural-1",3],["tiu-figural-1",6],["tiu-figural-2",3],["tiu-figural-2",6],["tiu-figural-1",9],["tiu-figural-1",7]],
+tkp:[["tkp-gaya-buku",1],["kilat-1",28],["tkp-rubrik-3",4],["kilat-1",22],["tkp-rubrik-1",4],["kilat-1",25],["kilat-1",24],["kilat-1",26],["tkp-rubrik-2",3],["kilat-1",27],["tkp-rubrik-1",1],["tkp-rubrik-3",2],["tkp-rubrik-2",11],["tkp-rubrik-1",2],["tkp-rubrik-1",0],["tkp-gaya-buku",3],["tkp-rubrik-2",6],["tkp-rubrik-2",0],["tkp-gaya-buku",2],["tkp-rubrik-2",2],["tkp-rubrik-2",4],["tkp-rubrik-3",10],["tkp-rubrik-2",10],["tkp-rubrik-3",6],["tkp-gaya-buku",0],["tkp-rubrik-3",3],["tkp-rubrik-3",7],["tkp-rubrik-3",1],["kilat-1",21],["tkp-rubrik-2",5],["tkp-rubrik-3",8],["tkp-rubrik-1",3],["tkp-rubrik-3",11],["kilat-1",20],["tkp-rubrik-2",1],["tkp-rubrik-3",9],["tkp-rubrik-3",12],["tkp-rubrik-1",5],["tkp-rubrik-2",7],["tkp-gaya-buku",4],["tkp-rubrik-3",5],["tkp-rubrik-3",0],["kilat-1",23],["tkp-rubrik-2",9],["tkp-rubrik-2",8]]
+};
+const SKD2_ERR=[];
+{const ambil=(sub,[src,i])=>{const q=src==="kilat-1"?(findTO("kilat-1").items[i]||{}).q:((SETS[sub].find(s=>s.id===src)||{qs:[]}).qs[i]);
+  if(!q)SKD2_ERR.push(sub+" "+src+" #"+(i+1)+" tidak ditemukan");return q};
+ const T={id:"skd-2",title:"Tryout SKD 2",desc:"Simulasi SKD lengkap dengan soal figural: TWK 30, TIU 35, TKP 45, 110 soal, 100 menit (format KepmenPANRB 674/2026). Disusun dari bank latihan, jadi sebagian soal mungkin sudah pernah Anda kerjakan.",min:100,
+  parts:["twk","tiu","tkp"].map(sub=>({sub,qs:SKD2_REF[sub].map(r=>ambil(sub,r)).filter(Boolean)}))};
+ T.err=SKD2_ERR;T.items=T.parts.flatMap(p=>p.qs.map(q=>({sub:p.sub,q})));T.n=T.items.length;
+ T.max={};T.parts.forEach(p=>{T.max[p.sub]=p.qs.length*5});T.amb=ambangTO(T,"umum").sub;
+ TRYOUTS.splice(1,0,T)}
 }
 
 /* ============ MATERI BARU PHASE 5.2 ============
