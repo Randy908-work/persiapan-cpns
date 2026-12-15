@@ -149,11 +149,11 @@ Perapian skor otomatis lama sudah **dicabut**. Kini skor setiap soal TKP dipakai
 
 `bash tests/jalankan.sh` lulus (exit 0):
 
-- Bank soal: 253 soal setelah tahap 1 (228 di PR awal, 195 sebelum Phase 5.2), 0 masalah, 0 duplikat. Ukuran tryout tetap: skd-1 30/35/45, kilat-1 10/10/10, twk-1 20. Ambang batas tetap.
+- Bank soal: 268 soal setelah tahap 2 (253 setelah tahap 1, 228 di PR awal, 195 sebelum Phase 5.2), 0 masalah, 0 duplikat. Ukuran tryout tetap: skd-1 30/35/45, kilat-1 10/10/10, twk-1 20. Ambang batas tetap.
 - E2E tamu, tryout, penilaian, layar: semua lulus, tanpa perubahan.
 - Akun dan sinkron (Firebase tiruan): semua lulus, tanpa perubahan.
 - Aksesibilitas (temuan QA Phase 4): semua lulus.
-- **Baru**, `tests/kurikulum.js` (34 uji): progres lama tetap terbaca, id set lama tetap, semua soal punya kategori, semua kompetensi resmi terwakili, data figural valid, rubrik eksplisit lolos untuk semua 91 soal TKP dan tidak dinormalisasi, tidak ada lagi skor kembar, setiap tema TKP punya minimal 6 soal, format tryout lengkap 110/100, label simulasi singkat, figural tampil dengan deskripsi, tanpa gulir samping di 360 px, jawaban figural dinilai, rubrik per opsi tampil, tabel tampil, peta kurikulum (11 tema TIU, 8 tema TWK, filter kompetensi, tanpa duplikasi), submateri Bahasa, dan tidak ada error JavaScript.
+- **Baru**, `tests/kurikulum.js` (37 uji): progres lama tetap terbaca, id set lama tetap, semua soal punya kategori, semua kompetensi resmi terwakili, data figural valid, rubrik eksplisit lolos untuk semua 91 soal TKP dan tidak dinormalisasi, tidak ada lagi skor kembar, setiap tema TKP punya minimal 6 soal, verbal analitis dan tiap tipe figural punya minimal 6 soal, format tryout lengkap 110/100, label simulasi singkat, figural tampil dengan deskripsi, tanpa gulir samping di 360 px, jawaban figural dinilai, rubrik per opsi tampil, tabel tampil, peta kurikulum (11 tema TIU, 8 tema TWK, filter kompetensi, tanpa duplikasi), submateri Bahasa, dan tidak ada error JavaScript.
 
 ## 9. File yang diubah
 
