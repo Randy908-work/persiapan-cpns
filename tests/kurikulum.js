@@ -17,7 +17,7 @@ const T=await p.evaluate(()=>{const T=window.__T,out={};
  out.komp={};for(const k of ['twk','tiu','tkp']){const valid=T.KUR.komp[k].map(c=>c[0]);out.komp[k]=valid.filter(c=>c!=='pendukung'&&!T.SETS[k].some(s=>s.qs.some(q=>T.tagOf(k,q,s.id).komp===c))&&!T.TRYOUTS.some(t=>t.items.some(it=>it.sub===k&&T.tagOf(k,it.q,t.id).komp===c)))}
  out.mod=[];for(const k in T.KUR.tema)T.KUR.tema[k].forEach(t=>t.mod.forEach(m=>{if(!T.SUB[k].sections.some(s=>s.id===m))out.mod.push(m)}));
  out.figErr=T.FIG_ERR.slice();
- out.valBaru=T.VAL_TKP.baru.filter(x=>!x.ok).map(x=>x.where+': '+x.iss.join(','));out.nBaru=T.VAL_TKP.baru.length;out.nLama=T.VAL_TKP.lama.length;out.tkpTema={};T.SETS.tkp.forEach(st=>st.qs.forEach(q=>{const g=T.tagOf('tkp',q,st.id).tema;out.tkpTema[g]=(out.tkpTema[g]||0)+1}));out.lamaKembar=T.VAL_TKP.lama.filter(x=>!x.ok).length;
+ out.valBaru=T.VAL_TKP.baru.filter(x=>!x.ok).map(x=>x.where+': '+x.iss.join(','));out.nBaru=T.VAL_TKP.baru.length;out.nLama=T.VAL_TKP.lama.length;out.nTKP=T.SETS.tkp.reduce((n,st)=>n+st.qs.length,0)+T.TRYOUTS.reduce((n,t)=>n+t.items.filter(it=>it.sub==='tkp').length,0);out.tkpTema={};T.SETS.tkp.forEach(st=>st.qs.forEach(q=>{const g=T.tagOf('tkp',q,st.id).tema;out.tkpTema[g]=(out.tkpTema[g]||0)+1}));out.lamaKembar=T.VAL_TKP.lama.filter(x=>!x.ok).length;
  const rub=T.SETS.tkp.find(s=>s.id==='tkp-rubrik-1');out.rubRaw=rub.qs.map(q=>q.sc.join(''));
  out.skd=T.TRYOUTS.find(t=>t.id==='skd-1');out.skd={n:out.skd.n,min:out.skd.min,parts:out.skd.parts.map(p=>p.sub+p.qs.length).join('/'),desc:out.skd.desc};
  out.short=T.TRYOUTS.filter(t=>t.id!=='skd-1').map(t=>t.desc);
@@ -34,7 +34,7 @@ ok('K3 empat tingkat kesulitan dipakai',JSON.stringify(T.lv)===JSON.stringify(['
 ok('K14 verbal analitis punya minimal 6 soal latihan',await p.evaluate(()=>{const T=window.__T;return T.SETS.tiu.flatMap(s=>s.qs.filter(q=>T.tagOf('tiu',q,s.id).komp==='v-analitis')).length>=6}));
 ok('K14 figural serial, analogi, dan matriks masing-masing punya minimal 6 soal latihan',await p.evaluate(()=>{const T=window.__T,n={};T.SETS.tiu.forEach(s=>s.qs.forEach(q=>{const c=T.tagOf('tiu',q,s.id).komp;n[c]=(n[c]||0)+1}));return ['f-serial','f-analogi','f-matriks'].every(c=>n[c]>=6)}));
 ok('K4 data figural valid (tanpa elemen ditolak)',!T.figErr.length,T.figErr.join('; '));
-ok('K5 semua soal TKP punya rubrik eksplisit yang lolos validasi (60 lama + 31 baru)',T.nBaru===91&&T.nLama===0&&!T.valBaru.length,T.valBaru.join('; '));
+ok('K5 semua soal TKP punya rubrik eksplisit yang lolos validasi (60 lama + 31 baru)',T.nBaru===T.nTKP&&T.nBaru===91&&T.nLama===0&&!T.valBaru.length,T.nBaru+'/'+T.nTKP+' '+T.valBaru.join('; '));
 ok('K5 skor rubrik baru tidak dinormalisasi (sama dengan yang ditulis)',T.rubRaw.join(',')==='31254,15324,52134,21453,12435,23514',T.rubRaw.join(','));
 ok('K5 tidak ada lagi soal TKP dengan skor kembar',T.lamaKembar===0,String(T.lamaKembar));
 ok('K5 setiap tema TKP punya minimal 6 soal latihan',Object.keys(T.tkpTema).length===6&&Object.values(T.tkpTema).every(n=>n>=6),JSON.stringify(T.tkpTema));
