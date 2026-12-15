@@ -1744,6 +1744,77 @@ T("radikal","hots","Seorang tokoh masyarakat yang Anda hormati mulai menyampaika
 }
 /* siapkan semua soal figural (validasi + deskripsi opsi) */
 for(const k in SETS)SETS[k].forEach(s=>s.qs.forEach((q,i)=>prepFig(q,s.id+" #"+(i+1))));
+
+/* TIU tahap 2: figural tambahan (serial, analogi, matriks) dan verbal analitis. Soal orisinal. */
+{
+const E=(sh,fl,o)=>Object.assign({sh,fl},o||{});
+const POS={TL:[28,28],TR:[72,28],BL:[28,72],BR:[72,72],C:[50,50]};
+const many=(sh,n)=>{const P={1:[[50,50]],2:[[28,50],[72,50]],3:[[50,27],[27,72],[73,72]],4:[[28,28],[72,28],[28,72],[72,72]]}[n];return {el:P.map(([x,y])=>E(sh,"none",{s:.3,x,y}))}};
+const dq=(d,q)=>({fr:true,el:[E("square","none",{s:.3,x:POS[q][0],y:POS[q][1]}),E("circle","solid",{s:.14,x:POS[d][0],y:POS[d][1]})]});
+const QM="Perhatikan matriks 3 × 3 berikut. Gambar yang tepat untuk mengisi kotak bertanda tanya adalah ...",
+      QS="Perhatikan deret gambar berikut dari kiri ke kanan. Gambar berikutnya adalah ...",
+      QA="Gambar 1 berhubungan dengan gambar 2. Gambar yang berhubungan dengan gambar 3 dengan cara yang sama adalah ...";
+const S9="Soal orisinal. Tema Figural 9 Kotak (struktur Al Faiz 2026) · kompetensi figural penalaran matriks (KepmenPANRB 674/2026)",SF="Soal orisinal. Tema Figural (struktur Al Faiz 2026)";
+const hs=r=>E("square","half",{r});
+const rows=["circle","square","triangle"],cnt=[[1,2,3],[2,1,3],[1,3,4]];
+const uni=[["circle","cross"],["square","circle"],["diamond","star"]];
+const pair=(a,b)=>({el:[E(a,"none"),E(b,"solid",{s:.3})]});
+SETS.tiu.push({id:"tiu-figural-2",title:"TIU Figural · Set 2",desc:"9 soal gambar: matriks 3×3, serial, analogi",qs:[
+{t:"Figural 9 kotak",tm:"figural9",kp:"f-matriks",lv:"menengah",jn:"Figural",q:QM,
+ fig:{tp:"matriks",cells:[0,1,2].flatMap(r=>[0,1,2].map(c=>r===2&&c===2?null:hs(90*((r+c)%4))))},
+ fo:[hs(90),hs(0),hs(180),hs(270),E("square","solid")],k:1,
+ e:"Bagian hitam berputar 90° searah jarum jam setiap bergeser satu kotak, baik ke kanan maupun ke bawah. Karena itu, kotak pada garis diagonal yang sama punya arah yang sama. Kotak terakhir sudah bergeser empat langkah dari kotak pertama (2 ke kanan + 2 ke bawah = 360°), jadi arahnya kembali seperti kotak kiri atas: bagian hitam di kiri (B).",s:S9},
+{t:"Figural 9 kotak",tm:"figural9",kp:"f-matriks",lv:"hots",jn:"Figural",q:QM,
+ fig:{tp:"matriks",cells:[0,1,2].flatMap(r=>[0,1,2].map(c=>r===2&&c===2?null:many(rows[r],cnt[r][c])))},
+ fo:[many("triangle",3),many("square",4),many("triangle",2),many("circle",4),many("triangle",4)],k:4,
+ e:"Bentuk ditentukan baris (lingkaran, persegi, segitiga). Jumlah bentuk di kolom ketiga adalah jumlah kolom pertama ditambah kolom kedua: 1 + 2 = 3, 2 + 1 = 3, sehingga baris ketiga 1 + 3 = 4. Jawabannya 4 segitiga (E). Pilihan A tergoda pola 1, 2, 3 yang hanya berlaku di baris pertama.",s:S9},
+{t:"Figural 9 kotak",tm:"figural9",kp:"f-matriks",lv:"menengah",jn:"Figural",q:QM,
+ fig:{tp:"matriks",cells:uni.flatMap(([a,b],r)=>[{el:[E(a,"none")]},{el:[E(b,"solid",{s:.3})]},r===2?null:pair(a,b)])},
+ fo:[{el:[E("diamond","none")]},pair("diamond","cross"),pair("diamond","star"),{el:[E("star","solid",{s:.3})]},pair("square","star")],k:2,
+ e:"Kolom ketiga adalah gabungan kolom pertama (bentuk besar putih) dan kolom kedua (bentuk kecil hitam). Baris ketiga: belah ketupat besar ditambah bintang kecil hitam (C). Pilihan B memakai bentuk kecil dari baris pertama.",s:S9},
+{t:"Figural serial",tm:"figural",kp:"f-serial",lv:"dasar",jn:"Figural",q:QS,
+ fig:{tp:"serial",cells:[0,45,90,135].map(r=>E("arrow","none",{r,s:.8})).concat([null])},
+ fo:[E("arrow","none",{r:225,s:.8}),E("arrow","none",{r:180,s:.8}),E("arrow","none",{r:90,s:.8}),E("arrow","none",{r:135,s:.8}),E("arrow","none",{r:0,s:.8})],k:1,
+ e:"Panah berputar 45° searah jarum jam setiap langkah: kanan, kanan bawah, bawah, kiri bawah. Langkah berikutnya menunjuk ke kiri (B).",s:SF},
+{t:"Figural serial",tm:"figural",kp:"f-serial",lv:"sulit",jn:"Figural",q:QS,
+ fig:{tp:"serial",cells:[["circle","none"],["square","none"],["triangle","solid"],["circle","none"],["square","none"]].map(([sh,fl])=>E(sh,fl,{s:.85})).concat([null])},
+ fo:[E("triangle","none",{s:.85}),E("circle","solid",{s:.85}),E("triangle","solid",{s:.85}),E("square","solid",{s:.85}),E("triangle","half",{s:.85})],k:2,
+ e:"Pola berulang setiap tiga gambar: lingkaran putih, persegi putih, segitiga hitam. Gambar keenam mengulang gambar ketiga, yaitu segitiga hitam (C). Cari panjang siklusnya lebih dulu sebelum menebak perubahan per langkah.",s:SF},
+{t:"Figural serial",tm:"figural",kp:"f-serial",lv:"hots",jn:"Figural",q:QS,
+ fig:{tp:"serial",cells:[dq("TL","BR"),dq("TR","TR"),dq("BR","TL"),dq("BL","BL"),null]},
+ fo:[dq("TR","TR"),dq("TL","TL"),dq("BR","TL"),dq("TL","BR"),dq("BL","BR")],k:3,
+ e:"Ada dua unsur yang bergerak berlawanan arah. Titik hitam bergerak searah jarum jam (kiri atas, kanan atas, kanan bawah, kiri bawah). Persegi kecil bergerak berlawanan arah jarum jam (kanan bawah, kanan atas, kiri atas, kiri bawah). Langkah berikutnya: titik kembali ke kiri atas, persegi kembali ke kanan bawah (D).",s:SF},
+{t:"Figural analogi",tm:"figural",kp:"f-analogi",lv:"menengah",jn:"Figural",q:QA,
+ fig:{tp:"analogi",cells:[E("circle","none"),E("circle","solid",{s:.4}),E("hexagon","solid"),null]},
+ fo:[E("hexagon","solid",{s:.4}),E("hexagon","none"),E("pentagon","none",{s:.4}),E("hexagon","none",{s:.4}),E("hexagon","half")],k:3,
+ e:"Dua perubahan: ukuran mengecil dan warna dibalik (putih menjadi hitam). Segi enam besar hitam menjadi segi enam kecil putih (D). Pilihan A hanya mengecilkan, B hanya membalik warna.",s:SF},
+{t:"Figural analogi",tm:"figural",kp:"f-analogi",lv:"sulit",jn:"Figural",q:QA,
+ fig:{tp:"analogi",cells:[E("arrow","none",{s:.45,x:25,y:50}),E("arrow","none",{r:180,s:.45,x:75,y:50}),E("triangle","none",{s:.45,x:50,y:25}),null]},
+ fo:[E("triangle","none",{r:180,s:.45,x:50,y:75}),E("triangle","none",{s:.45,x:50,y:75}),E("triangle","none",{r:180,s:.45,x:50,y:25}),E("triangle","none",{r:180,s:.45,x:50,y:50}),E("triangle","none",{r:180,s:.45,x:25,y:50})],k:0,
+ e:"Gambar pindah ke sisi seberang dan arahnya berbalik 180°: panah di kiri yang menunjuk ke kanan menjadi panah di kanan yang menunjuk ke kiri. Segitiga di atas yang berujung ke atas menjadi segitiga di bawah yang berujung ke bawah (A).",s:SF},
+{t:"Figural analogi",tm:"figural",kp:"f-analogi",lv:"sulit",jn:"Figural",q:QA,
+ fig:{tp:"analogi",cells:[E("triangle","none"),E("square","solid"),E("pentagon","solid"),null]},
+ fo:[E("hexagon","solid"),E("pentagon","none"),E("hexagon","none"),E("square","none"),E("star","none")],k:2,
+ e:"Jumlah sisi bertambah satu (3 menjadi 4) dan warnanya dibalik (putih menjadi hitam). Segi lima hitam menjadi segi enam putih (C).",s:SF}
+]});
+
+const SA="Soal orisinal. Tema Penalaran Analitis (struktur Al Faiz 2026) · kompetensi verbal analitis (KepmenPANRB 674/2026)";
+SETS.tiu.push({id:"tiu-analitis-1",title:"TIU Verbal Analitis · Set 1",desc:"6 soal: urutan, jadwal, rak, duduk melingkar, syarat",qs:[
+{t:"Penalaran analitis",tm:"analitis",kp:"v-analitis",lv:"dasar",jn:"Verbal",q:"Rina lebih tinggi daripada Sari. Tono lebih pendek daripada Sari. Umar lebih tinggi daripada Rina.\n\nOrang yang paling pendek adalah ...",o:["Rina","Sari","Tono","Umar","Tidak dapat ditentukan"],k:2,
+ e:"Susun dari yang tertinggi: Umar > Rina > Sari > Tono. Yang paling pendek adalah Tono (C). Semua orang terhubung dalam satu rantai, jadi urutannya pasti.",s:SA},
+{t:"Penalaran analitis",tm:"analitis",kp:"v-analitis",lv:"dasar",jn:"Verbal",q:"Lima pegawai (A, B, C, D, E) mengantre di loket.\n• E berada paling depan.\n• C berada paling belakang.\n• D tepat di depan C.\n• A berada di depan B.\n\nPegawai pada urutan ketiga adalah ...",o:["A","B","C","D","E"],k:1,
+ e:"Posisi 1 = E, posisi 5 = C, posisi 4 = D (tepat di depan C). Sisa posisi 2 dan 3 untuk A dan B, dengan A di depan B. Urutannya E, A, B, D, C, jadi urutan ketiga adalah B (B).",s:SA},
+{t:"Penalaran analitis",tm:"analitis",kp:"v-analitis",lv:"menengah",jn:"Verbal",q:"Lima pegawai (P, Q, R, S, T) mendapat jadwal piket Senin sampai Jumat, satu orang per hari.\n• Q piket hari Rabu.\n• R piket sehari setelah P.\n• S tidak piket pada hari Senin maupun Jumat.\n• T piket sebelum Q.\n\nPegawai yang piket hari Selasa adalah ...",o:["P","Q","R","S","T"],k:3,
+ e:"T harus Senin atau Selasa. Pasangan P–R berurutan hanya muat di Senin–Selasa atau Kamis–Jumat. Bila P–R di Senin–Selasa, T tidak punya tempat, jadi P = Kamis dan R = Jumat. S tidak boleh Senin atau Jumat, maka S = Selasa dan T = Senin. Jawabannya S (D).",s:SA},
+{t:"Penalaran analitis",tm:"analitis",kp:"v-analitis",lv:"menengah",jn:"Verbal",q:"Dari lima calon (P, Q, R, S, T) akan dipilih tepat tiga orang untuk tim.\n• Jika P dipilih, Q juga dipilih.\n• R dan S tidak boleh dipilih bersama.\n• T pasti dipilih.\n\nJika R dipilih, susunan tim yang mungkin adalah ...",o:["P, R, dan T","Q, R, dan T","R, S, dan T","P, Q, dan R","Q, R, dan S"],k:1,
+ e:"T pasti masuk dan R dipilih, jadi tinggal satu tempat. S tidak boleh (bersama R). P tidak boleh, karena P mewajibkan Q sehingga tim menjadi empat orang. Tempat terakhir untuk Q: Q, R, dan T (B). Pilihan D dan E tidak memuat T.",s:SA},
+{t:"Penalaran analitis",tm:"analitis",kp:"v-analitis",lv:"sulit",jn:"Verbal",q:"Enam berkas (K, L, M, N, O, P) disimpan di rak bertingkat 1 (paling bawah) sampai 6 (paling atas), satu berkas per tingkat.\n• O di tingkat 6 dan P di tingkat 1.\n• K berada di bawah L.\n• M berada tepat di atas N.\n\nPernyataan yang pasti benar adalah ...",o:["K berada di tingkat 2","L berada di tingkat 5","N tidak berada di tingkat 5","K berada di bawah N","M berada tepat di bawah O"],k:2,
+ e:"Tingkat 2–5 diisi K, L, M, N. Pasangan N–M (M tepat di atas N) bisa di 2–3, 3–4, atau 4–5, dan sisanya untuk K di bawah L. Ada tiga susunan: (N2, M3, K4, L5), (K2, N3, M4, L5), (K2, L3, N4, M5). N tidak pernah di tingkat 5 karena harus ada M tepat di atasnya, jadi C pasti benar. A, B, D, dan E hanya benar pada sebagian susunan (mungkin benar, bukan pasti benar).",s:SA},
+{t:"Penalaran analitis",tm:"analitis",kp:"v-analitis",lv:"hots",jn:"Verbal",q:"Enam orang (A, B, C, D, E, F) duduk mengelilingi meja bundar dengan jarak sama.\n• A duduk berhadapan dengan D.\n• B duduk bersebelahan dengan A.\n• F duduk bersebelahan dengan B.\n• E tidak duduk bersebelahan dengan A.\n\nOrang yang duduk berhadapan dengan B adalah ...",o:["A","C","D","E","F"],k:3,
+ e:"Beri nomor kursi 1–6 berurutan: A = 1, D = 4. B di sebelah A, misalnya kursi 2 (kursi 6 hanya bayangan cermin dan hasilnya sama). F di sebelah B dan kursi 1 sudah terisi, jadi F = 3. E tidak di sebelah A (bukan kursi 6), jadi E = 5 dan C = 6. Berhadapan dengan B (kursi 2) adalah kursi 5, yaitu E (D).",s:SA}
+]});
+for(const id of ["tiu-figural-2","tiu-analitis-1"])SETS.tiu.find(s=>s.id===id).qs.forEach((q,i)=>prepFig(q,id+" #"+(i+1)));
+}
 }
 
 /* ============ MATERI BARU PHASE 5.2 ============

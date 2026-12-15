@@ -49,9 +49,9 @@ Sebelas modul yang diminta (Pancasila, Pembukaan dan pasal UUD 1945, lembaga neg
 | 5 | Silogisme | Verbal · silogisme | tiu-silogisme | 1 | 6 |
 | 6 | Pola Bilangan | Numerik · deret angka | tiu-deret | 2 | 6 |
 | 7 | Perbandingan Senilai dan Tak Senilai | Numerik · soal cerita, berhitung | tiu-perbandingan | 3 | 9 |
-| 8 | Figural 9 Kotak | Figural · penalaran matriks | **tiu-figural9** | 4 | 0 |
-| 9 | Figural | Figural · serial, analogi (+ klasifikasi pendukung) | tiu-figural | 8 | 0 |
-| 10 | Penalaran Analitis | Verbal · analitis, penalaran induktif | tiu-analitis | 1 | 10 |
+| 8 | Figural 9 Kotak | Figural · penalaran matriks | **tiu-figural9** | 7 | 0 |
+| 9 | Figural | Figural · serial, analogi (+ klasifikasi pendukung) | tiu-figural | 14 | 0 |
+| 10 | Penalaran Analitis | Verbal · analitis, penalaran induktif | tiu-analitis | 7 | 10 |
 | 11 | Tabel | Numerik · soal cerita, berhitung | tiu-tabel | 1 | 0 |
 
 Buku tidak punya tema penalaran induktif tersendiri. Soal induktif ditempatkan di tema Penalaran Analitis. Modul lama dipertahankan. Satu-satunya modul baru di TIU adalah Figural 9 Kotak, yang dipisah dari bab Figural.
@@ -80,7 +80,6 @@ Kriterianya: setiap tema punya materi, contoh soal, latihan mandiri, pembahasan,
 
 - **Contoh soal di dalam bab** baru ada di 4 bab baru (gagasan utama, kalimat efektif, ejaan, figural 9 kotak). Bab lama berisi ringkasan teori tanpa contoh terurai. Peta kurikulum menandainya "– Contoh soal".
 - **Analogi Kata dan Pola Kalimat**: belum punya latihan. Keduanya latihan pendukung, jadi prioritasnya rendah.
-- **Verbal analitis**: belum punya soal latihan (10 soal hanya di tryout).
 - **Tabel**: baru 1 soal latihan.
 - **Pilar NKRI**: baru 1 soal latihan.
 - **Figural di tryout**: Tryout SKD 1 belum memuat soal figural. 35 soal TIU-nya verbal dan numerik.
@@ -90,8 +89,8 @@ Kriterianya: setiap tema punya materi, contoh soal, latihan mandiri, pembahasan,
 Urutan prioritas, dengan target awal per kompetensi:
 
 1. ~~**TKP**: target 6 soal latihan per tema~~ Selesai di tahap 1 (25 soal baru di `tkp-rubrik-2`/`tkp-rubrik-3`; 91 soal TKP kini punya rubrik eksplisit).
-2. **TIU verbal analitis**: 6 soal (susunan duduk, jadwal, urutan).
-3. **TIU figural**: 3 soal lagi per tipe (serial, analogi, matriks), lalu paket figural untuk Tryout SKD 2.
+2. ~~**TIU verbal analitis**: 6 soal~~ Selesai di tahap 2 (`tiu-analitis-1`: urutan tinggi, antrean, jadwal piket, pemilihan tim, rak buku, meja bundar).
+3. ~~**TIU figural**: 3 soal lagi per tipe~~ Selesai di tahap 2 (`tiu-figural-2`: 3 matriks, 3 serial, 3 analogi). Paket figural untuk Tryout SKD 2 masuk tahap 3.
 4. **TIU tabel dan soal cerita**: 5 soal.
 5. **TWK Pilar NKRI dan Pancasila**: masing-masing 4 soal kasus.
 6. **Contoh soal terurai** di setiap bab lama: satu contoh per bab.
@@ -142,6 +141,7 @@ Aturan validasi `cekRubrik`: 5 opsi, setiap skor bilangan bulat 1–5, tepat sat
 | Soal TKP lama yang dulu memakai skor kembar | 39 | Ditulis ulang (PR lanjutan, keputusan Randy 15-12-2026): skor 1–5 berbeda, alasan per opsi, dan kompetensi yang diukur. Opsi skor 5 tidak berubah. 45/45 rubrik eksplisit lolos. |
 | Soal TKP lama lain (skor sudah 1–5 berbeda) | 21 | Alasan per opsi dan kompetensi ditambahkan (tahap 1); skor tidak diubah. |
 | Set baru `tkp-rubrik-2` dan `tkp-rubrik-3` (tahap 1) | 25 | Ditulis dengan rubrik eksplisit sejak awal. Setiap tema TKP kini punya 6 soal latihan. |
+| Set baru `tiu-figural-2` dan `tiu-analitis-1` (tahap 2) | 15 | Figural memakai renderer SVG yang sama (tanpa SVG mentah). Setiap tipe figural (serial, analogi, matriks) dan verbal analitis kini punya minimal 6 soal latihan. Uji K14. |
 
 Perapian skor otomatis lama sudah **dicabut**. Kini skor setiap soal TKP dipakai persis seperti ditulis penyusun. Nilai di riwayat tryout tetap seperti tersimpan, karena riwayat menyimpan angka totalnya. Bila hasil tryout lama dibuka ulang, rincian per soal dihitung dengan rubrik baru, jadi bisa sedikit berbeda dari total yang tercatat.
 
