@@ -89,7 +89,7 @@ Kriterianya: setiap tema punya materi, contoh soal, latihan mandiri, pembahasan,
 
 Urutan prioritas, dengan target awal per kompetensi:
 
-1. **TKP**: 4 soal lagi per tema (target 6 per tema, total 24), dengan rubrik eksplisit seperti `tkp-rubrik-1`.
+1. ~~**TKP**: target 6 soal latihan per tema~~ Selesai di tahap 1 (25 soal baru di `tkp-rubrik-2`/`tkp-rubrik-3`; 91 soal TKP kini punya rubrik eksplisit).
 2. **TIU verbal analitis**: 6 soal (susunan duduk, jadwal, urutan).
 3. **TIU figural**: 3 soal lagi per tipe (serial, analogi, matriks), lalu paket figural untuk Tryout SKD 2.
 4. **TIU tabel dan soal cerita**: 5 soal.
@@ -140,7 +140,8 @@ Aturan validasi `cekRubrik`: 5 opsi, setiap skor bilangan bulat 1–5, tepat sat
 | --- | --- | --- |
 | Rubrik eksplisit baru (`tkp-rubrik-1`) | 6 | 6 lolos. Skor tersimpan persis seperti ditulis. |
 | Soal TKP lama yang dulu memakai skor kembar | 39 | Ditulis ulang (PR lanjutan, keputusan Randy 15-12-2026): skor 1–5 berbeda, alasan per opsi, dan kompetensi yang diukur. Opsi skor 5 tidak berubah. 45/45 rubrik eksplisit lolos. |
-| Soal TKP lama lain (skor sudah 1–5 berbeda) | 21 | Lolos validasi skor, tetapi belum punya alasan per opsi. Masuk daftar kerja berikutnya. |
+| Soal TKP lama lain (skor sudah 1–5 berbeda) | 21 | Alasan per opsi dan kompetensi ditambahkan (tahap 1); skor tidak diubah. |
+| Set baru `tkp-rubrik-2` dan `tkp-rubrik-3` (tahap 1) | 25 | Ditulis dengan rubrik eksplisit sejak awal. Setiap tema TKP kini punya 6 soal latihan. |
 
 Perapian skor otomatis lama sudah **dicabut**. Kini skor setiap soal TKP dipakai persis seperti ditulis penyusun. Nilai di riwayat tryout tetap seperti tersimpan, karena riwayat menyimpan angka totalnya. Bila hasil tryout lama dibuka ulang, rincian per soal dihitung dengan rubrik baru, jadi bisa sedikit berbeda dari total yang tercatat.
 
