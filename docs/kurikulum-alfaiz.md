@@ -82,7 +82,7 @@ Kriterianya: setiap tema punya materi, contoh soal, latihan mandiri, pembahasan,
 - **Analogi Kata dan Pola Kalimat**: belum punya latihan. Keduanya latihan pendukung, jadi prioritasnya rendah.
 - **Tabel**: baru 1 soal latihan.
 - **Pilar NKRI**: baru 1 soal latihan.
-- **Figural di tryout**: Tryout SKD 1 belum memuat soal figural. 35 soal TIU-nya verbal dan numerik.
+- **Figural di tryout**: Tryout SKD 1 tidak memuat soal figural (35 soal TIU-nya verbal dan numerik). Sejak tahap 3, Tryout SKD 2 memuat 12 soal figural.
 
 ## 4. Soal yang perlu dibuat secara orisinal (tahap berikutnya)
 
@@ -90,11 +90,11 @@ Urutan prioritas, dengan target awal per kompetensi:
 
 1. ~~**TKP**: target 6 soal latihan per tema~~ Selesai di tahap 1 (25 soal baru di `tkp-rubrik-2`/`tkp-rubrik-3`; 91 soal TKP kini punya rubrik eksplisit).
 2. ~~**TIU verbal analitis**: 6 soal~~ Selesai di tahap 2 (`tiu-analitis-1`: urutan tinggi, antrean, jadwal piket, pemilihan tim, rak buku, meja bundar).
-3. ~~**TIU figural**: 3 soal lagi per tipe~~ Selesai di tahap 2 (`tiu-figural-2`: 3 matriks, 3 serial, 3 analogi). Paket figural untuk Tryout SKD 2 masuk tahap 3.
+3. ~~**TIU figural**: 3 soal lagi per tipe~~ Selesai di tahap 2 (`tiu-figural-2`: 3 matriks, 3 serial, 3 analogi). Paket figural masuk Tryout SKD 2 di tahap 3.
 4. **TIU tabel dan soal cerita**: 5 soal.
 5. **TWK Pilar NKRI dan Pancasila**: masing-masing 4 soal kasus.
 6. **Contoh soal terurai** di setiap bab lama: satu contoh per bab.
-7. Tryout SKD 2 (30/35/45, 100 menit) dengan figural. Paket ini dibuat terpisah tanpa mengubah `skd-1`.
+7. ~~Tryout SKD 2 dengan figural~~ Selesai di tahap 3 (`skd-2`, lihat bagian 10).
 
 ## 5. Struktur data baru
 
@@ -128,7 +128,7 @@ KUR.lv = dasar | menengah | sulit | hots
 - **Tipe**: matriks 3×3 (`matriks`), serial (`serial`), analogi (`analogi`, tampil A : B = C : ?), klasifikasi (`klasifikasi`, hanya opsi).
 - **Aksesibilitas**: gambar soal punya `role="img"` dan deskripsi teks yang dibuat otomatis dari data yang sama (misalnya "Matriks 3 kali 3. Baris 1: lingkaran putih besar; ..."). Setiap opsi punya teks tersembunyi untuk pembaca layar. SVG diberi `aria-hidden`.
 - **Responsif**: panel memakai `aspect-ratio` dan lebar relatif. Sudah diuji tanpa gulir samping di 360 px dan 1366 px.
-- **Penilaian**: memakai sistem latihan yang ada (`P.ans`, `setStat`, benar 5). Bila suatu saat soal figural masuk tryout, pengacak opsi tryout ikut mengacak `fo`.
+- **Penilaian**: memakai sistem latihan yang ada (`P.ans`, `setStat`, benar 5). Di tryout, pengacak opsi ikut mengacak `fo` untuk paket yang diacak; `skd-2` tidak mengacak ulang (lihat bagian 10).
 - **Pembahasan** menjelaskan aturan pola dan alasan pilihan pengecoh.
 
 ## 7. Validasi rubrik TKP
@@ -149,11 +149,11 @@ Perapian skor otomatis lama sudah **dicabut**. Kini skor setiap soal TKP dipakai
 
 `bash tests/jalankan.sh` lulus (exit 0):
 
-- Bank soal: 268 soal setelah tahap 2 (253 setelah tahap 1, 228 di PR awal, 195 sebelum Phase 5.2), 0 masalah, 0 duplikat. Ukuran tryout tetap: skd-1 30/35/45, kilat-1 10/10/10, twk-1 20. Ambang batas tetap.
+- Bank soal: 248 soal unik setelah tahap 3 (rujukan `twk-1` dan `skd-2` ke soal yang sama tidak dihitung dua kali dan tidak dianggap duplikat), 0 masalah, 0 duplikat. Ukuran tryout: skd-1 30/35/45 (tetap), skd-2 30/35/45 (baru), kilat-1 10/10/10, twk-1 20. Ambang batas tetap.
 - E2E tamu, tryout, penilaian, layar: semua lulus, tanpa perubahan.
 - Akun dan sinkron (Firebase tiruan): semua lulus, tanpa perubahan.
 - Aksesibilitas (temuan QA Phase 4): semua lulus.
-- **Baru**, `tests/kurikulum.js` (37 uji): progres lama tetap terbaca, id set lama tetap, semua soal punya kategori, semua kompetensi resmi terwakili, data figural valid, rubrik eksplisit lolos untuk semua 91 soal TKP dan tidak dinormalisasi, tidak ada lagi skor kembar, setiap tema TKP punya minimal 6 soal, verbal analitis dan tiap tipe figural punya minimal 6 soal, format tryout lengkap 110/100, label simulasi singkat, figural tampil dengan deskripsi, tanpa gulir samping di 360 px, jawaban figural dinilai, rubrik per opsi tampil, tabel tampil, peta kurikulum (11 tema TIU, 8 tema TWK, filter kompetensi, tanpa duplikasi), submateri Bahasa, dan tidak ada error JavaScript.
+- **Baru**, `tests/kurikulum.js` (45 uji): progres lama tetap terbaca, id set lama tetap, semua soal punya kategori, semua kompetensi resmi terwakili, data figural valid, rubrik eksplisit lolos untuk semua 91 soal TKP dan tidak dinormalisasi, tidak ada lagi skor kembar, setiap tema TKP punya minimal 6 soal, verbal analitis dan tiap tipe figural punya minimal 6 soal, format tryout lengkap 110/100, Tryout SKD 2 (format, 12 figural, semua kompetensi resmi, tanpa soal kembar dengan SKD 1, skor maksimal 550 lulus, figural tampil di layar tryout), label simulasi singkat, figural tampil dengan deskripsi, tanpa gulir samping di 360 px, jawaban figural dinilai, rubrik per opsi tampil, tabel tampil, peta kurikulum (11 tema TIU, 8 tema TWK, filter kompetensi, tanpa duplikasi), submateri Bahasa, dan tidak ada error JavaScript.
 
 ## 9. File yang diubah
 
@@ -168,3 +168,18 @@ Perapian skor otomatis lama sudah **dicabut**. Kini skor setiap soal TKP dipakai
 | `README.md` | Bagian peta kurikulum dan daftar uji. |
 
 Yang **tidak** disentuh: key localStorage (`skd-belajar-v1`, `skd-belajar-tamu`), struktur `P`, Firebase dan aturan Firestore, `scoreTO`/`ambangTO`/`PG`, isi dan id paket tryout, serta riwayat tryout.
+
+## 10. Tahap 3: Tryout SKD 2
+
+- **Id** `skd-2`, ditaruh tepat setelah `skd-1` di daftar tryout. `skd-1`, `kilat-1`, dan `twk-1` tidak berubah (id, isi, urutan soal, durasi).
+- **Format**: TWK 30, TIU 35, TKP 45, 110 soal, 100 menit, ambang 65/80/166 (sama dengan `skd-1`, KepmenPANRB 674/2026).
+- **Komposisi per kompetensi**:
+  - TWK: empat konsensus 8, integritas 6, Bahasa Indonesia 6, nasionalisme 5, bela negara 5.
+  - TIU: verbal 11 (analitis 7, silogisme 2, induktif 2), numerik 12 (berhitung, deret, perbandingan kuantitatif, soal cerita masing-masing 3), figural 12 (matriks, serial, analogi masing-masing 4). Urutannya verbal, numerik, lalu figural.
+  - TKP: pelayanan publik 8, profesionalisme 8, jejaring kerja 8, adaptasi TIK 7, sosial budaya 7, anti radikalisme 7.
+- **Sumber soal**: tidak ada soal baru. Paket ini hanya berisi rujukan (`SKD2_REF`, pasangan set + nomor) ke soal yang sudah ada di set latihan dan Tryout Kilat 1, jadi tidak ada data yang disalin dan tidak ada penambahan soal massal. Tidak ada soal yang sama dengan `skd-1`. Konsekuensinya, sebagian soal mungkin sudah pernah dikerjakan di latihan. Deskripsi paket menyebut hal ini.
+- **Opsi tidak diacak ulang**. Soal yang dirujuk tampil sama seperti di latihan (soal dari Kilat 1 memakai urutan acak Kilat 1).
+- **Urutan `SKD2_REF` tidak boleh diubah**, karena jawaban tryout yang berjalan dan riwayatnya disimpan per nomor soal.
+- `validasiTKP` kini menghitung soal yang dirujuk ulang sekali saja, jadi angka 91 rubrik TKP tetap.
+- Rujukan yang rusak dicatat di `findTO("skd-2").err` dan membuat uji K15 gagal.
+- **Cek ulang tahap 2** (PR 17 merged sebelum sempat di-review CodeRabbit): keenam soal verbal analitis diperiksa dengan pencarian semua kemungkinan susunan. Setiap soal punya tepat satu jawaban, dan jawaban itu sama dengan kuncinya.
