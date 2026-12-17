@@ -91,9 +91,9 @@ Urutan prioritas, dengan target awal per kompetensi:
 1. ~~**TKP**: target 6 soal latihan per tema~~ Selesai di tahap 1 (25 soal baru di `tkp-rubrik-2`/`tkp-rubrik-3`; 91 soal TKP kini punya rubrik eksplisit).
 2. ~~**TIU verbal analitis**: 6 soal~~ Selesai di tahap 2 (`tiu-analitis-1`: urutan tinggi, antrean, jadwal piket, pemilihan tim, rak buku, meja bundar).
 3. ~~**TIU figural**: 3 soal lagi per tipe~~ Selesai di tahap 2 (`tiu-figural-2`: 3 matriks, 3 serial, 3 analogi). Paket figural masuk Tryout SKD 2 di tahap 3.
-4. **TIU tabel dan soal cerita**: 5 soal.
-5. **TWK Pilar NKRI dan Pancasila**: masing-masing 4 soal kasus.
-6. **Contoh soal terurai** di setiap bab lama: satu contoh per bab.
+4. ~~**TIU tabel dan soal cerita**: 5 soal.~~ Selesai di tahap dua sumber (`tiu-numerik-2`, 4 soal tabel + 10 numerik lain).
+5. ~~**TWK Pilar NKRI dan Pancasila**: masing-masing 4 soal kasus.~~ Selesai sebagian di tahap dua sumber (`twk-kompetensi-1`: 3 Pilar NKRI/Bhinneka + 1 Pancasila; konsensus kini 13 soal).
+6. ~~**Contoh soal terurai** di setiap bab lama.~~ Selesai di tahap dua sumber: 32 modul, masing-masing punya contoh terurai. Lihat `docs/curriculum/laporan-dua-sumber.md`.
 7. ~~Tryout SKD 2 dengan figural~~ Selesai di tahap 3 (`skd-2`, lihat bagian 10).
 
 ## 5. Struktur data baru
