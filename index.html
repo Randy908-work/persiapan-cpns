@@ -2460,9 +2460,9 @@ SETS.tiu.push({id:"tiu-verbal-2",title:"TIU Verbal · Set 2",desc:"10 soal: silo
  e:"Diketahui: p → q (hujan → tergenang), dan ~q (tidak tergenang).\nKonsep: modus tollens: p → q, ~q ⇒ ~p.\nLangkah: tidak tergenang berarti hujan tidak turun.\nOpsi lain: A bertentangan; C menambah sebab yang tidak ada di premis; D bertentangan dengan kesimpulan pasti; E kesimpulan pasti tersedia.",
  s:RS+"Verbal silogisme · modus tollens (The Master hlm. 96–97: penalaran tidak langsung)"},
 {id:"tiu-verbal-2-02",t:"Silogisme",tm:"silogisme",kp:"v-silogisme",lv:"menengah",kg:"C3",jn:"Verbal",
- q:"Semua pegawai yang lulus uji kompetensi mendapat tunjangan.\nSemua penerima tunjangan wajib menyerahkan laporan kinerja.\nDina tidak menyerahkan laporan kinerja.\n\nKesimpulan yang tepat adalah ...",
+ q:"Semua pegawai yang lulus uji kompetensi mendapat tunjangan.\nSemua penerima tunjangan menyerahkan laporan kinerja.\nDina tidak menyerahkan laporan kinerja.\n\nKesimpulan yang tepat adalah ...",
  o:["Dina lulus uji kompetensi","Dina mendapat tunjangan","Dina tidak mendapat tunjangan dan tidak lulus uji kompetensi","Dina mungkin mendapat tunjangan","Semua pegawai yang tidak lulus uji kompetensi tidak menyerahkan laporan"],k:2,
- e:"Diketahui: L → T, T → W, dan ~W.\nKonsep: silogisme berantai L → W; lalu modus tollens.\nLangkah: (1) T → W dan ~W ⇒ ~T (Dina tidak mendapat tunjangan). (2) L → T dan ~T ⇒ ~L (Dina tidak lulus).\nOpsi lain: A dan B bertentangan; D bertentangan dengan ~T yang pasti; E membalik arah implikasi (invers), tidak sah.",
+ e:"Diketahui: L → T, T → W (penerima tunjangan menyerahkan laporan), dan ~W (Dina tidak menyerahkan).\nKonsep: silogisme berantai L → W; lalu modus tollens.\nLangkah: (1) T → W dan ~W ⇒ ~T (Dina tidak mendapat tunjangan). (2) L → T dan ~T ⇒ ~L (Dina tidak lulus).\nOpsi lain: A dan B bertentangan; D bertentangan dengan ~T yang pasti; E membalik arah implikasi (invers), tidak sah.",
  s:RS+"Verbal silogisme · silogisme berantai + modus tollens"},
 {id:"tiu-verbal-2-03",t:"Silogisme",tm:"silogisme",kp:"v-silogisme",lv:"sulit",kg:"C4",jn:"Verbal",
  q:"Tidak ada aplikasi tanpa uji keamanan yang boleh dipakai di kantor.\nSebagian aplikasi buatan vendor X tidak melalui uji keamanan.\n\nKesimpulan yang tepat adalah ...",
@@ -2682,7 +2682,7 @@ function tryoutList(){
 }
 
 function toPage(id){
-  const T=findTO(id),st=P.to[id],jl=jalurOf(CFG.jalur),A=ambangTO(T,jl),full=fullTO(T),nt=full&&!!CFG.netra;
+  const T=findTO(id),st=P.to[id],full=fullTO(T),nt=full&&!!CFG.netra,jl=nt?"afirmasi":jalurOf(CFG.jalur),A=ambangTO(T,jl);
   if(st&&!st.end){if(left(T,st)<=0)return finishTO(id,true);return runTO(id)}
   if(st&&st.end)return toResult(id);
   setNav("tryout");
@@ -2694,7 +2694,7 @@ function toPage(id){
   <p class="mut" style="margin:8px 0 0">${esc(PG.jalur[jl].ket)} · ${esc(PG.dasar)}</p></div>
   ${full?`<div class="card"><span class="ctitle">Durasi</span>
   <div class="chips" style="margin-top:8px"><button class="ch" data-nt="0" aria-pressed="${!nt}">Umum · ${PG.durasi.umum} menit</button><button class="ch" data-nt="1" aria-pressed="${nt}">Disabilitas sensorik netra · ${PG.durasi.netra} menit</button></div>
-  <p class="mut" style="margin:8px 0 0">${esc(PG.durasi.ketNetra)}.${nt?" Ambang batas otomatis memakai jalur Disabilitas (Lampiran II).":""}</p></div>`:""}
+  <p class="mut" style="margin:8px 0 0">${esc(PG.durasi.ketNetra)}.${nt?" Ambang batas otomatis memakai jalur Disabilitas (Lampiran II).":""} Pilihan durasi disimpan di Pengaturan (ikut sinkron bila login) sampai Anda mengubahnya; ini hanya simulasi latihan, bukan data status disabilitas.</p></div>`:""}
   <div class="card"><span class="ctitle">Susunan soal dan ambang</span><div class="rows">${T.parts.map(p=>{const m=A.sub[p.sub];return `<div class="r c-${p.sub}"><span>${p.sub.toUpperCase()} · ${p.qs.length} soal</span><div class="bar"><i style="width:${m==null?0:Math.round(m/T.max[p.sub]*100)}%"></i></div><span>${m==null?"–":"≥"+m}</span></div>`}).join("")}</div>
   ${A.total!=null?`<p style="margin:8px 0 0"><b>Total SKD ≥${A.total}</b> dari ${Object.values(T.max).reduce((a,b)=>a+b,0)}</p>`:""}
   <p class="mut" style="margin:8px 0 0">Bar menunjukkan ambang dibanding nilai maksimum.${A.full?"":" Paket ini lebih pendek dari SKD asli, jadi ambang disetarakan proporsional (perkiraan)."}</p></div>
@@ -3694,7 +3694,7 @@ function kurikulum(k){
   <p class="mut">Soal latihan buatan sendiri. Tema mengikuti struktur buku sebagai referensi belajar; soal tidak disalin dari buku dan bukan soal asli BKN.</p>
   </main>`);
   document.querySelectorAll("[data-kv]").forEach(b=>b.onclick=()=>{KV=b.dataset.kv;kurikulum(k)});
-  if(KOPEN){const d=$("kg-"+KOPEN);KOPEN=null;if(d){d.open=true;setTimeout(()=>d.scrollIntoView({block:"start"}),0);focusEl(d.querySelector("summary"))}}
+  if(KOPEN){const d=$("kg-"+KOPEN);KOPEN=null;if(d){d.open=true;setTimeout(()=>{d.scrollIntoView({block:"start"});focusEl(d.querySelector("summary"))},0)}}
   document.querySelectorAll("[data-qref]").forEach(b=>b.onclick=()=>{const [s,i]=b.dataset.qref.split("|");P.pos[s]=+i;save();go("#soal-"+s)});
 }
 

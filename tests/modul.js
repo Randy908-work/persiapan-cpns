@@ -83,29 +83,38 @@ const expM=[fmt(0.375*16+0.4/0.08-0.125*48),xy(0.75*(2/3)*120,0.25*240-0.2*50),S
  best([['Toko A',50,80],['Toko B',200,260],['Toko C',150,120],['Toko D',120,168],['Toko E',140,140]],r=>(r[2]-r[1])/r[1]),(49*51).toLocaleString('de-DE'),sus.length===1?sus[0][4]:'ambigu'];
 const badM=V.m.map((v,i)=>v===expM[i]?null:i+': '+v+'≠'+expM[i]).filter(Boolean);
 ok('M5 kunci contoh numerik dan analitis di modul cocok dengan hitung ulang (analitis: tepat satu susunan)',!badM.length,badM.join('; '));
-// silogisme: cek dengan model himpunan kecil (semua kemungkinan keanggotaan 3 himpunan pada 3 individu)
-{
- // premis: Semua P ⊂ S; ada S∩B. Kesimpulan B∩P pasti? harus TIDAK pasti, dan mungkin.
- let pasti=true,mungkin=false;
- for(let m=0;m<512;m++){const el=[0,1,2].map(i=>({P:!!(m>>(i*3)&1),S:!!(m>>(i*3+1)&1),B:!!(m>>(i*3+2)&1)}));
-  if(el.some(e=>e.P&&!e.S))continue;if(!el.some(e=>e.S&&e.B))continue;
-  const bp=el.some(e=>e.B&&e.P);if(!bp)pasti=false;else mungkin=true}
- ok('M6 contoh silogisme modul: “sebagian B adalah P” tidak pasti tetapi mungkin (dicek model himpunan)',!pasti&&mungkin);
+// silogisme & logika: model dihitung terpisah, lalu opsi yang didukung model dibandingkan dengan kunci aktual (q.k)
+const KL=await p.evaluate(()=>{const T=window.__T,q=id=>Object.values(T.SETS).flat().flatMap(s=>s.qs).find(x=>x.id===id).k;
+ return {mod:T.MODUL['tiu-silogisme'].contoh[0].k,v2:q('tiu-verbal-2-02'),v3:q('tiu-verbal-2-03'),v4:q('tiu-verbal-2-04'),v5:q('tiu-verbal-2-05')}});
+const satu=a=>a.filter(Boolean).length===1?a.indexOf(true):-1;
+const models=(n,f)=>{const r=[];for(let m=0;m<1<<(3*n);m++){const el=[...Array(n)].map((_,i)=>[0,1,2].map(j=>!!(m>>(i*3+j)&1)));const x=f(el);if(x)r.push(x)}return r};
+{ // contoh modul: P ⊂ S; ada S∩B. Opsi: A semua B⊂P, B ada P∩B, C mungkin B∩P, D tidak ada B∩P, E S⊂P
+ const M=models(3,el=>{const e=el.map(([P,S,B])=>({P,S,B}));if(e.some(x=>x.P&&!x.S)||!e.some(x=>x.S&&x.B))return null;return e});
+ const all=f=>M.every(f),any=f=>M.some(f);
+ const sup=[all(e=>e.filter(x=>x.B).every(x=>x.P)),all(e=>e.some(x=>x.P&&x.B)),any(e=>e.some(x=>x.B&&x.P))&&!all(e=>!e.some(x=>x.B&&x.P)),all(e=>!e.some(x=>x.B&&x.P)),all(e=>e.filter(x=>x.S).every(x=>x.P))];
+ ok('M6 contoh silogisme modul: hanya opsi “mungkin” yang didukung model himpunan, dan itu kuncinya',satu(sup)===KL.mod,JSON.stringify(sup)+' k='+KL.mod);
 }
-{ // tiu-verbal-2 #3: Tidak ada X tanpa uji yang boleh; sebagian V tanpa uji ⇒ sebagian V tidak boleh (pasti); "semua V tidak boleh" tidak pasti
- let a=true,bAll=true;
- for(let m=0;m<512;m++){const el=[0,1,2].map(i=>({V:!!(m>>(i*3)&1),U:!!(m>>(i*3+1)&1),O:!!(m>>(i*3+2)&1)}));
-  if(el.some(e=>!e.U&&e.O))continue;if(!el.some(e=>e.V&&!e.U))continue;
-  if(!el.some(e=>e.V&&!e.O))a=false;if(!el.filter(e=>e.V).every(e=>!e.O))bAll=false}
- ok('M6 Verbal Set 2 no. 3: “sebagian vendor X tidak boleh” pasti, “semua tidak boleh” tidak pasti',a&&!bAll);
+{ // Verbal Set 2 no. 2: L→T, T→W untuk semua; Dina (individu 0) ~W. Opsi: A L, B T, C ~T∧~L, D mungkin T, E semua ~L → ~W
+ const M=models(3,el=>{const e=el.map(([L,T,W])=>({L,T,W}));if(e.some(x=>(x.L&&!x.T)||(x.T&&!x.W))||e[0].W)return null;return e});
+ const all=f=>M.every(f),any=f=>M.some(f);
+ const sup=[all(e=>e[0].L),all(e=>e[0].T),all(e=>!e[0].T&&!e[0].L),any(e=>e[0].T),all(e=>e.filter(x=>!x.L).every(x=>!x.W))];
+ ok('M6 Verbal Set 2 no. 2: hanya “Dina tidak mendapat tunjangan dan tidak lulus” pasti, dan itu kuncinya',satu(sup)===KL.v2,JSON.stringify(sup)+' k='+KL.v2);
 }
-{ // no. 5: ekuivalensi p→q dengan tabel kebenaran
+{ // no. 3: tanpa uji → tidak boleh; sebagian V tanpa uji. Opsi: A semua V tidak boleh, B sebagian V tidak boleh, C uji → boleh, D sebagian V pasti boleh, E semua V tanpa uji
+ const M=models(3,el=>{const e=el.map(([V,U,O])=>({V,U,O}));if(e.some(x=>!x.U&&x.O)||!e.some(x=>x.V&&!x.U))return null;return e});
+ const all=f=>M.every(f);
+ const sup=[all(e=>e.filter(x=>x.V).every(x=>!x.O)),all(e=>e.some(x=>x.V&&!x.O)),all(e=>e.filter(x=>x.U).every(x=>x.O)),all(e=>e.some(x=>x.V&&x.O)),all(e=>e.filter(x=>x.V).every(x=>!x.U))];
+ ok('M6 Verbal Set 2 no. 3: hanya “sebagian vendor X tidak boleh” pasti, dan itu kuncinya',satu(sup)===KL.v3,JSON.stringify(sup)+' k='+KL.v3);
+}
+{ // no. 4 dan 5: tabel kebenaran, opsi setara dibandingkan dengan kunci
  const imp=(a,b)=>!a||b,TT=[[0,0],[0,1],[1,0],[1,1]].map(([a,b])=>[!!a,!!b]);
- const f=[(p,q)=>imp(q,p),(p,q)=>imp(!p,!q),(p,q)=>imp(!q,!p),(p,q)=>p&&!q,(p,q)=>p||!q];
- const eq=f.map(g=>TT.every(([p,q])=>g(p,q)===imp(p,q)));
- ok('M6 Verbal Set 2 no. 5: hanya opsi C setara dengan p → q (tabel kebenaran)',JSON.stringify(eq)==='[false,false,true,false,false]',JSON.stringify(eq));
- const ing=[(a,b)=>!a&&!b,(a,b)=>!a||!b];
- ok('M6 Verbal Set 2 no. 4: ingkaran (p ∧ q) adalah (~p ∨ ~q)',TT.every(([a,b])=>ing[1](a,b)===!(a&&b))&&!TT.every(([a,b])=>ing[0](a,b)===!(a&&b)));
+ const f5=[(p,q)=>imp(q,p),(p,q)=>imp(!p,!q),(p,q)=>imp(!q,!p),(p,q)=>p&&!q,(p,q)=>p||!q];
+ const eq5=f5.map(g=>TT.every(([p,q])=>g(p,q)===imp(p,q)));
+ ok('M6 Verbal Set 2 no. 5: hanya opsi kunci yang setara dengan p → q (tabel kebenaran)',satu(eq5)===KL.v5,JSON.stringify(eq5)+' k='+KL.v5);
+ // ingkaran (semua berkas terverifikasi ∧ terarsip) per berkas: A ~p∧~q, B ~p∧~q, C ~p∨~q, D ~p, E p∧~q
+ const f4=[(a,b)=>!a&&!b,(a,b)=>!a&&!b,(a,b)=>!a||!b,(a,b)=>!a,(a,b)=>a&&!b];
+ const eq4=f4.map(g=>TT.every(([a,b])=>g(a,b)===!(a&&b)));
+ ok('M6 Verbal Set 2 no. 4: hanya opsi kunci yang setara dengan ingkaran (p ∧ q)',satu(eq4)===KL.v4,JSON.stringify(eq4)+' k='+KL.v4);
 }
 // Tampilan modul di HP
 await p.goto(U+'?tamu#materi-tiu');await p.waitForTimeout(300);
@@ -122,8 +131,8 @@ ok('M7 memilih opsi contoh menandai kunci dan membuka semua pembahasan',st.key==
 const ov=await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth);
 ok('M7 modul tanpa gulir samping di 360 px',!ov);
 await p.click('#d-tiu-pecahan [data-kur]');await p.waitForTimeout(250);
-const ku=await p.evaluate(()=>({h:location.hash,open:(document.getElementById('kg-pecahan')||{}).open===true}));
-ok('M7 tombol Latihan Materi membuka peta kurikulum di tema yang sama',ku.h==='#kurikulum-tiu'&&ku.open,JSON.stringify(ku));
+const ku=await p.evaluate(()=>({h:location.hash,open:(document.getElementById('kg-pecahan')||{}).open===true,fokus:document.activeElement===document.querySelector('#kg-pecahan > summary')}));
+ok('M7 tombol Latihan Materi membuka peta kurikulum di tema yang sama dan fokus ada di tema itu',ku.h==='#kurikulum-tiu'&&ku.open&&ku.fokus,JSON.stringify(ku));
 await p.goto(U+'?tamu#materi-tkp');await p.waitForTimeout(300);
 await p.evaluate(()=>{document.getElementById('d-tkp-pelayanan').open=true});
 await p.click('#d-tkp-pelayanan [data-mall]');
@@ -148,6 +157,12 @@ ok('M9 setelah 125 menit, sisa waktu 5 menit (tidak habis di menit 100)',t3===5,
 await p.evaluate(()=>{const T=window.__T;delete T.P.to['skd-1']});
 await p.goto(U+'?tamu#to-kilat-1');await p.waitForTimeout(250);
 ok('M9 paket pendek tidak menampilkan opsi 130 menit',await p.evaluate(()=>!document.querySelector('[data-nt]')));
+// pasangan 130 menit + jalur Disabilitas ditegakkan saat mulai, walau CFG.jalur berubah dari luar (mis. sinkron)
+await p.evaluate(()=>{const o=JSON.parse(localStorage.getItem('skd-belajar-tamu')||'{}');o.cfg=Object.assign(o.cfg||{},{netra:true,jalur:'umum'});if(o.to)delete o.to['skd-1'];localStorage.setItem('skd-belajar-tamu',JSON.stringify(o))});
+await p.goto(U+'?tamu#to-skd-1');await p.reload();await p.waitForTimeout(300);await p.click('#startTO');await p.waitForTimeout(150);
+const t4=await p.evaluate(()=>{const st=window.__T.P.to['skd-1'];return {netra:st.netra,jalur:st.jalur}});
+ok('M9 130 menit selalu berpasangan dengan jalur Disabilitas saat tryout dimulai',t4.netra===true&&t4.jalur==='afirmasi',JSON.stringify(t4));
+await p.evaluate(()=>{const T=window.__T;delete T.P.to['skd-1']});
 await p.goto(U+'?tamu#to-skd-2');await p.waitForTimeout(250);await p.click('[data-nt="0"]');await p.waitForTimeout(150);
 ok('M9 kembali ke durasi umum: 100 menit',await p.evaluate(()=>document.querySelector('.kpi div:nth-child(2) b').textContent==='100'));
 ok('M10 tidak ada error JavaScript',!errs.length,errs.join(' | '));
