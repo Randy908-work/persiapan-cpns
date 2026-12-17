@@ -54,7 +54,7 @@ ok('K15 Tryout SKD 2 mencakup semua kompetensi resmi 674/2026',['nasionalisme','
 ok('K15 tiap soal SKD 2 muncul sekali dan tidak ada yang sama dengan SKD 1',S2.uniq===110&&S2.overlap1===0,S2.uniq+' / '+S2.overlap1);
 ok('K15 SKD 1 tidak berubah dan berada tetap di urutan pertama',S2.s1==='110/twk30/tiu35/tkp45'&&S2.idx.startsWith('skd-1,skd-2,kilat-1'),S2.idx);
 ok('K15 skor maksimal dan ambang batas sama dengan SKD 1 (150/175/225; 65/80/166)',S2.max==='{"twk":150,"tiu":175,"tkp":225}'&&S2.amb==='{"twk":65,"tiu":80,"tkp":166}'&&S2.full==='550/true',S2.max+' '+S2.amb+' '+S2.full);
-ok('K15 deskripsi SKD 2 jujur: disusun dari bank latihan',/Disusun dari bank latihan/.test(S2.desc));
+ok('K15 deskripsi SKD 2 jujur: disusun dari bank latihan',/Disusun ulang dari bank latihan/.test(S2.desc)&&/bukan tambahan soal unik/.test(S2.desc));
 // figural di layar HP
 await p.goto(U+'?tamu#soal-tiu-figural-1');await p.waitForTimeout(250);
 const f=await p.evaluate(()=>{const fig=document.querySelector('.fig');return {img:fig&&fig.getAttribute('role')==='img',alt:fig?fig.getAttribute('aria-label'):'',cells:document.querySelectorAll('.fig .pn').length,svgOpt:document.querySelectorAll('.opt .fo svg').length,sr:[...document.querySelectorAll('.opt .sr')].map(x=>x.textContent),hidden:[...document.querySelectorAll('.fig svg,.opt svg')].every(s=>s.getAttribute('aria-hidden')==='true'),ov:document.documentElement.scrollWidth>innerWidth,raw:document.querySelectorAll('.fig script,.fig foreignObject,.opt foreignObject').length}});
