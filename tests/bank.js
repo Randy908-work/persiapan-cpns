@@ -6,7 +6,7 @@ const r=await p.evaluate(()=>{const T=window.__T,out=[];
   if(!q.q||!q.q.trim())iss.push('teks soal kosong');
   if(!Array.isArray(q.o)||q.o.length!==5)iss.push('opsi bukan 5');
   if(new Set(q.o.map(x=>x.trim().toLowerCase())).size!==q.o.length)iss.push('opsi kembar');
-  if(q.sc){/* Phase 5.3: skor kembar di bawah 5 boleh (beralasan di rb); tetap 5 bilangan bulat 1–5 dan tepat satu skor 5 */if(q.sc.length!==5||q.sc.some(v=>!Number.isInteger(v)||v<1||v>5)||q.sc.filter(v=>v===5).length!==1)iss.push('skor TKP tidak valid: '+q.sc);if(q.k!=null&&q.sc[q.k]!==5)iss.push('k TKP != skor 5')}
+  if(q.sc){/* Phase 5.3: skor kembar di bawah 5 boleh (beralasan di rb); tetap 5 bilangan bulat 1–5 dan tepat satu skor 5 */if(q.sc.length!==5||q.sc.some(v=>!Number.isInteger(v)||v<1||v>5)||q.sc.filter(v=>v===5).length!==1)iss.push('skor TKP tidak valid: '+q.sc);if(q.k!=null&&q.sc[q.k]!==5)iss.push('k TKP != skor 5');if(new Set(q.sc).size<q.sc.length&&!(Array.isArray(q.rb)&&q.rb.length===5&&q.rb.every(x=>typeof x==='string'&&x.trim().length>=10)))iss.push('skor kembar tanpa alasan per opsi (rb)')}
   else if(!(q.k>=0&&q.k<5))iss.push('kunci di luar rentang');
   if(!q.e||q.e.length<15)iss.push('pembahasan kosong/pendek');
   if(iss.length)out.push(where+' ['+q.t+'] '+q.q.slice(0,60)+' :: '+iss.join('; '))};

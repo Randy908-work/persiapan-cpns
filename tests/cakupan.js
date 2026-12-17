@@ -156,7 +156,7 @@ ok('C11 simulasi lengkap 30/35/45, 110 soal, 100 menit',[S1,S2].every(t=>t.n===1
 ok('C11 jumlah soal unik dihitung terpisah per tryout',D.to.every(t=>t.unik===t.n&&typeof t.baru==='number'),D.to.map(t=>t.id+':'+t.n+'/'+t.unik+'/baru '+t.baru).join(' '));
 ok('C11 SKD 2 tidak disebut menambah soal unik (0 soal baru, deskripsi jujur)',S2.baru===0&&/bukan tambahan soal unik/.test(S2.desc),S2.baru+' | '+S2.desc);
 /* C12 struktur modul */
-const mods=Object.entries(D.mods);const modBad=mods.filter(([id,m])=>!(m.tujuan>=2&&m.strategi>=2&&m.salah>=1&&m.ring>=2&&m.tips>=2&&(m.contoh>=2||/lensa|strategi/.test(id))));
+const mods=Object.entries(D.mods);const modBad=mods.filter(([id,m])=>!(m.tujuan>=2&&m.strategi>=2&&m.salah>=1&&m.ring>=2&&m.tips>=2&&m.contoh>=2));
 ok('C12 setiap modul: tujuan, strategi, tips, kesalahan umum, ringkasan, minimal dua contoh terurai',!modBad.length,modBad.map(([id,m])=>id+JSON.stringify(m)).slice(0,4).join(' '));
 const exBad=mods.flatMap(([id,m])=>m.ex.map((x,j)=>[id+'-'+j,x])).filter(([id,x])=>!(x.o===5&&x.langkah>=1&&(x.sc?x.rb===5:x.opsi===5)));ok('C12 contoh terurai lengkap (5 opsi, langkah, alasan tiap opsi)',!exBad.length,exBad.map(x=>x[0]).join(','));
 /* C13 tampilan */

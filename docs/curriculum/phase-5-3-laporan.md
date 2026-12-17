@@ -49,7 +49,7 @@ Perbedaan antarsumber yang dicatat:
 | T2 variasi TIU | 132 soal TIU baru, mencakup semua pola di blueprint kecuali beberapa pola figural (bagian L). Silogisme ditambah jika–maka, ingkaran, ekuivalensi, dan premis individu. Figural ditambah matriks 2×2, refleksi, rotasi panel, klasifikasi, dan ketaksamaan. |
 | T3 variasi TKP | Pola konteks kasus dicatat per soal. Ada 12 kasus baru, sehingga ke-49 konteks kini terwakili. Kasus berbeda situasi dan nilai yang diuji, bukan hanya nama tokoh atau tempatnya. |
 | T4 kalibrasi kesulitan | Tujuh karakteristik (0–2) dijumlahkan menjadi skor 0–14: 0–3 dasar, 4–6 menengah, 7–9 sulit, 10–14 HOTS. Skor dan labelnya tersimpan di setiap soal (`dk`, `lv`), dan uji C2 memastikan keduanya konsisten. |
-| T5 jumlah soal yang jujur | Ada pemisahan antara soal tampil, soal unik, subkonsep, dan sebaran kesulitan. Kartu tryout kini menyebut jumlah soal khusus paket. SKD 2 tertulis "0 soal baru, disusun ulang dari bank". |
+| T5 jumlah soal yang jujur | Ada pemisahan antara soal tampil, soal unik, subkonsep, dan sebaran kesulitan. Kartu tryout kini menyebut jumlah soal yang pertama kali muncul di paket itu. SKD 2 tertulis "0 soal baru, disusun ulang dari bank". |
 | T6 uji kurikulum | `tests/cakupan.js` masuk ke `jalankan.sh`. `jalankan.sh` kini gagal bila ada satu baris GAGAL dari skrip mana pun, dan menampilkan ringkasan. |
 | T7 rujukan dan rubrik | Soal BPK kini merujuk UU 15/2004 Pasal 20 ayat (1), (3), (5) dan Pasal 26 ayat (2). Kuncinya tidak berubah. Aturan "skor kembar" dicabut: skor sama diperbolehkan bila alasannya ditulis, contohnya p53-tkp-04. Tidak ada perapian skor otomatis. |
 
@@ -151,7 +151,7 @@ Format tryout SKD lengkap tetap 30/35/45, 110 soal, dan 100 menit sesuai KepmenP
 
 Jumlah soal per paket:
 
-| Paket | Soal | Soal khusus paket |
+| Paket | Soal | Soal pertama kali muncul di paket ini |
 |---|---|---|
 | SKD 1 | 110 | 110 |
 | SKD 2 | 110 | 0 (disusun ulang dari bank) |
@@ -206,3 +206,16 @@ Isi tryout tidak diubah agar riwayat tetap sah.
 - Cakupan TIU **Cukup**: 12 dari 18 subkonsep memenuhi target.
 - Cakupan TWK masih **Kurang**: semua subkonsep punya soal, tetapi tidak ada yang mencapai 10 soal.
 - Status "Sudah divalidasi" baru tercapai di 1 dari 94 subkonsep, karena soal lama belum diperdalam.
+
+## Lampiran: perbaikan setelah review CodeRabbit (17-12-2026)
+
+- UU 30/2014: materi kini memakai rincian Pasal 18 ayat (1)–(3). Bertindak di luar cakupan bidang atau materi wewenang adalah mencampuradukkan wewenang, bukan melampaui wewenang.
+- Jenis paragraf: ineratif (kalimat utama di tengah) dipisah dari campuran (di awal dan di akhir).
+- p53-sil-04 diberi premis bahwa dokumen rahasia ada. p53-sil-12 memakai premis yang sama dengan pemeriksa logika. Kuncinya tetap.
+- p53-tab-08: pembahasan tidak lagi menyebut realisasi Layanan sebagai yang terkecil.
+- p53-fig-04: teks alternatif menyebut ukuran tiap baris.
+- p53-twk-30: kantor perwakilan di luar negeri diganti pameran promosi potensi daerah. Dasarnya PP 28/2018 Pasal 23 ayat (2) dan Pasal 27 ayat (1) huruf c, yang melarang daerah membuka kantor perwakilan di luar negeri. Kuncinya tetap B.
+- Kartu tryout kini menulis "pertama kali muncul di paket ini". Cakupan membedakan subkonsep yang soalnya hanya ada di tryout.
+- Tombol rekomendasi dan cakupan membuka soal yang belum dijawab. Bila semua sudah dijawab, tombolnya bertuliskan "Tinjau".
+- Modul tkp-lensa dan tkp-strategi kini punya dua contoh terurai, sehingga pengecualian di C12 dihapus.
+- tests/bank.js kini mewajibkan alasan per opsi (rb) untuk soal TKP dengan skor kembar.
