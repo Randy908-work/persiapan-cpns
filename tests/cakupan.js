@@ -143,6 +143,8 @@ ok('C9 tindak lanjut rekomendasi BPK dirujuk ke UU 15/2004 Pasal 20, bukan hanya
 const refBad=all.filter(q=>q.ref&&q.ref.some(r=>!D.ref[r]));ok('C9 setiap rujukan regulasi menunjuk daftar REF yang sudah dicek',!refBad.length,refBad.map(q=>q.id).join(','));
 ok('C9 setiap REF punya tautan resmi https',Object.values(D.ref).every(r=>/^https:\/\//.test(r.url)));
 const perluReview=Object.entries(D.ref).filter(([k,r])=>/belum/.test(r.cek)).map(([k])=>k);info('C9 rujukan yang ditandai perlu review',perluReview.join(', ')||'tidak ada');
+const tanpaRef=all.filter(q=>q.p53&&q.sub==='twk'&&/(UU|UUD|Undang-Undang)[^.]{0,40}Pasal/.test(q.e)&&!(q.ref&&q.ref.length));ok('C9 soal TWK baru yang mengutip pasal menyimpan rujukan resmi',!tanpaRef.length,tanpaRef.map(q=>q.id).join(','));
+const foSama=all.filter(q=>q.fo&&new Set(q.o).size!==q.o.length);ok('C7 teks alternatif kelima opsi gambar berbeda (pembaca layar)',!foSama.length,foSama.map(q=>q.id).join(','));
 /* C10 pembahasan */
 const newQ=all.filter(q=>q.p53);const pbBad=newQ.filter(q=>!q.pb);ok('C10 semua soal baru lolos cek mutu pembahasan ('+newQ.length+' soal)',!pbBad.length,pbBad.map(q=>q.id).slice(0,8).join(','));
 const twkNew=newQ.filter(q=>q.sub==='twk');ok('C10 pembahasan TWK baru memuat konsep, alasan, opsi lain, dan penerapan',twkNew.every(q=>/Konsep/.test(q.e)&&/Opsi lain/.test(q.e)&&/Penerapan/.test(q.e)),twkNew.filter(q=>!(/Konsep/.test(q.e)&&/Opsi lain/.test(q.e)&&/Penerapan/.test(q.e))).map(q=>q.id).slice(0,6).join(','));
