@@ -13,6 +13,7 @@ echo "== Bank soal =="; node tests/bank.js "$D/index.html"
 echo "== Tamu, tryout, penilaian, layar =="; node tests/e2e.js
 echo "== Akun & sinkron (Firebase tiruan) =="; node tests/akun.js
 echo "== Kurikulum Al Faiz, figural, rubrik TKP (Phase 5.2) =="; node tests/kurikulum.js
+echo "== Modul dua sumber, soal baru, profil SKD 2026, 130 menit =="; node tests/modul.js
 echo "== Aksesibilitas, dialog, fokus, tata letak (temuan QA Phase 4) =="; node tests/aksesibilitas.js
 echo
 echo "Uji aturan Firestore (butuh Java + firebase-tools, emulator lokal):"

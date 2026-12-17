@@ -545,6 +545,21 @@ select.in{appearance:auto}
 .kq .kt{flex:1;min-width:0;display:grid;gap:2px}.kq .kt b{font-size:13px}.kq .kt span{font-size:13.5px;color:var(--mut)}
 .kq .kp{flex:none;display:grid;gap:4px;justify-items:end;font-size:12.5px}
 .kq .ks{font-weight:700}.kq .ks.ok{color:var(--ok)}.kq .ks.no{color:var(--bad)}
+/* Modul belajar terstruktur (tahap dua sumber) */
+.mod .mid{display:flex;flex-wrap:wrap;gap:6px}
+.mod .mtoc{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.mod h3{scroll-margin-top:72px}
+.mod .warn ul,.mod .msum ul,.mod .mrumus ul{margin:6px 0 0;padding-left:1.1em}
+.mod .mrumus{border-left:4px solid var(--ci,var(--brand));background:var(--cb,var(--brandbg));border-radius:10px;padding:10px 12px;margin:12px 0;font-size:15px}
+.mod .mrumus li{font-variant-numeric:tabular-nums}
+.mod .msum{border:1px dashed var(--line2);border-radius:12px;padding:10px 12px;font-size:15px}
+.mod .mex{margin:10px 0}
+.mod .mex .opts{margin-top:10px}
+.mod .mstep{margin:10px 0 0;padding-left:1.2em;font-size:15px;line-height:1.6}
+.mod .mstep>li{margin:4px 0}
+.mod .mstep .mans{color:var(--ink);font-weight:500}
+.mod .mbtn{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.mod .mbtn [hidden]{display:none}
 </style>
 </head>
 <body>
@@ -1168,17 +1183,29 @@ const TO_TKP2=[
    Sumber: KepmenPANRB Nomor 674 Tahun 2026, Lampiran II (ditetapkan 20 November 2026). Angka formasi umum sama dengan 2024.
    min = nilai minimal per subtes, total = nilai kumulatif SKD minimal. Subtes yang tidak disebut di keputusan tidak punya ambang sendiri.
    Olahragawan berprestasi memakai nilai terendah pelamar kategori itu, jadi tidak bisa disimulasikan. */
-const PG={
+/* Profil seleksi disimpan per jenis dan tahun. Semua angka SKD (jumlah soal, durasi, bobot, nilai maksimum, ambang) dibaca dari sini.
+   Durasi dan jumlah soal: Lampiran I huruf F. Ambang: Lampiran II. Sekolah kedinasan TIDAK memakai profil ini: ketentuannya
+   ditetapkan tersendiri dan bisa berbeda per instansi, jadi belum disimulasikan sampai dicek ke dokumen resmi masing-masing. */
+const SKD_PROFIL={"cpns-2026":{
+  nama:"SKD CPNS 2026",jenis:"cpns",
   tahun:2026,
   dasar:"KepmenPANRB No. 674 Tahun 2026 (Lampiran II)",
   url:"https://data-jdih.menpan.go.id/dokumen/2026kepmenpanrb674.pdf",
+  soal:{twk:30,tiu:35,tkp:45},
+  bobot:{benar:5,salah:0,kosong:0,tkpMin:1,tkpMaks:5},
+  durasi:{umum:100,netra:130,
+    ketNetra:"130 menit hanya untuk pelamar penyandang disabilitas sensorik netra yang melamar kebutuhan khusus penyandang disabilitas (Lampiran I huruf F angka 2)"},
   maks:{twk:150,tiu:175,tkp:225},
   jalur:{
     umum:{nama:"Umum",ket:"TWK ≥65, TIU ≥80, TKP ≥166",min:{twk:65,tiu:80,tkp:166}},
     cumlaude:{nama:"Cum laude / diaspora",ket:"Total ≥311 dan TIU ≥85",min:{tiu:85},total:311},
     afirmasi:{nama:"Disabilitas / putra-putri Papua",ket:"Total ≥286 dan TIU ≥60",min:{tiu:60},total:286}
   }
-};
+}};
+const PG=SKD_PROFIL["cpns-2026"];
+/* Durasi satu sesi tryout. Opsi 130 menit hanya untuk paket SKD lengkap dan hanya bila dipilih saat mulai (st.netra). */
+const fullTO=T=>T.parts.length===3&&T.parts.every(p=>p.qs.length===PG.soal[p.sub])&&T.min===PG.durasi.umum;
+const durTO=(T,st)=>st&&st.netra&&fullTO(T)?PG.durasi.netra:T.min;
 const jalurOf=j=>PG.jalur[j]?j:"umum";
 /* Ambang untuk satu paket tryout. Paket yang lebih pendek dari SKD asli memakai ambang yang disetarakan proporsional (dibulatkan ke atas). */
 function ambangTO(T,j){const J=PG.jalur[jalurOf(j)],sub={};let maxAll=0,maxStd=0;
@@ -1186,7 +1213,7 @@ function ambangTO(T,j){const J=PG.jalur[jalurOf(j)],sub={};let maxAll=0,maxStd=0
   const full=T.parts.length===3&&T.parts.every(p=>T.max[p.sub]===PG.maks[p.sub]);
   return {sub,total:J.total!=null?Math.ceil(J.total/550*maxAll):null,full,nama:J.nama}}
 const TRYOUTS=[
-{id:"skd-1",title:"Tryout SKD 1",desc:"Simulasi SKD lengkap: TWK 30, TIU 35, TKP 45, 110 soal, 100 menit (format KepmenPANRB 674/2026)",min:100,parts:[{sub:"twk",qs:TO_TWK1},{sub:"tiu",qs:TO_TIU1},{sub:"tkp",qs:TO_TKP1}]},
+{id:"skd-1",title:"Tryout SKD 1",desc:"Simulasi SKD lengkap: TWK 30, TIU 35, TKP 45, 110 soal, 100 menit (format KepmenPANRB 674/2026)",min:PG.durasi.umum,parts:[{sub:"twk",qs:TO_TWK1},{sub:"tiu",qs:TO_TIU1},{sub:"tkp",qs:TO_TKP1}]},
 {id:"kilat-1",title:"Tryout Kilat 1",desc:"Simulasi singkat, 10 soal per subtes. Bukan simulasi CAT lengkap.",min:27,parts:[{sub:"twk",qs:TO_TWK2},{sub:"tiu",qs:TO_TIU2},{sub:"tkp",qs:TO_TKP2}]},
 {id:"twk-1",title:"Tryout TWK 1",desc:"Simulasi singkat TWK saja (dua set latihan). Bukan simulasi CAT lengkap.",min:18,parts:[{sub:"twk",qs:SETS.twk.filter(s=>s.id==="twk-dasar-1"||s.id==="twk-hots-1").flatMap(s=>s.qs)}]}
 ];
@@ -1829,7 +1856,7 @@ tkp:[["tkp-gaya-buku",1],["kilat-1",28],["tkp-rubrik-3",4],["kilat-1",22],["tkp-
 const SKD2_ERR=[];
 {const ambil=(sub,[src,i])=>{const q=src==="kilat-1"?(findTO("kilat-1").items[i]||{}).q:((SETS[sub].find(s=>s.id===src)||{qs:[]}).qs[i]);
   if(!q)SKD2_ERR.push(sub+" "+src+" #"+(i+1)+" tidak ditemukan");return q};
- const T={id:"skd-2",title:"Tryout SKD 2",desc:"Simulasi SKD lengkap dengan soal figural: TWK 30, TIU 35, TKP 45, 110 soal, 100 menit (format KepmenPANRB 674/2026). Disusun dari bank latihan, jadi sebagian soal mungkin sudah pernah Anda kerjakan.",min:100,
+ const T={id:"skd-2",title:"Tryout SKD 2",desc:"Simulasi SKD lengkap dengan soal figural: TWK 30, TIU 35, TKP 45, 110 soal, 100 menit (format KepmenPANRB 674/2026). Disusun dari bank latihan, jadi sebagian soal mungkin sudah pernah Anda kerjakan.",min:PG.durasi.umum,
   parts:["twk","tiu","tkp"].map(sub=>({sub,qs:SKD2_REF[sub].map(r=>ambil(sub,r)).filter(Boolean)}))};
  T.err=SKD2_ERR;T.items=T.parts.flatMap(p=>p.qs.map(q=>({sub:p.sub,q})));T.n=T.items.length;
  T.max={};T.parts.forEach(p=>{T.max[p.sub]=p.qs.length*5});T.amb=ambangTO(T,"umum").sub;
@@ -1896,6 +1923,733 @@ ${lat("tiu-figural-1","Soal 1–4 set TIU Figural adalah matriks 3×3 bergambar,
 const j=SUB.tiu.sections.findIndex(s=>s.id==="tiu-figural");
 SUB.tiu.sections.splice(j,0,F9);
 }
+/* ============ TAHAP DUA SUMBER (Al Faiz 2026 × The Master 2024/2025 × KepmenPANRB 674/2026) ============
+   MODUL[idBab] menambahkan struktur belajar ke bab materi yang SUDAH ADA (tanpa membuat bab duplikat):
+   identitas, tujuan, pengantar, konsep (html bab lama), strategi, rumus, contoh terurai (pembahasan bertahap),
+   kesalahan umum, ringkasan, latihan bertingkat, rujukan. Id bab tidak berubah, jadi status "selesai dibaca" tetap.
+   Peta lengkap kedua buku: docs/curriculum/source-mapping.md. */
+const MODUL={};
+const MOD_ADD=o=>Object.assign(MODUL,o);
+/* Bab baru: penalaran induktif (kompetensi verbal 2026 yang tidak punya bab di kedua buku). */
+{
+const i=SUB.tiu.sections.findIndex(s=>s.id==="tiu-analitis");
+SUB.tiu.sections.splice(i+1,0,{id:"tiu-induktif",title:"Penalaran induktif (beda dengan deduktif dan analitis)",html:`
+<div class="pair"><b>Deduktif</b><span>Dari aturan umum ke kasus. Bila premis benar dan bentuknya sah, kesimpulan <b>pasti</b>. Contoh: silogisme.</span></div>
+<div class="pair"><b>Induktif</b><span>Dari data atau beberapa kasus ke dugaan umum. Kesimpulan <b>paling mungkin</b>, tidak pasti. Contoh: generalisasi survei, analogi kota serupa, pola data.</span></div>
+<div class="pair"><b>Analitis</b><span>Menyusun banyak syarat untuk menemukan susunan yang memenuhi. Contoh: urutan antrean, jadwal, duduk melingkar.</span></div>
+<h3>Tiga bentuk penalaran induktif</h3><ul>
+<li><b>Generalisasi</b>: dari sampel ke kelompok. Kuat bila sampel cukup dan cakupan kesimpulan tidak melebihi sampel.</li>
+<li><b>Analogi induktif</b>: dari kasus serupa ke kasus baru. Kuat bila kemiripannya relevan.</li>
+<li><b>Sebab-akibat</b>: dari hubungan dua hal ke dugaan penyebab. Kuat bila ada pembanding dan faktor lain sudah disingkirkan.</li></ul>
+<div class="warn">Kesimpulan induktif yang memakai kata “pasti”, “semua”, atau “satu-satunya” hampir selalu melebihi data.</div>`});
+const t=KUR.tema.tiu.find(x=>x.id==="analitis");if(t&&!t.mod.includes("tiu-induktif"))t.mod.push("tiu-induktif");
+}
+
+/* MODUL TWK. Struktur: identitas, tujuan, pengantar, konsep (html bab lama), strategi, contoh terurai, kesalahan umum, ringkasan.
+   Semua contoh soal orisinal. Teknik "cari unsur kata kunci" diadaptasi dari pendekatan The Master; tema dari Al Faiz. */
+MOD_ADD({
+"twk-pancasila":{komp:"konsensus",tema:["pancasila"],lv:"dasar–menengah",
+ tujuan:["Membedakan kedudukan dan fungsi Pancasila dari kata kuncinya (dasar negara, ideologi, pandangan hidup, sumber hukum).","Membedakan nilai dasar, instrumental, dan praksis.","Mencocokkan perilaku nyata dengan butir sila yang paling tepat."],
+ pengantar:"Bagian Pancasila menguji apakah Anda bisa membaca sebuah perilaku atau kebijakan lalu menunjuk nilai Pancasila yang paling langsung terkait. Ini bagian dari kompetensi resmi <b>empat konsensus kebangsaan</b>. Soal jarang menanyakan hafalan murni; yang ditanya biasanya penerapan.",
+ strategi:["Garis bawahi kata kerja inti di soal (menghormati ibadah, bermusyawarah, berbagi hasil). Kata kerja itulah yang menentukan sila.","Bila soal menyebut kebijakan, peraturan, atau penyelenggaraan negara, arahnya Pancasila sebagai <b>dasar negara</b>. Bila menyebut sikap sehari-hari, arahnya <b>pandangan hidup</b>.","Untuk soal sila, coret dulu opsi yang benar tetapi menjelaskan sila lain.","Waktu: soal penerapan sila idealnya selesai dalam 40–50 detik."],
+ salah:["Memilih sila 3 setiap kali ada kata “bersama-sama”. Kerja bersama untuk kepentingan umum bisa sila 5 (gotong royong), sedangkan sila 3 menekankan persatuan dan kepentingan bangsa.","Mengira Pancasila termasuk hierarki peraturan. Pancasila adalah sumber segala sumber hukum, di luar hierarki UU 12/2011.","Menukar nilai instrumental (UUD, UU, peraturan) dengan nilai praksis (pelaksanaan nyata)."],
+ contoh:[{q:"Rapat warga memutuskan jadwal ronda bergilir. Pak Darto, yang semula mengusulkan sistem iuran untuk membayar petugas, tetap ikut berjaga sesuai jadwal hasil rapat. Sikap Pak Darto paling mencerminkan pengamalan sila ...",
+  o:["Pertama, karena menjaga keamanan adalah ibadah","Kedua, karena menghormati martabat warga lain","Ketiga, karena mengutamakan persatuan lingkungan","Keempat, karena menerima dan melaksanakan hasil musyawarah","Kelima, karena ikut menciptakan keadilan sosial"],k:3,
+  tahu:"Ada rapat (musyawarah). Pak Darto kalah usul, tetapi tetap menjalankan keputusan.",tanya:"Sila yang paling langsung tercermin.",konsep:"Butir sila 4: menerima dan melaksanakan hasil musyawarah dengan itikad baik dan tanggung jawab.",
+  langkah:["Cari kata kunci: “keputusan rapat” dan “tetap ikut berjaga walaupun usulnya tidak dipakai”.","Kata kunci itu adalah ciri sikap terhadap hasil musyawarah.","Sila yang mengatur musyawarah adalah sila 4."],
+  alasan:"Inti narasinya bukan keamanan atau persatuan, melainkan kesediaan menjalankan keputusan bersama meski pendapat pribadi kalah.",
+  opsi:["Tidak ada unsur ibadah atau Ketuhanan di narasi.","Martabat tidak sedang dipersoalkan.","Persatuan bisa menjadi dampak, tetapi bukan inti tindakan.","Benar: menerima hasil musyawarah adalah butir sila 4.","Keadilan sosial tidak disebut; ronda bergilir juga bukan soal pembagian hasil."]}],
+ ringkasan:["Dasar negara = acuan penyelenggaraan negara dan peraturan. Pandangan hidup = pedoman perilaku sehari-hari.","Nilai dasar = lima sila; instrumental = UUD dan peraturan; praksis = pelaksanaan.","Sila 4 = musyawarah dan menerima hasilnya. Sila 5 = gotong royong, adil, tidak boros.","Pilih sila dari kata kerja inti, bukan dari kata yang sekadar mirip."],
+ ref:["Pembukaan UUD 1945 alinea IV (rumusan Pancasila)","Butir pengamalan Pancasila, Tap MPR I/MPR/2003 (lampiran rujukan butir)","UU 12/2011 Pasal 2: Pancasila sumber segala sumber hukum negara","Al Faiz 2026: tema Implementasi Pancasila (hlm. 2–27)","The Master: Pilar Negara, kedudukan dan fungsi Pancasila (hlm. 8–9)"]},
+
+"twk-pembukaan":{komp:"konsensus",tema:["uud"],lv:"dasar–menengah",
+ tujuan:["Menyebut isi pokok setiap alinea Pembukaan UUD 1945.","Menghubungkan kebijakan nyata dengan alinea yang menjadi dasarnya.","Menjelaskan urutan dan batas perubahan UUD 1945."],
+ pengantar:"Pembukaan UUD 1945 memuat cita-cita, tujuan negara, dan rumusan dasar negara. Soal SKD sering memberi contoh kebijakan, lalu menanyakan alinea yang dilaksanakan.",
+ strategi:["Ingat satu kata kunci per alinea: I = anti-penjajahan, II = cita-cita negara, III = pernyataan kemerdekaan atas berkat rahmat Allah, IV = tujuan negara dan dasar negara.","Kebijakan luar negeri yang menentang penjajahan → alinea I. Ikut perdamaian dunia → alinea IV.","Untuk soal amandemen, ingat Pembukaan tidak diubah dan bentuk negara kesatuan tidak dapat diubah (Pasal 37 ayat 5)."],
+ salah:["Memilih alinea I untuk misi perdamaian. Alinea I menentang penjajahan; ketertiban dunia ada di alinea IV.","Mengira Pembukaan ikut diamandemen. Yang diubah hanya pasal-pasal (empat kali, 1999–2002)."],
+ contoh:[{q:"Pemerintah mengirim kontingen pasukan pemeliharaan perdamaian di bawah bendera PBB ke wilayah konflik. Kebijakan ini paling langsung melaksanakan amanat ...",
+  o:["Alinea I: penjajahan di atas dunia harus dihapuskan","Alinea II: negara yang merdeka, bersatu, berdaulat, adil, dan makmur","Alinea III: pernyataan kemerdekaan","Alinea IV: ikut melaksanakan ketertiban dunia","Pasal 11: Presiden menyatakan perang dengan persetujuan DPR"],k:3,
+  tahu:"Ada misi menjaga perdamaian, bukan melawan penjajahan.",tanya:"Bagian UUD 1945 yang paling langsung menjadi dasar.",konsep:"Tujuan negara di alinea IV, salah satunya ikut melaksanakan ketertiban dunia berdasarkan kemerdekaan, perdamaian abadi, dan keadilan sosial.",
+  langkah:["Ubah kebijakan menjadi kata kunci: “perdamaian dunia”.","Cari alinea yang memuat kata itu: alinea IV.","Cek pengecoh pasal: Pasal 11 mengatur perang, bukan misi damai."],
+  alasan:"Misi perdamaian adalah wujud tujuan negara “ikut melaksanakan ketertiban dunia”.",
+  opsi:["Alinea I relevan bila konteksnya menentang penjajahan.","Alinea II berisi cita-cita negara, bukan tugas internasional.","Alinea III adalah pernyataan kemerdekaan.","Benar.","Pasal 11 tentang perang, damai, dan perjanjian; misi PBB bukan pernyataan perang."]}],
+ ringkasan:["I anti-penjajahan; II cita-cita; III pernyataan kemerdekaan; IV tujuan negara + dasar negara.","Empat pokok pikiran: persatuan, keadilan sosial, kedaulatan rakyat, Ketuhanan dan kemanusiaan.","Amandemen I–IV: 1999, 2000, 2001, 2002. Pembukaan tetap."],
+ ref:["Pembukaan UUD NRI 1945","UUD NRI 1945 Pasal 37","Al Faiz 2026: tema Implementasi UUD 1945 (hlm. 28–49)"]},
+
+"twk-lembaga":{komp:"konsensus",tema:["uud"],lv:"menengah–sulit",
+ tujuan:["Membedakan wewenang MPR, DPR, DPD, Presiden, MA, MK, KY, dan BPK menurut pasal UUD.","Membedakan “persetujuan” dan “pertimbangan” lembaga.","Memilih jalur konstitusional yang tepat untuk sebuah masalah ketatanegaraan."],
+ pengantar:"Bagian ini paling banyak memakai pasal. Pengecohnya hampir selalu menukar dua lembaga yang mirip (MA dan MK, DPR dan MPR) atau dua istilah (persetujuan dan pertimbangan).",
+ strategi:["Buat pasangan ingatan: MA = kasasi dan uji peraturan di bawah UU; MK = uji UU terhadap UUD, sengketa lembaga, pembubaran parpol, hasil pemilu.","Persetujuan DPR: perang, damai, perjanjian internasional, Perppu. Pertimbangan DPR: duta, amnesti, abolisi. Pertimbangan MA: grasi, rehabilitasi.","Untuk soal kasus, tentukan dulu jenis masalahnya (UU vs UUD? peraturan vs UU? sengketa hasil pemilu?), baru cari lembaga."],
+ salah:["Menyebut grasi memakai pertimbangan DPR. Yang benar pertimbangan MA (Pasal 14 ayat 1).","Mengira MPR masih lembaga tertinggi. Setelah perubahan UUD, MPR sejajar dengan lembaga lain.","Menganggap Presiden bisa membubarkan DPR. Pasal 7C melarangnya."],
+ contoh:[{q:"Presiden berencana memberikan amnesti kepada sekelompok orang. Menurut UUD 1945, Presiden memberikan amnesti dengan memperhatikan pertimbangan ...",
+  o:["Mahkamah Agung","Dewan Perwakilan Rakyat","Mahkamah Konstitusi","Majelis Permusyawaratan Rakyat","Dewan Perwakilan Daerah"],k:1,
+  tahu:"Yang diberikan adalah amnesti.",tanya:"Lembaga yang memberi pertimbangan.",konsep:"Pasal 14 ayat 2: amnesti dan abolisi dengan pertimbangan DPR. Pasal 14 ayat 1: grasi dan rehabilitasi dengan pertimbangan MA.",
+  langkah:["Kelompokkan: grasi/rehabilitasi (MA) vs amnesti/abolisi (DPR).","Amnesti masuk kelompok kedua.","Jawaban: DPR."],
+  alasan:"Amnesti bersifat politis dan menyangkut banyak orang, sehingga konstitusi meminta pertimbangan lembaga perwakilan.",
+  opsi:["MA memberi pertimbangan untuk grasi dan rehabilitasi, bukan amnesti.","Benar (Pasal 14 ayat 2).","MK tidak memberi pertimbangan pemberian amnesti.","MPR tidak terlibat.","DPD tidak terlibat."]}],
+ ringkasan:["MA (24A) vs MK (24C): uji peraturan di bawah UU vs uji UU terhadap UUD.","Persetujuan DPR: Pasal 11 dan 22. Pertimbangan DPR: Pasal 13 dan 14(2). Pertimbangan MA: 14(1).","Pemberhentian Presiden: DPR → MK → MPR.","Perubahan UUD: usul 1/3, sidang 2/3, setuju 50%+1 anggota MPR."],
+ ref:["UUD NRI 1945 Pasal 2–3, 6A, 7–7C, 11, 13, 14, 20–24C, 37","UU 12/2011 tentang Pembentukan Peraturan Perundang-undangan","The Master: Pilar Negara, UUD 1945 (hlm. 76)"]},
+
+"twk-nkri":{komp:"konsensus",tema:["pilar","pancasila"],lv:"menengah",
+ tujuan:["Menjelaskan dasar konstitusional NKRI: bentuk negara, wilayah, dan pembagian daerah.","Mengurutkan peristiwa perumusan dasar negara.","Menjelaskan makna Bhinneka Tunggal Ika dan cara menerapkannya pada keberagaman."],
+ pengantar:"Pilar NKRI dan Bhinneka Tunggal Ika menguji pemahaman tentang negara kesatuan dan persatuan dalam keberagaman. Soalnya bisa berupa pasal, urutan sejarah, atau kasus konflik antarkelompok.",
+ strategi:["Pasal kunci: 1(1) bentuk negara kesatuan berbentuk republik; 18(1) pembagian daerah provinsi dan kabupaten/kota; 18(2) otonomi; 25A wilayah negara kepulauan; 37(5) bentuk NKRI tidak dapat diubah; 36A lambang negara dan semboyan.","Untuk kasus keberagaman, pilih tindakan yang mencari titik temu (konvergen) dan tetap menghormati identitas masing-masing (inklusif), bukan menyeragamkan.","Otonomi daerah tetap di dalam NKRI: daerah mengatur urusannya, tetapi tidak boleh keluar dari negara kesatuan."],
+ salah:["Menyebut Pasal 18(1) sebagai pasal wilayah negara. Wilayah negara ada di Pasal 25A.","Menganggap Bhinneka Tunggal Ika berarti semua harus seragam. Maknanya berbeda-beda tetapi tetap satu.","Memilih opsi yang menekan kelompok kecil demi “persatuan”. Itu bertentangan dengan harmonisasi."],
+ contoh:[{q:"Pasal UUD NRI 1945 yang menegaskan bahwa bentuk Negara Kesatuan Republik Indonesia tidak dapat dilakukan perubahan adalah ...",
+  o:["Pasal 1 ayat 1","Pasal 18 ayat 1","Pasal 25A","Pasal 36A","Pasal 37 ayat 5"],k:4,
+  tahu:"Yang ditanya: larangan mengubah bentuk NKRI.",tanya:"Nomor pasal.",konsep:"Pasal 37 mengatur perubahan UUD; ayat 5 menutup kemungkinan mengubah bentuk negara kesatuan.",
+  langkah:["Kata kunci “tidak dapat dilakukan perubahan” mengarah ke pasal tentang perubahan UUD, yaitu Pasal 37.","Ayat terakhirnya (5) mengatur bentuk NKRI."],
+  alasan:"Hanya Pasal 37 ayat 5 yang memuat larangan itu.",
+  opsi:["Pasal 1(1) menyatakan bentuk negara, bukan larangan mengubahnya.","Pasal 18(1) tentang pembagian daerah.","Pasal 25A tentang wilayah negara kepulauan.","Pasal 36A tentang lambang negara Garuda Pancasila dan semboyan Bhinneka Tunggal Ika.","Benar."]}],
+ ringkasan:["1(1) bentuk; 18 pemerintahan daerah; 25A wilayah; 36A lambang dan semboyan; 37(5) bentuk NKRI tetap.","BPUPKI I (29 Mei–1 Juni 1945) → Piagam Jakarta (22 Juni) → PPKI 18 Agustus mengesahkan UUD.","Bhinneka: inklusif, mencari persamaan, konvergen (titik temu), harmonis."],
+ ref:["UUD NRI 1945 Pasal 1, 18, 25A, 36A, 37","UU 24/2009 tentang Bendera, Bahasa, dan Lambang Negara","Al Faiz 2026: tema Pilar NKRI (hlm. 74–97)","The Master: Pilar Negara, NKRI dan Bhinneka Tunggal Ika (hlm. 9–10). Catatan: rujukan pasal wilayah di buku dikoreksi."]},
+
+"twk-nasionalisme":{komp:"nasionalisme",tema:["nasionalisme"],lv:"dasar–HOTS",
+ tujuan:["Menjelaskan nasionalisme, identitas nasional, dan fungsi identitas nasional.","Membedakan nasionalisme, patriotisme, cinta tanah air, dan bela negara.","Menilai sikap yang menunjukkan nasionalisme inklusif di era global."],
+ pengantar:"Kompetensi nasionalisme menguji kemampuan mewujudkan kepentingan nasional sambil mempertahankan identitas nasional. Soal sering berupa kasus sehari-hari: produk lokal, budaya, media sosial, pemilu, atau hubungan dengan bangsa lain.",
+ strategi:["Cari tiga unsur: identitas nasional, persatuan, dan kepentingan nasional. Opsi terbaik biasanya menguatkan salah satunya tanpa merugikan pihak lain.","Nasionalisme yang benar bersifat inklusif: bangga pada bangsa sendiri tanpa merendahkan bangsa lain (bukan chauvinisme).","Bila ada opsi yang menolak semua hal asing, itu biasanya pengecoh. Yang diharapkan adalah memilih dan menyaring."],
+ salah:["Menganggap menolak semua produk impor sebagai nasionalisme. Yang tepat adalah mengutamakan produk dalam negeri secara wajar.","Menukar patriotisme (rela berkorban, aksi nyata) dengan nasionalisme (kesetiaan dan identitas)."],
+ contoh:[{q:"Dalam festival budaya internasional, tim mahasiswa Indonesia menampilkan tari daerah dan juga belajar tarian tim dari negara lain. Saat ada peserta yang mengejek budaya tim lain, mereka menolak ikut. Sikap tim tersebut paling tepat disebut ...",
+  o:["Chauvinisme, karena menonjolkan budaya sendiri","Nasionalisme inklusif, karena bangga pada identitas sendiri sambil menghormati bangsa lain","Kosmopolitanisme, karena lebih mementingkan budaya dunia","Primordialisme, karena mengutamakan budaya daerah asal","Etnosentrisme, karena menilai budaya lain dengan ukuran budaya sendiri"],k:1,
+  tahu:"Mereka menampilkan budaya sendiri, mau belajar budaya lain, dan menolak mengejek.",tanya:"Istilah sikap yang tepat.",konsep:"Nasionalisme inklusif: cinta dan bangga pada bangsa sendiri tanpa merendahkan bangsa lain.",
+  langkah:["Unsur pertama: bangga menampilkan identitas nasional.","Unsur kedua: menghormati dan belajar budaya bangsa lain.","Gabungan keduanya adalah nasionalisme inklusif."],
+  alasan:"Hanya opsi B yang memuat kedua unsur.",
+  opsi:["Chauvinisme justru merendahkan bangsa lain.","Benar.","Kosmopolitanisme mengabaikan identitas sendiri; tim tetap menampilkan budaya Indonesia.","Primordialisme mengutamakan kelompok asal secara berlebihan; tidak tampak di narasi.","Etnosentrisme menilai rendah budaya lain; tim malah menolak mengejek."]}],
+ ringkasan:["Nasionalisme = identitas nasional + persatuan + kepentingan nasional.","Identitas nasional: kelengkapan negara, budaya, sikap khas (gotong royong, toleransi).","Fungsi identitas: alat interaksi, pembeda, pemersatu, jati diri.","Fase: 1908 Budi Utomo, 1928 Sumpah Pemuda, perjuangan fisik, penataan pemerintahan, reformasi."],
+ ref:["UUD NRI 1945 Pasal 35–36C (bendera, bahasa, lambang, lagu kebangsaan)","UU 24/2009","Al Faiz 2026: tema Nasionalisme (hlm. 50–73)","The Master: Nasionalisme (hlm. 6)"]},
+
+"twk-integritas":{komp:"integritas",tema:["integritas"],lv:"dasar–HOTS",
+ tujuan:["Mengenali sembilan nilai integritas dari unsur penandanya.","Menerapkan integritas pada kasus jabatan publik (gratifikasi, konflik kepentingan, temuan pemeriksaan).","Memilih tindakan yang konsisten antara ucapan, aturan, dan perbuatan."],
+ pengantar:"Integritas berarti konsisten antara yang dikatakan dan yang dilakukan, sesuai kode etik dan moral. Soal SKD biasanya memberi narasi tokoh atau kasus kantor, lalu menanyakan nilai yang tercermin atau tindakan yang paling berintegritas.",
+ strategi:["Metode unsur: jujur = keterbukaan; disiplin = patuh aturan; tanggung jawab = menanggung akibat dan memperbaiki; kerja keras = gigih dan tidak asal-asalan; mandiri = tidak bergantung; sederhana = tidak berlebihan; peduli = memperhatikan orang lain; berani = tidak gentar ancaman; adil = sesuai kewenangan dan tidak pandang bulu.","Untuk kasus kantor, opsi terbaik menolak pelanggaran dan memakai jalur resmi (melapor, mengembalikan, mencatat).","Jika dua nilai sama-sama muncul, pilih yang menjadi inti tindakan, bukan pembuka cerita."],
+ salah:["Memilih “jujur” setiap ada kata mengaku. Bila inti tindakan memperbaiki kesalahan dan menerima akibat, nilainya tanggung jawab.","Memilih opsi “menyelesaikan secara kekeluargaan” untuk temuan keuangan. Itu menutupi pelanggaran."],
+ contoh:[{q:"Atasan menemukan selisih stok pada catatan yang dibuat Rani. Rani tidak mencari alasan, lalu lembur dua hari untuk menelusuri dan memperbaiki seluruh catatan, serta menerima teguran tertulis. Nilai integritas yang paling menonjol dari Rani adalah ...",
+  o:["Jujur","Disiplin","Bertanggung jawab","Kerja keras","Berani"],k:2,
+  tahu:"Kesalahan ditemukan atasan, bukan diungkap Rani sendiri. Rani memperbaiki kesalahan dan menanggung akibatnya.",tanya:"Nilai yang paling menonjol.",konsep:"Unsur tanggung jawab: memperbaiki kesalahan dan menerima konsekuensi perbuatan.",
+  langkah:["Tandai kata kerja inti: “memperbaiki seluruh catatan” dan “menerima teguran”.","Cocokkan dengan unsur: memperbaiki + menerima konsekuensi = tanggung jawab.","Cek pengecoh: lembur menunjukkan kerja keras, tetapi lembur itu dilakukan untuk memperbaiki kesalahannya sendiri."],
+  alasan:"Seluruh tindakan Rani berpusat pada menanggung dan membereskan kesalahannya.",
+  opsi:["Unsur keterbukaan lemah, karena kesalahan ditemukan atasan.","Tidak ada aturan yang sedang dipatuhi secara khusus.","Benar.","Kerja keras ada, tetapi hanya sarana untuk memperbaiki; bukan inti.","Tidak ada ancaman yang dihadapi."]}],
+ ringkasan:["Sembilan nilai: jujur, disiplin, tanggung jawab, kerja keras, mandiri, sederhana, peduli, berani, adil.","Kenali nilai dari unsurnya, bukan dari ketenaran tokoh.","Gratifikasi terkait jabatan wajib ditolak atau dilaporkan ke KPK paling lambat 30 hari kerja.","Asas penyelenggaraan negara: kepastian hukum, keterbukaan, akuntabilitas, profesionalitas."],
+ ref:["UU 28/1999 tentang Penyelenggaraan Negara yang Bersih dan Bebas KKN","UU 31/1999 jo. UU 20/2001 Pasal 12B–12C (gratifikasi)","Al Faiz 2026: tema Integritas (hlm. 98–118)","The Master: Integritas, sembilan nilai dan unsurnya (hlm. 5)"]},
+
+"twk-belanegara":{komp:"belanegara",tema:["belanegara"],lv:"dasar–HOTS",
+ tujuan:["Menjelaskan definisi bela negara menurut UU dan dasarnya di UUD.","Membedakan lima nilai dasar bela negara dari contoh sikap.","Memilih wujud bela negara nonfisik yang tepat untuk ancaman masa kini."],
+ pengantar:"Bela negara adalah hak dan kewajiban setiap warga negara. Soal 2026 menekankan bela negara nonfisik: sesuai profesi, taat hukum, menjaga lingkungan, literasi digital, dan menghadapi ancaman ideologi atau siber.",
+ strategi:["Lima nilai dasar: cinta tanah air, kesadaran berbangsa dan bernegara, setia pada Pancasila, rela berkorban, kemampuan awal bela negara.","Kata kunci: “produk dalam negeri, menjaga lingkungan, nama baik bangsa” → cinta tanah air. “Menghargai keberagaman, menjalankan hak-kewajiban” → kesadaran berbangsa. “Mengutamakan kepentingan bangsa, sesuai profesi” → rela berkorban. “Sehat fisik dan mental, siap tanggap” → kemampuan awal.","Untuk ancaman, pilih tindakan legal dan konstruktif: melapor, mengedukasi, memakai jalur hukum. Tindakan main hakim sendiri selalu salah."],
+ salah:["Menganggap bela negara hanya militer. UU membedakan bentuk fisik dan nonfisik.","Memilih tindakan heroik yang melanggar hukum (merusak fasilitas pelaku pencemaran)."],
+ contoh:[{q:"Seorang dokter muda memilih bertugas lima tahun di puskesmas daerah perbatasan, padahal tawaran di rumah sakit kota memberi gaji jauh lebih besar. Nilai dasar bela negara yang paling tepat adalah ...",
+  o:["Cinta tanah air","Kesadaran berbangsa dan bernegara","Setia kepada Pancasila sebagai ideologi negara","Rela berkorban untuk bangsa dan negara","Kemampuan awal bela negara"],k:3,
+  tahu:"Ia melepas keuntungan pribadi (gaji besar) demi tugas di wilayah yang membutuhkan, sesuai profesinya.",tanya:"Nilai dasar bela negara.",konsep:"Rela berkorban: mendahulukan kepentingan bangsa di atas kepentingan pribadi dan membela negara sesuai profesi.",
+  langkah:["Cari unsur pengorbanan: gaji lebih besar dilepas.","Cari unsur profesi: ia bertugas sebagai dokter.","Kedua unsur itu adalah ciri rela berkorban."],
+  alasan:"Narasi menonjolkan pilihan yang merugikan diri sendiri demi kepentingan masyarakat perbatasan.",
+  opsi:["Cinta tanah air mungkin melatari, tetapi unsur khasnya (produk lokal, lingkungan, nama baik) tidak muncul.","Kesadaran berbangsa menekankan kerukunan dan keberagaman.","Tidak ada unsur mengamalkan ideologi secara khusus.","Benar.","Kemampuan awal menekankan kesiapan fisik dan mental."]}],
+ ringkasan:["Dasar: UUD Pasal 27 ayat 3 dan Pasal 30 ayat 1–2; UU 3/2002; UU 23/2019 (PSDN).","Bela negara = sikap dan perilaku yang dijiwai kecintaan kepada NKRI.","Lima nilai dasar dan kata kuncinya.","Ancaman: militer, nonmiliter (ideologi, ekonomi, siber), hibrida."],
+ ref:["UUD NRI 1945 Pasal 27 ayat 3, Pasal 30","UU 3/2002 tentang Pertahanan Negara","UU 23/2019 tentang Pengelolaan Sumber Daya Nasional untuk Pertahanan Negara","Al Faiz 2026: tema Bela Negara (hlm. 119–140)","The Master: Bela Negara, lima nilai dasar (hlm. 7–8)"]},
+
+"twk-bahasa":{komp:"bahasa",tema:["gagasan","efektif"],lv:"dasar",
+ tujuan:["Mengingat kaidah ejaan yang paling sering diuji.","Mengenali kalimat efektif dan tidak efektif.","Menentukan letak gagasan utama paragraf."],
+ pengantar:"Bab ini ringkasan seluruh Bahasa Indonesia. Bahasa Indonesia adalah kompetensi resmi TWK 2026; gagasan utama dan kalimat efektif adalah pengayaannya, bukan kompetensi baru. Tiga submateri berikutnya membahas masing-masing lebih dalam.",
+ strategi:["Untuk soal ejaan, uji satu kaidah per opsi dan coret yang jelas salah.","Untuk soal bacaan, baca pertanyaan dulu, lalu cari kalimat yang paling umum.","Soal bahasa relatif cepat. Targetkan 30–60 detik per soal agar waktu tersisa untuk soal kasus."],
+ salah:["Memberi koma sebelum anak kalimat yang mengikuti induk kalimat (“Rapat ditunda, karena hujan”).","Tidak memberi koma sebelum “dan” pada perincian tiga unsur atau lebih."],
+ contoh:[{q:"Kalimat yang penggunaan tanda komanya tepat adalah ...",
+  o:["Rapat ditunda, karena listrik padam.","Karena listrik padam, rapat ditunda.","Panitia menyiapkan kursi, meja dan pengeras suara.","Ia datang terlambat tetapi, tetap mengikuti rapat.","Oleh karena itu kami, meminta maaf."],k:1,
+  tahu:"Ada lima kalimat dengan koma di posisi berbeda.",tanya:"Kalimat dengan koma yang tepat.",konsep:"EYD V: koma dipakai setelah anak kalimat yang mendahului induk kalimat; koma sebelum “dan” pada perincian; koma sebelum “tetapi”; koma setelah ungkapan penghubung antarkalimat.",
+  langkah:["A: anak kalimat di belakang induk, jadi tidak perlu koma.","B: anak kalimat “Karena listrik padam” di depan, jadi koma tepat.","C: perincian tiga unsur perlu koma sebelum “dan”. D: koma seharusnya sebelum “tetapi”. E: koma seharusnya setelah “Oleh karena itu”."],
+  alasan:"Hanya B mengikuti kaidah.",
+  opsi:["Koma tidak dipakai bila anak kalimat mengikuti induk.","Benar.","Seharusnya “kursi, meja, dan pengeras suara”.","Seharusnya “terlambat, tetapi tetap”.","Seharusnya “Oleh karena itu, kami meminta maaf”."]}],
+ ringkasan:["Kapital: unsur geografi + nama diri, jabatan + nama, nama bangsa/suku/bahasa (huruf awal kata bangsa tetap kecil).","Koma: perincian, sebelum tetapi/melainkan/sedangkan, setelah anak kalimat di depan, setelah penghubung antarkalimat.","Kalimat efektif: subjek-predikat jelas, hemat, sejajar, logis.","Gagasan utama: kalimat paling umum yang mencakup semua kalimat lain."],
+ ref:["Pedoman EYD Edisi V (Badan Bahasa, 2022)","UU 24/2009 Bab III (bahasa negara)","The Master: Bahasa Indonesia (hlm. 10–14)","Al Faiz 2026: tema Gagasan Utama (hlm. 141–156) dan Kalimat Efektif (hlm. 157–174)"]},
+
+"twk-bhs-gagasan":{komp:"bahasa",tema:["gagasan"],lv:"dasar–menengah",
+ tujuan:["Menentukan gagasan utama paragraf deduktif, induktif, dan campuran.","Membedakan gagasan utama dari rincian dan contoh.","Menarik simpulan tersurat dan tersirat dari teks pendek."],
+ pengantar:"Soal gagasan utama mengukur pemahaman bacaan dan penalaran dari informasi tertulis, dua hal yang disebut kisi-kisi Bahasa Indonesia 2026.",
+ strategi:["Baca kalimat pertama dan terakhir dulu. Kalimat utama paling sering di salah satunya.","Uji calon jawaban: apakah semua kalimat lain menjelaskannya? Jika tidak, itu rincian.","Penanda simpulan: jadi, dengan demikian, oleh karena itu. Kalimat sesudahnya sering kalimat utama induktif."],
+ salah:["Memilih kalimat yang paling menarik atau paling panjang.","Memilih simpulan yang menambah informasi di luar teks."],
+ contoh:[{q:"(1) Pengguna aplikasi antrean puskesmas naik dua kali lipat dalam setahun. (2) Waktu tunggu pasien turun dari 90 menjadi 35 menit. (3) Keluhan tentang antrean di kotak saran hampir tidak ada lagi. (4) Dengan demikian, antrean daring terbukti memperbaiki layanan puskesmas.\n\nGagasan utama paragraf tersebut adalah ...",
+  o:["Pengguna aplikasi antrean naik dua kali lipat","Waktu tunggu pasien turun drastis","Kotak saran puskesmas tidak lagi berisi keluhan","Antrean daring memperbaiki layanan puskesmas","Puskesmas perlu menambah petugas antrean"],k:3,
+  tahu:"Kalimat 1–3 berisi data. Kalimat 4 diawali “Dengan demikian”.",tanya:"Gagasan utama.",konsep:"Paragraf induktif: rincian di depan, kalimat utama di akhir.",
+  langkah:["Kalimat 1, 2, 3 masing-masing satu bukti khusus.","Kalimat 4 merangkum ketiganya dan diawali penanda simpulan.","Gagasan utama = isi kalimat 4."],
+  alasan:"Hanya opsi D yang mencakup seluruh isi paragraf.",
+  opsi:["Rincian kalimat 1.","Rincian kalimat 2.","Rincian kalimat 3.","Benar.","Tidak dibahas di teks."]}],
+ ringkasan:["Deduktif: utama di awal. Induktif: di akhir. Campuran: awal dan ditegaskan di akhir.","Gagasan utama bersifat umum dan mencakup semua kalimat penjelas.","Simpulan tidak boleh menambah fakta baru."],
+ ref:["The Master: ide pokok dan simpulan (hlm. 14)","Al Faiz 2026: tema Gagasan Utama (hlm. 141–156)"]},
+
+"twk-bhs-efektif":{komp:"bahasa",tema:["efektif"],lv:"dasar–menengah",
+ tujuan:["Menyebut enam ciri kalimat efektif.","Memperbaiki kalimat tanpa subjek, boros, atau tidak sejajar.","Memilih bentuk kata yang tepat (imbuhan dan kesejajaran kelas kata)."],
+ pengantar:"Kalimat efektif adalah bagian pengayaan Bahasa Indonesia. Soalnya meminta memilih kalimat yang paling efektif atau memperbaiki satu bagian kalimat.",
+ strategi:["Periksa urutan: subjek ada? kata mubazir? bentuk sejajar? logis?","Kata depan di awal kalimat (bagi, dalam, di, kepada) sering menghilangkan subjek.","Bentuk kata: pertambahan (hal bertambah) berbeda dengan penambahan (perbuatan menambah)."],
+ salah:["Menganggap kalimat panjang pasti tidak efektif. Yang dinilai adalah strukturnya.","Mempertahankan konjungsi ganda (meskipun ..., namun ...)."],
+ contoh:[{q:"Kalimat yang paling efektif adalah ...",
+  o:["Bagi pegawai yang belum mengisi presensi diharapkan segera mengisinya.","Para pegawai-pegawai diharapkan segera mengisi presensi.","Pegawai yang belum mengisi presensi diharapkan segera mengisinya.","Pegawai yang belum mengisi presensi diharapkan agar supaya segera mengisinya.","Meskipun sudah diingatkan, namun pegawai belum mengisi presensi."],k:2,
+  tahu:"Lima kalimat dengan maksud serupa.",tanya:"Kalimat paling efektif.",konsep:"Kesatuan (subjek jelas), kehematan (tanpa kata mubazir), konjungsi tunggal.",
+  langkah:["A: “Bagi” membuat kalimat tanpa subjek.","B: “para” + bentuk ulang mubazir.","D: “agar supaya” mubazir. E: konjungsi ganda “meskipun … namun”.","C tidak punya masalah tersebut."],
+  alasan:"C memiliki subjek jelas dan hemat.",
+  opsi:["Tanpa subjek.","Mubazir (para + ulang).","Benar.","Mubazir (agar supaya).","Konjungsi ganda."]}],
+ ringkasan:["Enam ciri: kesatuan, kehematan, kesejajaran, kelogisan, ketepatan, kepaduan.","Hindari: para + bentuk ulang, agar supaya, naik ke atas, adalah merupakan, meskipun … namun.","Bentuk kata ikuti makna imbuhan."],
+ ref:["Pedoman EYD Edisi V","The Master: bentuk kata (hlm. 13)","Al Faiz 2026: tema Kalimat Efektif (hlm. 157–174)"]},
+
+"twk-bhs-ejaan":{komp:"bahasa",tema:["efektif"],lv:"dasar",
+ tujuan:["Menerapkan kaidah huruf kapital, huruf miring, dan koma.","Membedakan di/ke kata depan dari di- imbuhan.","Mengenali kata baku yang sering diuji."],
+ pengantar:"Ejaan adalah bagian kisi-kisi Bahasa Indonesia 2026. Satu soal ejaan biasanya hanya menguji satu kaidah, jadi bisa dikerjakan cepat.",
+ strategi:["Kapital jabatan dan geografi hanya bila diikuti nama diri.","Uji di-: bila bisa diganti ke/dari, itu kata depan (dipisah).","Huruf miring untuk judul buku/media dan kata asing atau daerah."],
+ salah:["Menulis kapital “gubernur” tanpa nama (“ia menjadi Gubernur”).","Menulis “di rumah” serangkai atau “dibaca” terpisah."],
+ contoh:[{q:"Penulisan huruf kapital yang tepat terdapat pada kalimat ...",
+  o:["Ia dilantik menjadi Gubernur tahun lalu.","Kami berlibur ke Pantai yang tenang.","Pagi itu Gubernur Jawa Tengah meresmikan pasar.","Mereka belajar Bahasa Indonesia di kelas.","Rombongan tiba pada Hari Senin."],k:2,
+  tahu:"Ada kapital pada jabatan, geografi, bahasa, dan hari.",tanya:"Kapital yang tepat.",konsep:"Jabatan kapital bila diikuti nama orang, instansi, atau tempat; unsur geografi kapital bila diikuti nama diri; kata “bahasa” dan “hari” ditulis kecil.",
+  langkah:["A: “gubernur” tidak diikuti nama → huruf kecil.","B: “pantai” tidak diikuti nama → huruf kecil.","C: “Gubernur Jawa Tengah” diikuti nama tempat → kapital tepat.","D: “bahasa Indonesia”. E: “hari Senin”."],
+  alasan:"Hanya C sesuai kaidah.",
+  opsi:["Seharusnya “gubernur”.","Seharusnya “pantai”.","Benar.","Seharusnya “bahasa Indonesia”.","Seharusnya “hari Senin”."]}],
+ ringkasan:["Kapital: jabatan/geografi + nama diri; nama hari dan bulan kapital, kata “hari/bulan” kecil.","di/ke kata depan dipisah; di- imbuhan disambung.","Kata baku: analisis, praktik, risiko, apotek, izin, jadwal."],
+ ref:["Pedoman EYD Edisi V (2022)","The Master: huruf kapital, huruf miring, koma (hlm. 10–13)"]}
+});
+
+/* MODUL TIU. Hitungan contoh diverifikasi ulang oleh skrip uji (tests/modul.js). Teknik skema senilai/berbalik nilai
+   dan eliminasi opsi per aturan gambar diadaptasi dari pendekatan The Master; tema dari Al Faiz. */
+{
+const FE=(sh,fl,o)=>Object.assign({sh,fl},o||{});
+MOD_ADD({
+"tiu-pecahan":{komp:"n-berhitung",tema:["pecahan"],lv:"dasar–menengah",
+ tujuan:["Menghitung operasi campuran pecahan, desimal, dan persen dengan urutan yang benar.","Mengubah bentuk pecahan dengan cepat (pecahan per 8, persen istimewa).","Memakai estimasi untuk membuang opsi."],
+ pengantar:"Berhitung adalah kompetensi numerik resmi 2026. Soal pecahan dan desimal biasanya bisa diselesaikan tanpa kalkulator bila Anda hafal padanan pecahan-desimal-persen.",
+ strategi:["Ubah semua bilangan ke satu bentuk (biasanya desimal atau pecahan biasa) sebelum menghitung.","Kerjakan kali dan bagi dulu dari kiri, baru tambah dan kurang.","Membagi dengan desimal kecil: ubah ke pecahan. Contoh: ÷ 0,08 = × 100/8 = × 12,5.","Estimasi kasar dulu. Bila hasil kira-kira 5, opsi 17 dan 11 bisa langsung dicoret."],
+ salah:["Menjumlahkan dari kiri ke kanan tanpa mendahulukan perkalian.","Salah tempat koma saat membagi desimal.","Lupa bahwa “a% dari b” = a/100 × b."],
+ rumus:["a/b + c/d = (ad + bc)/bd","a/b ÷ c/d = a/b × d/c","1/8 = 0,125 = 12,5%; 3/8 = 0,375; 1/6 ≈ 16,67%"],
+ contoh:[{q:"0,375 × 16 + 2/5 ÷ 0,08 − 12,5% × 48 = ...",o:["4,5","5","6","11","17"],k:1,
+  tahu:"Operasi campuran dengan desimal, pecahan, dan persen.",tanya:"Hasil akhir.",konsep:"Urutan operasi: kali/bagi dulu, lalu tambah/kurang. Padanan 0,375 = 3/8 dan 12,5% = 1/8.",
+  langkah:["0,375 × 16 = 3/8 × 16 = 6.","2/5 ÷ 0,08 = 0,4 ÷ 0,08 = 5.","12,5% × 48 = 1/8 × 48 = 6.","6 + 5 − 6 = 5."],
+  alasan:"Setiap suku dihitung dulu, baru dijumlahkan.",
+  opsi:["Hasil bila 0,4 ÷ 0,08 dianggap 4,5.","Benar.","Hasil bila 0,4 ÷ 0,08 dihitung 6.","Hasil bila suku terakhir lupa dikurangkan.","Hasil bila suku terakhir ditambahkan, bukan dikurangkan."]}],
+ ringkasan:["Satu bentuk dulu, lalu hitung.","Kali-bagi sebelum tambah-kurang.","Hafalkan pecahan per 8 dan persen istimewa.","Estimasi untuk mencoret opsi."],
+ ref:["The Master: Operasi Hitung Pecahan (hlm. 98–99, soal hlm. 153)","Al Faiz 2026: tema Pecahan dan Desimal (hlm. 176–193)"]},
+
+"tiu-xy":{komp:"n-kuantitatif",tema:["xy"],lv:"menengah",
+ tujuan:["Menghitung dua besaran lalu membandingkannya.","Menguji pilihan hubungan seperti X > Y, X = 2Y.","Tahu kapan jawaban “tidak dapat ditentukan” benar."],
+ pengantar:"Perbandingan kuantitatif adalah kompetensi numerik resmi 2026. Soal menyajikan dua besaran X dan Y (atau kolom A dan B) dan menanyakan hubungannya.",
+ strategi:["Hitung X dan Y sampai angka pasti, lalu uji opsi satu per satu.","Bila X dan Y memuat variabel bebas (misalnya x bilangan bulat apa saja), uji dua nilai berbeda. Bila hubungan berubah, jawabannya “tidak dapat ditentukan”.","Sifat cepat: a% dari b = b% dari a."],
+ salah:["Memilih “tidak dapat ditentukan” padahal angkanya pasti.","Berhenti setelah X > Y benar, padahal ada opsi lebih spesifik (X = 2Y) yang juga benar. Baca semua opsi."],
+ contoh:[{q:"X = 3/4 dari 2/3 dari 120\nY = 25% dari 240 − 0,2 × 50\n\nHubungan X dan Y yang tepat adalah ...",o:["X > Y","X < Y","X = Y","X = 2Y","Hubungan X dan Y tidak dapat ditentukan"],k:0,
+  tahu:"X dan Y bisa dihitung pasti.",tanya:"Hubungan X dan Y.",konsep:"“dari” berarti dikali. Hitung bertahap.",
+  langkah:["2/3 × 120 = 80, lalu 3/4 × 80 = 60. Jadi X = 60.","25% × 240 = 60 dan 0,2 × 50 = 10. Jadi Y = 50.","60 > 50, sedangkan 2Y = 100 ≠ 60."],
+  alasan:"X = 60 dan Y = 50.",
+  opsi:["Benar.","Terbalik.","Terjadi bila 0,2 × 50 lupa dikurangkan.","2Y = 100, bukan 60.","Angka pasti, jadi hubungan bisa ditentukan."]}],
+ ringkasan:["Hitung pasti, baru bandingkan.","Variabel bebas → uji dua nilai.","a% dari b = b% dari a."],
+ ref:["The Master: Perbandingan Kuantitatif (hlm. 102, soal hlm. 164)","Al Faiz 2026: tema Hubungan X dan Y (hlm. 194–212)"]},
+
+"tiu-deret":{komp:"n-deret",tema:["polabilangan"],lv:"dasar–sulit",
+ tujuan:["Memeriksa pola deret secara berurutan (selisih, selisih bertingkat, rasio, lompat).","Menguji pola pada seluruh suku, bukan hanya dua suku awal.","Menyelesaikan deret campuran dua pola."],
+ pengantar:"Deret angka adalah kompetensi numerik resmi 2026. Kuncinya adalah urutan pemeriksaan yang tetap agar tidak menebak.",
+ strategi:["Urutan cek: (1) selisih, (2) selisih dari selisih, (3) rasio, (4) pisah suku ganjil-genap, (5) kelompok tiga.","Kenaikan kecil dan tetap → tambah. Kenaikan makin besar → kali atau bertingkat. Naik-turun → dua pola selang-seling.","Uji pola yang ditemukan ke semua suku sebelum memilih."],
+ salah:["Berhenti di pola dua suku pertama.","Tidak mencoba memisah suku ganjil dan genap untuk deret naik-turun."],
+ contoh:[{q:"4, 6, 10, 18, 34, ...",o:["50","58","66","68","70"],k:2,
+  tahu:"Deret naik makin cepat.",tanya:"Suku berikutnya.",konsep:"Selisih bertingkat: selisihnya sendiri membentuk deret.",
+  langkah:["Selisih: 2, 4, 8, 16.","Selisih itu dikali 2, jadi selisih berikutnya 32.","34 + 32 = 66.","Cek dengan cara lain: setiap suku × 2 − 2 (4→6→10→18→34→66). Hasilnya sama."],
+  alasan:"Dua cara memberi 66, jadi polanya konsisten.",
+  opsi:["Selisih 16 dianggap tetap.","Salah hitung (+24).","Benar.","34 × 2 tanpa dikurangi 2.","Salah hitung (+36)."]}],
+ ringkasan:["Selisih → bertingkat → rasio → lompat → kelompok.","Uji ke semua suku.","Cocokkan dengan dua cara bila sempat."],
+ ref:["The Master: Deret Angka, lima tips membaca pola (hlm. 100, soal hlm. 143)","Al Faiz 2026: tema Pola Bilangan (hlm. 275–289)"]},
+
+"tiu-perbandingan":{komp:"n-cerita",tema:["perbandingan"],lv:"menengah–sulit",
+ tujuan:["Menentukan apakah dua besaran senilai atau berbalik nilai.","Memakai perkalian silang (senilai) dan perkalian lurus (berbalik nilai).","Menyelesaikan soal pekerja yang berubah di tengah pekerjaan."],
+ pengantar:"Soal cerita adalah kompetensi numerik resmi 2026. Perbandingan senilai dan berbalik nilai adalah tipe soal cerita yang paling sering keluar.",
+ strategi:["Tanya: bila satu besaran naik, besaran lain naik (senilai) atau turun (berbalik)?","Senilai: a₁/b₁ = a₂/b₂ (perkalian silang). Berbalik: a₁ × b₁ = a₂ × b₂ (perkalian lurus).","Pekerja berubah: hitung total pekerjaan dalam orang-hari, kurangi yang sudah selesai, bagi dengan pekerja yang tersisa.","Gambar skema panah dua baris seperti di buku: arah panah sama = senilai, berlawanan = berbalik."],
+ salah:["Memakai perkalian silang untuk pekerja-hari (seharusnya berbalik).","Menjawab total hari, padahal yang ditanya sisa hari atau tambahan pekerja."],
+ rumus:["Senilai: a₁ : b₁ = a₂ : b₂","Berbalik: a₁ × b₁ = a₂ × b₂","Total kerja = pekerja × hari"],
+ contoh:[{q:"Sebuah pekerjaan direncanakan selesai dalam 24 hari oleh 15 pekerja. Setelah 8 hari, 5 pekerja dipindahkan ke proyek lain. Sisa pekerjaan akan selesai dalam ... hari lagi.",o:["16","20","24","30","32"],k:2,
+  tahu:"15 pekerja, 24 hari, 8 hari sudah berjalan, sisa pekerja 10.",tanya:"Hari yang dibutuhkan untuk sisa pekerjaan.",konsep:"Berbalik nilai: pekerja lebih sedikit, waktu lebih lama. Pakai satuan orang-hari.",
+  langkah:["Total pekerjaan: 15 × 24 = 360 orang-hari.","Sudah dikerjakan: 15 × 8 = 120 orang-hari.","Sisa: 360 − 120 = 240 orang-hari.","Dikerjakan 10 pekerja: 240 ÷ 10 = 24 hari."],
+  alasan:"Sisa pekerjaan dibagi jumlah pekerja yang tersisa.",
+  opsi:["Ini sisa hari bila pekerja tidak berkurang (24 − 8).","Salah hitung.","Benar.","Hasil bila total 360 dibagi 12.","Hasil bila total 24 hari ditambah 8."]}],
+ ringkasan:["Senilai = naik-naik; berbalik = naik-turun.","Orang-hari untuk soal pekerja.","Baca yang ditanya: sisa, total, atau tambahan."],
+ ref:["The Master: Perbandingan Senilai atau Terbalik (hlm. 100–102), Soal Cerita Perbandingan (hlm. 177)","Al Faiz 2026: tema Perbandingan Senilai dan Tak Senilai (hlm. 290–313)"]},
+
+"tiu-tabel":{komp:"n-cerita",tema:["tabel"],lv:"menengah–sulit",
+ tujuan:["Membaca syarat soal sebelum menghitung.","Membedakan perubahan absolut dan perubahan persentase.","Menghitung hanya baris yang perlu."],
+ pengantar:"Analisis tabel termasuk soal cerita dan berhitung (kompetensi numerik 2026). Jebakannya hampir selalu pada kata yang ditanya: jumlah, selisih, rata-rata, atau persentase.",
+ strategi:["Baca pertanyaan dulu, garis bawahi satuannya (persen atau angka).","Persentase kenaikan = (akhir − awal) ÷ awal × 100%. Bandingkan dengan pecahan bila cukup.","Coret baris yang jelas turun atau tetap sebelum menghitung."],
+ salah:["Memilih kenaikan absolut terbesar ketika yang ditanya persentase.","Membagi dengan nilai akhir, bukan nilai awal."],
+ rumus:["Persen perubahan = (akhir − awal) ÷ awal × 100%","Rata-rata = jumlah ÷ banyak data"],
+ contoh:[{q:"Tabel menunjukkan penjualan (unit) lima toko.\n\nToko dengan persentase kenaikan penjualan terbesar dari Januari ke Maret adalah ...",tb:{h:["Toko","Januari","Februari","Maret"],r:[["A","50","65","80"],["B","200","230","260"],["C","150","135","120"],["D","120","150","168"],["E","140","150","140"]]},o:["Toko A","Toko B","Toko C","Toko D","Toko E"],k:0,
+  tahu:"Penjualan Januari dan Maret tiap toko.",tanya:"Persentase kenaikan terbesar.",konsep:"Persen kenaikan dihitung terhadap nilai awal (Januari).",
+  langkah:["Coret C (turun) dan E (tetap).","A: (80 − 50) ÷ 50 = 30/50 = 60%.","B: 60 ÷ 200 = 30%.","D: 48 ÷ 120 = 40%.","Terbesar: A."],
+  alasan:"Kenaikan A paling kecil angkanya (30 unit), tetapi paling besar dibanding penjualan awalnya.",
+  opsi:["Benar (60%).","Kenaikan absolut terbesar (60 unit), tetapi hanya 30%.","Penjualan turun.","40%.","Tidak naik."]}],
+ ringkasan:["Pertanyaan dulu, angka kemudian.","Absolut ≠ persentase.","Persen terhadap nilai awal."],
+ ref:["The Master: Analisis Data Tabel (hlm. 102–103, soal hlm. 190)","Al Faiz 2026: tema Tabel (hlm. 384–400)"]},
+
+"tiu-analogi":{komp:"pendukung",tema:["analogi"],lv:"dasar–menengah",
+ tujuan:["Merumuskan hubungan pasangan kata dalam satu kalimat penghubung.","Mengenali sepuluh jenis hubungan analogi.","Mengerjakan tiga tipe soal: melengkapi, memilih pasangan, analogi ganda."],
+ pengantar:"Analogi kata tidak disebut di kisi-kisi verbal 2026 (yang disebut silogisme, induktif, analitis). Di web ini analogi tetap ada sebagai <b>latihan pendukung</b>, karena melatih ketelitian membaca hubungan.",
+ strategi:["Buat kalimat penghubung yang spesifik: “termometer adalah alat untuk mengukur suhu”.","Uji kalimat itu ke setiap opsi; yang paling pas dengan kalimat yang sama adalah jawabannya.","Jika lebih dari satu cocok, buat kalimatnya lebih spesifik."],
+ salah:["Hubungan terlalu umum (“berkaitan dengan”), sehingga banyak opsi terlihat benar.","Membalik urutan pasangan."],
+ contoh:[{q:"TERMOMETER : SUHU = BAROMETER : ...",o:["Hujan","Angin","Tekanan udara","Kelembapan","Cuaca"],k:2,
+  tahu:"Termometer mengukur suhu.",tanya:"Yang diukur barometer.",konsep:"Hubungan alat ukur dan besaran yang diukur.",
+  langkah:["Kalimat penghubung: “X adalah alat untuk mengukur Y”.","Barometer adalah alat untuk mengukur tekanan udara."],
+  alasan:"Hanya tekanan udara yang diukur barometer.",
+  opsi:["Curah hujan diukur ombrometer.","Kecepatan angin diukur anemometer.","Benar.","Kelembapan diukur higrometer.","Cuaca terlalu umum, bukan besaran."]}],
+ ringkasan:["Kalimat penghubung spesifik.","Jaga urutan pasangan.","Sepuluh hubungan: sinonim, antonim, jenis, sebab-akibat, benda-sifat, orang-profesi, definisi, urutan, indra, runtun peristiwa."],
+ ref:["The Master: Analogi, sepuluh hubungan dan tiga tipe (hlm. 94–95)","Al Faiz 2026: tema Analogi Kata dan Kalimat (hlm. 213–235)"]},
+
+"tiu-polakalimat":{komp:"pendukung",tema:["polakalimat"],lv:"dasar",
+ tujuan:["Menentukan fungsi S, P, O, Pel, dan K.","Membedakan objek dari pelengkap.","Menyusun pola kalimat yang benar."],
+ pengantar:"Pola kalimat adalah latihan pendukung (tidak disebut di kisi-kisi 2026). Materinya juga membantu soal kalimat efektif di TWK.",
+ strategi:["Cari predikat (kata kerja/inti) dulu, lalu tanya “siapa/apa?” untuk subjek.","Objek bisa menjadi subjek bila kalimat dipasifkan; pelengkap tidak bisa.","Keterangan menjawab kapan, di mana, bagaimana, mengapa."],
+ salah:["Mengira semua kata benda setelah predikat adalah objek."],
+ contoh:[{q:"Pola kalimat “Ibu membelikan adik sepatu baru kemarin.” adalah ...",o:["S-P-O-K","S-P-O-Pel-K","S-P-Pel-O-K","S-P-K","S-P-O-O-K"],k:1,
+  tahu:"Ada dua kata benda setelah predikat: adik dan sepatu baru.",tanya:"Pola kalimat.",konsep:"Verba berakhiran -kan seperti membelikan bisa diikuti objek dan pelengkap.",
+  langkah:["P = membelikan; S = Ibu.","Uji pasif: “Adik dibelikan sepatu baru oleh Ibu” → adik = objek.","Sepatu baru tidak bisa menjadi subjek pasif kalimat ini → pelengkap.","Kemarin = keterangan waktu."],
+  alasan:"S (Ibu) P (membelikan) O (adik) Pel (sepatu baru) K (kemarin).",
+  opsi:["Melewatkan pelengkap.","Benar.","Urutan O dan Pel terbalik.","Melewatkan objek dan pelengkap.","Kalimat tidak punya dua objek."]}],
+ ringkasan:["P dulu, lalu S.","Uji pasif untuk objek.","Pelengkap tidak bisa menjadi subjek pasif."],
+ ref:["Al Faiz 2026: tema Pola Kalimat (hlm. 236–248)"]},
+
+"tiu-silogisme":{komp:"v-silogisme",tema:["silogisme"],lv:"menengah–HOTS",
+ tujuan:["Menarik kesimpulan sah dengan modus ponens, modus tollens, dan silogisme berantai.","Mengenali kesimpulan yang tampak benar tetapi tidak sah.","Memakai aturan premis partikular dan premis negatif."],
+ pengantar:"Silogisme adalah penalaran deduktif: kesimpulan harus pasti dari premis, tanpa pengetahuan luar. Ini kompetensi verbal resmi 2026.",
+ strategi:["Ubah premis menjadi diagram himpunan (lingkaran) atau notasi p → q.","Sah: p→q, p ⇒ q. p→q, ~q ⇒ ~p. p→q, q→r ⇒ p→r.","Tidak sah: p→q, q ⇒ p. p→q, ~p ⇒ ~q.","Satu premis “sebagian” → kesimpulan “sebagian”. Satu premis negatif → kesimpulan negatif.","Bila premis tidak cukup untuk kesimpulan pasti, pilih opsi “mungkin” yang tidak bertentangan dengan premis."],
+ salah:["“Semua A adalah B; sebagian B adalah C” lalu menyimpulkan “sebagian A adalah C”. Ini tidak sah.","Menggeser subjek kesimpulan, misalnya dari “tindakan” ke “orang”."],
+ contoh:[{q:"Semua peserta pelatihan menerima sertifikat.\nSebagian penerima sertifikat adalah pegawai baru.\n\nKesimpulan yang paling tepat adalah ...",o:["Semua pegawai baru adalah peserta pelatihan","Sebagian peserta pelatihan adalah pegawai baru","Sebagian pegawai baru mungkin peserta pelatihan","Tidak ada pegawai baru yang menjadi peserta pelatihan","Semua penerima sertifikat adalah peserta pelatihan"],k:2,
+  tahu:"Peserta ⊂ penerima sertifikat. Sebagian penerima sertifikat adalah pegawai baru.",tanya:"Kesimpulan yang tepat.",konsep:"Pegawai baru yang menerima sertifikat bisa berada di dalam atau di luar lingkaran peserta pelatihan.",
+  langkah:["Gambar lingkaran Peserta di dalam lingkaran Penerima.","Lingkaran Pegawai baru memotong Penerima, tetapi tidak diketahui apakah memotong Peserta.","Jadi tidak ada kesimpulan pasti tentang pegawai baru dan peserta.","Yang tidak bertentangan: sebagian pegawai baru mungkin peserta pelatihan."],
+  alasan:"Premis tidak cukup untuk kesimpulan pasti; opsi “mungkin” tidak bertentangan.",
+  opsi:["Tidak ada premis yang mendukung.","Tidak sah: irisan pegawai baru bisa seluruhnya di luar peserta.","Benar.","Tidak bisa dipastikan juga.","Pembalikan premis 1, tidak sah."]}],
+ ringkasan:["Ponens dan tollens sah; membalik dan meniadakan anteseden tidak sah.","Partikular → partikular; negatif → negatif.","Tidak cukup → pilih “mungkin” yang konsisten."],
+ ref:["The Master: Silogisme, penalaran langsung, tidak langsung, transisi (hlm. 96–97). Catatan: contoh premis negatif hlm. 97 menggeser subjek; lihat source-mapping.","Al Faiz 2026: tema Silogisme (hlm. 249–274)"]},
+
+"tiu-analitis":{komp:"v-analitis",tema:["analitis"],lv:"sulit–HOTS",
+ tujuan:["Membaca struktur soal: pengantar, pembatas, pertanyaan.","Menyusun diagram posisi dari syarat yang paling pasti.","Membedakan pertanyaan “pasti benar” dan “mungkin benar”."],
+ pengantar:"Penalaran analitis adalah kompetensi verbal resmi 2026. Tidak ada rumus; yang diuji adalah ketelitian menyusun informasi.",
+ strategi:["Tulis semua syarat dalam simbol singkat (Q = P + 1).","Mulai dari syarat posisi tetap, lalu syarat relatif.","Untuk “pasti benar”, cek semua susunan yang mungkin. Untuk “mungkin benar”, cukup satu susunan.","Bila soal memberi syarat tambahan (“jika P nomor 1”), pakai hanya untuk soal itu."],
+ salah:["Membawa syarat tambahan dari soal sebelumnya.","Menganggap kanan dan kiri dari sudut pandang pembaca, padahal soal duduk melingkar memakai sudut pandang orang yang menghadap pusat."],
+ contoh:[{q:"Lima pegawai P, Q, R, S, T antre di nomor 1 sampai 5.\n• S di nomor 3.\n• Q tepat di belakang P.\n• T tidak di nomor 1.\n• R di depan T.\n\nJika P di nomor 1, pegawai di nomor 5 adalah ...",o:["P","Q","R","S","T"],k:4,
+  tahu:"Empat syarat dan satu syarat tambahan (P nomor 1).",tanya:"Pegawai nomor 5.",konsep:"Isi posisi tetap dulu, lalu syarat relatif.",
+  langkah:["P = 1, maka Q = 2 (tepat di belakang P).","S = 3 (tetap).","Sisa R dan T untuk nomor 4 dan 5.","R di depan T, jadi R = 4 dan T = 5."],
+  alasan:"Hanya satu susunan yang memenuhi semua syarat: P, Q, S, R, T.",
+  opsi:["P di nomor 1.","Q di nomor 2.","R harus di depan T, jadi nomor 4.","S di nomor 3.","Benar."]}],
+ ringkasan:["Pengantar, pembatas, pertanyaan.","Pasti dulu, relatif kemudian.","Pasti benar = semua susunan; mungkin benar = satu susunan."],
+ ref:["The Master: Penalaran Analitis, struktur soal (hlm. 98, soal hlm. 127)","Al Faiz 2026: tema Penalaran Analitis (hlm. 359–383)"]},
+
+"tiu-induktif":{komp:"v-induktif",tema:["analitis"],lv:"menengah–HOTS",
+ tujuan:["Membedakan penalaran deduktif, induktif, dan analitis.","Memilih generalisasi yang didukung data tanpa melebih-lebihkan.","Mengenali kesimpulan induktif yang lemah (sampel kecil, sebab tunggal, kata “pasti”)."],
+ pengantar:"Penalaran induktif disebut di kisi-kisi verbal 2026, tetapi tidak punya bab tersendiri di kedua buku. Modul ini ditulis sendiri untuk mengisinya.",
+ strategi:["Deduktif: dari aturan umum ke kasus; kesimpulan pasti bila premis benar (silogisme). Induktif: dari data/kasus ke dugaan umum; kesimpulan paling mungkin, tidak pasti. Analitis: menyusun banyak syarat untuk mencari susunan yang memenuhi.","Kesimpulan induktif terbaik: sesuai data, cakupan tidak lebih luas dari data, memakai kata kemungkinan (cenderung, kemungkinan, sebagian).","Coret opsi dengan kata mutlak (pasti, semua, satu-satunya) bila data tidak mendukung.","Cek kelompok pembanding: bila ada, kesimpulan sebab-akibat lebih kuat."],
+ salah:["Memilih kesimpulan berkata “pasti” dari beberapa contoh.","Menggeneralisasi ke populasi yang lebih luas (satu kota → seluruh Indonesia)."],
+ contoh:[{q:"Di lima kelurahan yang memasang lampu jalan tenaga surya, laporan pencurian malam hari turun 20–35% dalam enam bulan. Di tiga kelurahan lain tanpa lampu tambahan, jumlah laporan relatif tetap.\n\nKesimpulan yang paling tepat adalah ...",o:["Lampu jalan tenaga surya pasti menghapus pencurian malam hari","Pemasangan lampu jalan kemungkinan ikut menurunkan pencurian malam hari di kelurahan tersebut","Pencurian di seluruh Indonesia akan turun 35% bila lampu dipasang","Kelurahan tanpa lampu tambahan memiliki warga yang kurang peduli","Penerangan jalan adalah satu-satunya penyebab turunnya pencurian"],k:1,
+  tahu:"Ada kelompok yang memasang lampu (turun) dan kelompok pembanding (tetap).",tanya:"Kesimpulan induktif terkuat.",konsep:"Generalisasi induktif harus sebanding dengan data dan memakai bahasa kemungkinan.",
+  langkah:["Data mendukung hubungan antara lampu dan penurunan laporan.","Data tidak mendukung kata “pasti”, “seluruh Indonesia”, atau “satu-satunya”.","Opsi B sesuai data dan cakupannya terbatas pada kelurahan yang diamati."],
+  alasan:"B tidak melebihi data dan tetap menangkap pola yang terlihat.",
+  opsi:["“Pasti menghapus” berlebihan; laporan turun, tidak hilang.","Benar.","Generalisasi ke populasi yang jauh lebih luas.","Tidak ada data tentang kepedulian warga.","Faktor lain tidak bisa disingkirkan dari data ini."]}],
+ ringkasan:["Deduktif = pasti; induktif = paling mungkin; analitis = menyusun syarat.","Kesimpulan induktif: sesuai data, cakupan terbatas, kata kemungkinan.","Waspadai “pasti”, “semua”, “satu-satunya”."],
+ ref:["Kisi-kisi verbal KepmenPANRB 674/2026 (silogisme, penalaran induktif, analitis)","Materi ditulis sendiri; kedua buku tidak punya bab induktif"]},
+
+"tiu-figural9":{komp:"f-matriks",tema:["figural9"],lv:"dasar–HOTS",
+ tujuan:["Membaca matriks 3×3 ke dua arah (baris dan kolom).","Mengenali lima sifat yang berubah: bentuk, jumlah, isian, ukuran, rotasi.","Mengenali pola sudoku dan pola gabungan (XOR)."],
+ pengantar:"Penalaran matriks adalah kompetensi figural resmi 2026. The Master tidak punya bab 9 kotak, jadi modul ini mengikuti struktur Al Faiz dengan gambar buatan sendiri.",
+ strategi:["Cek baris dulu: sifat apa yang tetap dan apa yang berubah? Lalu cek kolom.","Biasanya satu arah mengatur satu sifat (baris = bentuk, kolom = ukuran).","Eliminasi per aturan: aturan bentuk mencoret dua opsi, aturan ukuran mencoret dua lagi."],
+ salah:["Hanya membaca baris dan lupa kolom.","Mengira opsi yang “mirip semua” pasti benar tanpa mengecek satu per satu sifatnya."],
+ contoh:[{q:"Perhatikan matriks 3 × 3 berikut. Gambar yang tepat untuk mengisi kotak bertanda tanya adalah ...",
+  fig:{tp:"matriks",cells:[0,1,2].flatMap(r=>[0,1,2].map(c=>r===2&&c===2?null:FE(["square","diamond","hexagon"][r],"none",{s:[.4,.65,.95][c]})))},
+  fo:[FE("hexagon","none",{s:.4}),FE("hexagon","solid",{s:.95}),FE("pentagon","none",{s:.95}),FE("hexagon","none",{s:.95}),FE("diamond","none",{s:.95})],k:3,
+  tahu:"Baris 1 persegi, baris 2 belah ketupat, baris 3 segi enam. Kolom 1 kecil, kolom 2 sedang, kolom 3 besar.",tanya:"Isi kotak baris 3 kolom 3.",konsep:"Baris mengatur bentuk, kolom mengatur ukuran; isian selalu putih.",
+  langkah:["Aturan baris: bentuk sama dalam satu baris → kotak terakhir segi enam. Opsi C (segi lima) dan E (belah ketupat) gugur.","Aturan kolom: ukuran membesar → kotak terakhir besar. Opsi A (kecil) gugur.","Aturan isian: semua putih. Opsi B (hitam) gugur.","Sisa: D."],
+  alasan:"D memenuhi ketiga aturan: segi enam, besar, putih.",
+  opsi:["Ukurannya kecil (aturan kolom).","Isiannya hitam.","Bentuknya segi lima (aturan baris).","Benar.","Bentuknya belah ketupat."]}],
+ ringkasan:["Baris dan kolom.","Satu arah satu sifat.","Eliminasi per aturan."],
+ ref:["Al Faiz 2026: tema Figural 9 Kotak (hlm. 314–337)","Gambar dan soal dibuat sendiri dengan renderer SVG internal"]},
+
+"tiu-figural":{komp:"f-analogi",tema:["figural"],lv:"dasar–HOTS",
+ tujuan:["Menemukan transformasi dari gambar 1 ke gambar 2 lalu menerapkannya ke gambar 3 (analogi).","Melanjutkan deret gambar (serial) dengan memisahkan unsur.","Mengenali pencerminan, rotasi, perubahan warna, jumlah sisi, dan perpindahan posisi."],
+ pengantar:"Kompetensi figural resmi 2026 adalah serial, analogi, dan penalaran matriks. Ketaksamaan atau klasifikasi gambar adalah latihan pendukung.",
+ strategi:["Daftar semua perubahan dari gambar 1 ke 2: bentuk, warna, ukuran, arah, posisi, jumlah.","Terapkan perubahan yang sama, urutan yang sama, ke gambar 3.","Eliminasi opsi per aturan (gaya pembahasan buku): aturan warna mencoret dua opsi, aturan arah mencoret dua lagi.","Untuk serial, pisahkan unsur (misalnya panah dan titik) lalu cari pola masing-masing.","Lewati soal bila belum menemukan pola dalam sekitar 40 detik, lalu kembali di akhir."],
+ salah:["Menyamakan rotasi 180° dengan pencerminan. Untuk bentuk simetris hasilnya bisa sama, untuk bentuk tidak simetris berbeda.","Hanya menerapkan satu dari dua perubahan."],
+ contoh:[{q:"Gambar 1 berhubungan dengan gambar 2. Gambar yang berhubungan dengan gambar 3 dengan cara yang sama adalah ...",
+  fig:{tp:"analogi",cells:[FE("arrow","none",{r:0,s:.85}),FE("arrow","solid",{r:180,s:.85}),FE("triangle","none",{r:0,s:.85}),null]},
+  fo:[FE("triangle","solid",{r:0,s:.85}),FE("triangle","none",{r:180,s:.85}),FE("triangle","solid",{r:180,s:.85}),FE("triangle","solid",{r:90,s:.85}),FE("square","solid",{s:.85})],k:2,
+  tahu:"Gambar 1: panah putih ke kanan. Gambar 2: panah hitam ke kiri.",tanya:"Pasangan gambar 3 (segitiga putih menunjuk ke atas).",konsep:"Dua perubahan sekaligus: diputar 180° dan warna dibalik dari putih menjadi hitam.",
+  langkah:["Perubahan arah: kanan → kiri, berarti diputar 180°. Segitiga ke atas menjadi ke bawah. Opsi A dan D gugur.","Perubahan warna: putih → hitam. Opsi B gugur.","Bentuk tetap: opsi E (persegi) gugur.","Sisa: C."],
+  alasan:"C menerapkan kedua perubahan: segitiga hitam menunjuk ke bawah.",
+  opsi:["Warna benar, arah tidak diputar.","Arah benar, warna tetap putih.","Benar.","Hanya diputar 90°.","Bentuk berubah."]}],
+ ringkasan:["Daftar semua perubahan.","Terapkan semua, bukan sebagian.","Eliminasi per aturan."],
+ ref:["The Master: Kemampuan Figural, analogi, seri, ketaksamaan gambar (hlm. 103–105, soal hlm. 199–214). Buku mengutip Permenpan 23/2019; kisi-kisi 2026 mengganti ketaksamaan dengan penalaran matriks.","Al Faiz 2026: tema Figural (hlm. 338–358)"]},
+
+"tiu-strategi":{komp:"n-berhitung",tema:["pecahan"],lv:"dasar",
+ tujuan:["Menghitung target minimal TIU (≥80 = minimal 16 benar dari 35).","Mengatur urutan mengerjakan soal agar waktu cukup.","Memakai cara cepat yang selalu berlaku, bukan trik yang hanya cocok untuk satu soal."],
+ pengantar:"Modul ini membahas strategi umum TIU. TIU adalah subtes yang paling sering membuat waktu habis.",
+ strategi:["Satu putaran cepat: kerjakan soal yang terlihat jelas (pecahan, deret, silogisme). Tandai ragu-ragu untuk soal panjang.","Putaran kedua: soal cerita, analitis, dan figural rumit.","Tidak ada nilai minus. Isi semua soal sebelum waktu habis.","Cara cepat yang sah adalah sifat aljabar yang selalu benar, misalnya (a − b)(a + b) = a² − b²."],
+ salah:["Menghabiskan 3 menit untuk satu soal analitis di awal.","Memakai “trik” menebak opsi tengah. Trik ini tidak punya dasar."],
+ rumus:["(a − b)(a + b) = a² − b²","ab + ac = a(b + c)","Target: 16 benar × 5 = 80"],
+ contoh:[{q:"49 × 51 = ...",o:["2.399","2.450","2.499","2.501","2.599"],k:2,
+  tahu:"Dua bilangan yang mengapit 50.",tanya:"Hasil kali.",konsep:"(a − b)(a + b) = a² − b² dengan a = 50 dan b = 1.",
+  langkah:["49 × 51 = (50 − 1)(50 + 1).","= 50² − 1² = 2.500 − 1 = 2.499."],
+  alasan:"Sifat selisih kuadrat selalu berlaku untuk dua bilangan yang berjarak sama dari satu angka bulat.",
+  opsi:["Kurang 100.","Hasil 49 × 50.","Benar.","Tanda salah (+1).","Lebih 100."]}],
+ ringkasan:["Ambang TIU 80 = 16 benar.","Dua putaran mengerjakan.","Cara cepat harus berupa sifat yang selalu benar."],
+ ref:["KepmenPANRB 674/2026 Lampiran II (ambang TIU 80)"]}
+});
+}
+
+/* MODUL TKP. Setiap contoh memakai rubrik eksplisit (skor 1–5 berbeda + alasan tiap opsi). Rubrik latihan, bukan kunci BKN.
+   Ciri soal per kompetensi diadaptasi dari pendekatan The Master (Bagian III); tema dari Al Faiz. */
+MOD_ADD({
+"tkp-lensa":{komp:"pelayanan",tema:["pelayanan","profesional","jejaring","tik","sosbud","radikal"],lv:"dasar",
+ tujuan:["Memakai nilai dasar ASN BerAKHLAK sebagai lensa menilai opsi.","Membedakan ciri opsi skor tinggi dan skor rendah.","Memahami bahwa rubrik di web adalah rubrik latihan, bukan kunci resmi BKN."],
+ pengantar:"TKP tidak punya jawaban salah: setiap opsi bernilai 1–5. Tujuannya adalah selalu memilih opsi bernilai tertinggi. Lensa BerAKHLAK (UU 20/2023 tentang ASN) membantu membedakan opsi yang sama-sama terlihat baik.",
+ strategi:["Skor 5: menyelesaikan akar masalah, sesuai aturan, proaktif, melibatkan pihak tepat, menjaga hubungan.","Skor 3–4: baik tetapi kurang lengkap, atau menunda.","Skor 1–2: menghindar, melempar tanggung jawab, emosional, melanggar aturan, mementingkan diri."],
+ salah:["Memilih opsi yang paling “sopan” tetapi tidak menyelesaikan masalah.","Memilih opsi yang melampaui wewenang jabatan di soal."],
+ contoh:[{q:"Anda staf baru. Pada hari kedua, atasan meminta Anda menyusun rekap data kunjungan dengan format yang belum pernah Anda lihat. Tindakan Anda ...",
+  o:["Menolak karena belum mendapat pelatihan","Menunggu sampai ada rekan yang sempat mengajari","Mempelajari contoh rekap lama dan SOP, lalu bertanya kepada rekan untuk bagian yang belum jelas, dan menyerahkan tepat waktu","Mengerjakan sebisanya tanpa bertanya agar terlihat mandiri","Meminta rekan senior mengerjakannya"],
+  sc:[1,2,5,3,4],rb:["Menolak tugas wajar tanpa mencoba; tidak profesional.","Pasif dan menunda; tugas bisa terlambat.","Belajar mandiri, bertanya seperlunya, dan tetap bertanggung jawab atas tenggat. Kompeten dan adaptif.","Ada inisiatif, tetapi risiko kesalahan tinggi karena enggan bertanya.","Tugas selesai, tetapi bukan oleh Anda; tidak menumbuhkan kompetensi."],
+  tahu:"Tugas baru, belum terlatih, ada rekan dan dokumen lama.",tanya:"Tindakan terbaik.",konsep:"Kompeten dan adaptif: mau belajar cepat dan tetap menyelesaikan tugas.",
+  langkah:["Coret opsi menolak dan menunggu (skor rendah).","Bandingkan C, D, E: C belajar dan bertanya, D tidak bertanya, E melempar tugas.","C paling lengkap."],alasan:"C menyelesaikan tugas tepat waktu sambil menutup kekurangan pengetahuan."}],
+ ringkasan:["BerAKHLAK: Berorientasi pelayanan, Akuntabel, Kompeten, Harmonis, Loyal, Adaptif, Kolaboratif.","Pilih opsi yang menyelesaikan akar masalah sesuai peran.","Rubrik web = rubrik latihan buatan sendiri."],
+ ref:["UU 20/2023 tentang ASN (nilai dasar BerAKHLAK)","KepmenPANRB 674/2026: TKP bernilai 1–5, tidak menjawab 0"]},
+
+"tkp-pelayanan":{komp:"pelayanan",tema:["pelayanan"],lv:"menengah",
+ tujuan:["Menjelaskan kompetensi pelayanan publik yang dinilai.","Mengenali dilema khas: layanan adil sesuai prosedur vs perlakuan khusus.","Memilih tindakan yang adil, ramah, cepat, dan tetap sesuai standar."],
+ pengantar:"<b>Kompetensi yang dinilai:</b> kemampuan memberi layanan yang adil, ramah, dan sesuai standar. <b>Ciri soal:</b> tokoh adalah petugas layanan (loket, administrasi kependudukan, tiket, informasi), dan ada pihak yang meminta didahulukan atau dilayani di luar prosedur.",
+ strategi:["Prinsip: semua dilayani adil sesuai urutan dan prosedur. Pengecualian hanya untuk kelompok rentan atau darurat (lansia, difabel, ibu hamil, kondisi medis).","Jelaskan aturan dengan ramah, lalu tawarkan solusi resmi (antrean prioritas, layanan daring, jadwal ulang).","Keluhan: dengarkan, minta maaf atas ketidaknyamanan, tindak lanjuti, catat untuk perbaikan."],
+ salah:["Mendahulukan kenalan atau pejabat tanpa alasan darurat.","Menolak dengan kaku tanpa memberi solusi.","Menerima imbalan untuk mempercepat layanan."],
+ contoh:[{q:"Anda petugas loket akta kelahiran. Seorang warga yang mengaku kerabat camat meminta berkasnya diproses lebih dulu, padahal antrean masih panjang dan tidak ada keadaan darurat. Tindakan Anda ...",
+  o:["Memprosesnya lebih dulu agar tidak bermasalah dengan camat","Menolak dengan nada tegas dan menyuruhnya kembali ke antrean","Menjelaskan dengan ramah bahwa layanan mengikuti nomor antrean, lalu memberi tahu perkiraan waktu dan opsi pendaftaran daring untuk berikutnya","Memintanya menunggu sampai jam istirahat agar bisa diproses diam-diam","Mengarahkannya langsung menemui camat"],
+  sc:[2,4,5,1,3],rb:["Memberi perlakuan khusus karena relasi; melanggar keadilan layanan.","Adil sesuai aturan, tetapi kaku dan tanpa solusi.","Adil, ramah, informatif, dan memberi alternatif resmi.","Perlakuan khusus yang disembunyikan; melanggar keadilan dan tidak jujur.","Tidak melanggar urutan antrean, tetapi melempar urusan kepada pejabat yang tidak mengurus antrean."],
+  tahu:"Ada tekanan relasi, antrean panjang, tidak darurat.",tanya:"Tindakan terbaik petugas.",konsep:"Pelayanan adil sesuai urutan; jelaskan dengan ramah dan beri solusi.",
+  langkah:["Coret opsi yang memberi perlakuan khusus (A, D).","Bandingkan B, C, E: B adil tetapi kaku, E melempar, C adil + ramah + solusi.","C tertinggi."],alasan:"C menjaga keadilan dan hubungan baik sekaligus."}],
+ ringkasan:["Adil sesuai urutan; prioritas hanya untuk rentan atau darurat.","Ramah + jelaskan aturan + beri solusi.","Tolak imbalan dan perlakuan khusus."],
+ ref:["UU 25/2009 tentang Pelayanan Publik (asas kesamaan hak, perlakuan khusus bagi kelompok rentan)","The Master: Pelayanan Publik, ciri soal dan tips (hlm. 226–227)","Al Faiz 2026: tema Pelayanan Publik (hlm. 402–420)"]},
+
+"tkp-profesional":{komp:"profesional",tema:["profesional"],lv:"menengah",
+ tujuan:["Menjelaskan profesionalisme sebagai kompetensi TKP.","Mengenali dilema khas: pekerjaan vs gangguan pribadi.","Memilih tindakan yang menuntaskan pekerjaan tanpa mengabaikan urusan mendesak."],
+ pengantar:"<b>Kompetensi yang dinilai:</b> menjalankan tugas dengan tanggung jawab, kompeten, dan disiplin. <b>Ciri soal:</b> ada hambatan atau urusan pribadi yang mengganggu pekerjaan, sehingga harus memilih atau mengatur keduanya.",
+ strategi:["Prinsip: utamakan pelaksanaan pekerjaan. Bila urusan pribadi benar-benar darurat, atur pengganti atau delegasi dan komunikasikan kepada atasan.","Tugas di luar keahlian: pelajari dan minta bimbingan, jangan menolak.","Kesalahan sendiri: akui dan perbaiki segera."],
+ salah:["Membawa pulang dokumen kantor untuk dikerjakan di rumah tanpa izin.","Meninggalkan tugas tanpa koordinasi.","Menyalahkan rekan atau keadaan."],
+ contoh:[{q:"Laporan triwulan harus diserahkan pukul 15.00. Pukul 11.00 sekolah menelepon bahwa anak Anda demam dan perlu dijemput. Pasangan Anda sedang dinas luar kota. Tindakan Anda ...",
+  o:["Pulang segera dan menyelesaikan laporan besok","Mengabaikan telepon sampai laporan selesai","Meminta kerabat terdekat menjemput anak, memberi tahu atasan, lalu menuntaskan laporan secepatnya dan pulang setelah menyerahkannya","Membawa pulang berkas laporan untuk dikerjakan di rumah","Meminta rekan menyelesaikan sisa laporan, lalu pulang menjemput anak"],
+  sc:[2,1,5,3,4],rb:["Urusan anak tertangani, tetapi tenggat dilanggar tanpa koordinasi.","Mengabaikan keselamatan anak; tidak bertanggung jawab sebagai orang tua dan tidak wajar.","Anak tetap ditangani, atasan tahu, dan tenggat terpenuhi.","Pekerjaan berlanjut, tetapi membawa berkas tanpa izin berisiko dan kualitas bisa turun.","Anak tertangani dan laporan mungkin selesai, tetapi beban dipindahkan ke rekan dan atasan tidak diberi tahu."],
+  tahu:"Tenggat 4 jam lagi, anak demam, pasangan jauh.",tanya:"Tindakan terbaik.",konsep:"Profesional: pekerjaan tuntas, urusan darurat ditangani lewat bantuan dan komunikasi.",
+  langkah:["Coret yang mengabaikan anak (B) atau melanggar tenggat tanpa koordinasi (A).","Bandingkan C, D, E: C paling lengkap dan transparan.","C tertinggi."],alasan:"C menyeimbangkan keduanya dengan cara yang akuntabel."}],
+ ringkasan:["Pekerjaan dulu, darurat diatur lewat bantuan dan komunikasi.","Belajar untuk tugas baru.","Akui dan perbaiki kesalahan."],
+ ref:["The Master: Profesionalisme, ciri soal dan tips (hlm. 226)","Al Faiz 2026: tema Profesionalisme (hlm. 421–438)"]},
+
+"tkp-jejaring":{komp:"jejaring",tema:["jejaring"],lv:"menengah",
+ tujuan:["Menjelaskan jejaring kerja sebagai kompetensi TKP.","Menangani konflik antarrekan tanpa memihak.","Membangun kerja sama lintas unit dan instansi."],
+ pengantar:"<b>Kompetensi yang dinilai:</b> menjaga hubungan kerja yang harmonis dan membangun kolaborasi. <b>Ciri soal:</b> ada konflik, salah paham, atau koordinasi yang macet di tim atau dengan pihak luar.",
+ strategi:["Prinsip: komunikasi langsung, cari akar masalah, cari solusi bersama.","Sebagai pemimpin: bagi tugas adil dan proporsional.","Sebagai anggota: jadi bagian yang berguna, bantu rekan setelah tugas sendiri beres."],
+ salah:["Memihak salah satu rekan dalam konflik.","Menghindari rekan yang sulit diajak kerja.","Langsung melapor ke atasan untuk masalah kecil sebelum bicara langsung."],
+ contoh:[{q:"Dua anggota tim Anda berselisih soal pembagian tugas dan saling menyindir di grup kerja. Pekerjaan mulai tertunda. Anda koordinator tim. Tindakan Anda ...",
+  o:["Membiarkan karena urusan pribadi mereka","Menegur keduanya di grup agar semua tahu","Mengajak keduanya bicara bersama secara langsung, mendengar alasan masing-masing, lalu menyepakati ulang pembagian tugas yang adil","Membela anggota yang menurut Anda benar","Melaporkan keduanya kepada atasan"],
+  sc:[1,3,5,2,4],rb:["Konflik dan keterlambatan dibiarkan.","Menghentikan sindiran, tetapi mempermalukan di depan umum.","Menyelesaikan akar masalah secara adil dan menjaga hubungan.","Memihak memperburuk konflik.","Masalah naik ke atasan, tetapi koordinator belum menjalankan perannya."],
+  tahu:"Konflik pembagian tugas, pekerjaan tertunda, Anda koordinator.",tanya:"Tindakan terbaik.",konsep:"Fasilitasi dialog dan perbaiki pembagian tugas.",
+  langkah:["Coret membiarkan (A) dan memihak (D).","Bandingkan B, C, E: C menyentuh akar masalah dan sesuai peran koordinator.","C tertinggi."],alasan:"Akar konflik adalah pembagian tugas; C memperbaikinya."}],
+ ringkasan:["Bicara langsung, tidak memihak.","Bagi tugas proporsional.","Lapor atasan setelah upaya sendiri."],
+ ref:["The Master: Jejaring Kerja, ciri soal dan tips (hlm. 227)","Al Faiz 2026: tema Jejaring Kerja (hlm. 439–454)"]},
+
+"tkp-tik":{komp:"tik",tema:["tik"],lv:"menengah",
+ tujuan:["Menjelaskan kompetensi adaptasi terhadap perkembangan TIK.","Menimbang dampak positif dan negatif teknologi dalam keputusan kerja.","Melindungi data dan membantu orang lain beradaptasi."],
+ pengantar:"<b>Kompetensi yang dinilai:</b> mau belajar teknologi baru, memakainya untuk kerja yang lebih baik, dan sadar risikonya. <b>Ciri soal:</b> ada sistem baru, rekan yang menolak, data pribadi, atau hoaks.",
+ strategi:["Prinsip: manfaatkan teknologi sambil mengendalikan risikonya (keamanan data, kesenjangan digital).","Bantu rekan atau warga yang kesulitan, jangan memaksa atau meninggalkan.","Data pribadi: jangan dibagikan; laporkan kebocoran lewat jalur resmi."],
+ salah:["Menolak sistem baru karena cara lama sudah terbiasa.","Membagikan tautan atau data tanpa memeriksa.","Melarang total teknologi karena ada risiko."],
+ contoh:[{q:"Kantor Anda mulai memakai aplikasi persuratan elektronik. Seorang rekan senior tetap mencetak dan mengantar surat secara manual sehingga arsip digital tidak lengkap. Tindakan Anda ...",
+  o:["Membiarkan karena ia senior","Melaporkan kepada atasan bahwa ia tidak patuh","Menawarkan diri mendampinginya memakai aplikasi, menunjukkan manfaatnya, dan sementara membantu mengunggah surat yang tertinggal","Mengunggah sendiri semua suratnya tanpa memberi tahu","Mengingatkannya bahwa cara manual sudah ketinggalan zaman"],
+  sc:[1,3,5,4,2],rb:["Arsip tetap tidak lengkap.","Bisa mendorong kepatuhan, tetapi belum membantu dan bisa merusak hubungan.","Membantu adaptasi dengan hormat dan sekaligus memperbaiki arsip.","Arsip lengkap, tetapi rekan tidak belajar dan tanpa koordinasi.","Menyinggung tanpa solusi."],
+  tahu:"Sistem baru, rekan senior belum beradaptasi, arsip tidak lengkap.",tanya:"Tindakan terbaik.",konsep:"Adaptasi TIK: bantu orang lain beralih dan jaga kualitas data.",
+  langkah:["Coret membiarkan (A) dan menyindir (E).","Bandingkan B, C, D: C menyelesaikan dua masalah sekaligus (kemampuan rekan dan arsip).","C tertinggi."],alasan:"C menyelesaikan akar masalah dengan cara yang menjaga hubungan."}],
+ ringkasan:["Manfaatkan + kendalikan risiko.","Dampingi yang kesulitan.","Lindungi data, saring informasi."],
+ ref:["UU 27/2022 tentang Pelindungan Data Pribadi","The Master: TIK, ciri soal dan tips (hlm. 227–228)","Al Faiz 2026: tema TIK (hlm. 455–470)"]},
+
+"tkp-sosbud":{komp:"sosbud",tema:["sosbud"],lv:"menengah",
+ tujuan:["Menjelaskan kompetensi sosial budaya.","Menghargai keberagaman tanpa melanggar keyakinan sendiri.","Menangani perbedaan budaya di tempat kerja dan masyarakat."],
+ pengantar:"<b>Kompetensi yang dinilai:</b> kemampuan beradaptasi dan bekerja dengan orang berbeda latar belakang. <b>Ciri soal:</b> ada nilai sosial budaya yang berbeda, lalu harus memilih menerima, menyesuaikan, atau menolak secara halus.",
+ strategi:["Prinsip: hormati keberagaman, ikut kegiatan sosial, tetap teguh pada keyakinan sendiri.","Bila kebiasaan setempat bertentangan dengan keyakinan Anda, tolak dengan halus tanpa menyinggung, dan tetap hadir dalam hal yang tidak bertentangan.","Perlakukan semua rekan setara; beri alternatif tanpa diskriminasi."],
+ salah:["Menolak ikut semua kegiatan setempat.","Menertawakan atau meniru logat rekan.","Memaksakan kebiasaan daerah asal."],
+ contoh:[{q:"Anda baru ditempatkan di daerah yang punya tradisi makan bersama setelah panen. Sebagian hidangan tidak boleh Anda makan karena keyakinan Anda. Warga mengundang Anda. Tindakan Anda ...",
+  o:["Tidak datang agar tidak canggung","Datang, ikut berbincang dan membantu persiapan, serta dengan sopan memilih hidangan yang sesuai keyakinan Anda","Datang dan memakan semua hidangan agar tidak menyinggung","Datang sebentar lalu pamit tanpa alasan","Meminta warga mengganti semua hidangan"],
+  sc:[3,5,1,4,2],rb:["Tidak menyinggung keyakinan, tetapi menghindari interaksi dan melewatkan kesempatan membaur.","Menghormati tradisi, membangun kedekatan, dan tetap teguh pada keyakinan.","Mengorbankan keyakinan sendiri; tidak dianjurkan.","Hadir dan menghargai undangan, tetapi kurang membangun hubungan.","Meminta tuan rumah mengganti semua hidangan kurang menghormati tradisi."],
+  tahu:"Tradisi setempat, keterbatasan keyakinan, undangan warga.",tanya:"Tindakan terbaik.",konsep:"Hormati budaya, ikut berinteraksi, jaga keyakinan dengan halus.",
+  langkah:["Coret yang mengorbankan keyakinan (C) dan yang meminta tradisi diubah (E).","Bandingkan A, B, D: B paling menghormati dan membangun hubungan.","B tertinggi."],alasan:"B menyeimbangkan penghormatan budaya dan keyakinan pribadi."}],
+ ringkasan:["Hormati, ikut, tetap teguh.","Tolak halus bila bertentangan.","Setara untuk semua."],
+ ref:["The Master: Sosiokultural, ciri soal dan tips (hlm. 227)","Al Faiz 2026: tema Sosial Budaya (hlm. 471–488)"]},
+
+"tkp-radikal":{komp:"radikal",tema:["radikal"],lv:"menengah–HOTS",
+ tujuan:["Menjelaskan kompetensi anti radikalisme.","Mengenali ajakan, konten, atau sikap yang mengarah ke kekerasan dan intoleransi.","Memilih respons yang tegas, santun, edukatif, dan memakai jalur resmi."],
+ pengantar:"<b>Kompetensi yang dinilai:</b> menolak paham yang ingin mengubah tatanan dengan kekerasan, menjaga persatuan, dan mendukung perdamaian. <b>Ciri soal:</b> ada konflik antarkelompok, ajakan bergabung, atau konten provokatif.",
+ strategi:["Prinsip: tolak tegas, tetap santun; klarifikasi dengan sumber resmi; laporkan ancaman serius kepada pihak berwenang.","Bila ada orang yang mulai terpapar, ajak dialog dan libatkan tokoh atau pihak yang tepat.","Dukung kontra-narasi dan kegiatan kebersamaan."],
+ salah:["Diam karena takut atau merasa bukan urusan Anda.","Membalas dengan kekerasan atau menghina kelompok.","Ikut menyebarkan konten untuk “mengingatkan” tanpa klarifikasi."],
+ contoh:[{q:"Di grup percakapan alumni, seseorang membagikan video yang mengajak memboikot dan mengusir kelompok agama tertentu dari sebuah kampung. Beberapa anggota mulai menyetujui. Tindakan Anda ...",
+  o:["Keluar dari grup","Membalas dengan menghina pengirim video","Mengingatkan dengan santun bahwa ajakan itu memecah belah dan melanggar hukum, membagikan klarifikasi dari sumber resmi, dan melaporkan konten ke admin grup serta kanal aduan resmi","Diam saja karena bukan urusan Anda","Mengirim pesan pribadi kepada pengirim agar menghapus video"],
+  sc:[2,1,5,3,4],rb:["Menjauh dari masalah tanpa mencegah penyebaran.","Membalas kebencian dengan kebencian; memperuncing konflik.","Tegas, santun, edukatif, dan memakai jalur resmi untuk menghentikan penyebaran.","Pasif saat ada ajakan diskriminatif.","Ada upaya menghentikan, tetapi anggota lain yang mulai setuju tidak mendapat penjelasan."],
+  tahu:"Konten ajakan diskriminasi, sebagian anggota setuju.",tanya:"Tindakan terbaik.",konsep:"Tolak, klarifikasi, laporkan; jangan membalas dengan kebencian.",
+  langkah:["Coret yang membalas dengan hinaan (B) dan pasif (D, A).","Bandingkan C dan E: C juga menjangkau anggota lain dan memakai kanal resmi.","C tertinggi."],alasan:"C menghentikan penyebaran sekaligus mengedukasi."}],
+ ringkasan:["Tolak tegas, santun.","Klarifikasi dan laporkan.","Dukung persatuan dan dialog."],
+ ref:["UU 5/2018 tentang Pemberantasan Tindak Pidana Terorisme","The Master: Anti Radikalisme, ciri soal dan tips (hlm. 228)","Al Faiz 2026: tema Anti Radikalisme (hlm. 489–496)"]},
+
+"tkp-strategi":{komp:"profesional",tema:["pelayanan","profesional","jejaring","tik","sosbud","radikal"],lv:"dasar",
+ tujuan:["Menghitung target aman TKP (ambang 166 dari 225).","Memakai eliminasi berpasangan untuk opsi yang mirip.","Mengatur waktu TKP (45 soal)."],
+ pengantar:"Ambang TKP 166 berarti rata-rata sekitar 3,7 per soal. Targetkan rata-rata 4 atau lebih (≥180) agar aman.",
+ strategi:["Langkah 1: coret opsi pasif, menghindar, atau melanggar aturan.","Langkah 2: bandingkan dua opsi terbaik. Pilih yang menyelesaikan akar masalah, sesuai peran, dan menjaga hubungan.","Langkah 3: jangan terlalu lama. TKP bisa dikerjakan 30–40 detik per soal.","Kenali kompetensinya dari ciri soal (lihat modul per tema). Prinsip memilihnya berbeda-beda."],
+ salah:["Memilih opsi “lapor atasan” untuk semua masalah.","Menghabiskan waktu TKP di akhir sehingga banyak soal kosong (kosong bernilai 0)."],
+ contoh:[{q:"Saat lembur, Anda melihat lampu dan pendingin ruangan di ruang rapat kosong menyala sejak sore. Ruangan itu milik bagian lain. Tindakan Anda ...",
+  o:["Membiarkan karena bukan ruangan bagian Anda","Mematikan lampu dan pendingin ruangan, lalu memberi tahu petugas umum agar dicek rutin","Mengambil foto dan mengunggahnya ke media sosial","Menegur bagian itu keesokan harinya di depan rapat","Menunggu petugas keamanan lewat"],
+  sc:[1,5,2,3,4],rb:["Pemborosan dibiarkan.","Langsung bertindak dan mencegah terulang lewat pihak yang tepat.","Mempermalukan unit lain tanpa menyelesaikan.","Masalah disampaikan, tetapi terlambat dan di depan umum.","Ada upaya, tetapi menunggu padahal tindakan sederhana bisa langsung dilakukan."],
+  tahu:"Pemborosan energi, ruangan bagian lain, tindakan mudah.",tanya:"Tindakan terbaik.",konsep:"Bertindak langsung untuk hal sederhana, lalu cegah terulang.",
+  langkah:["Coret A dan C.","Bandingkan B, D, E: B langsung menyelesaikan dan mencegah.","B tertinggi."],alasan:"B efektif, sederhana, dan tidak menyalahkan orang lain."}],
+ ringkasan:["Target ≥180 (rata-rata ≥4).","Coret pasif, bandingkan dua terbaik.","30–40 detik per soal; jangan ada yang kosong."],
+ ref:["KepmenPANRB 674/2026 Lampiran II (ambang TKP 166)"]}
+});
+
+/* ============ SET BARU TAHAP 4 (dua sumber): soal orisinal untuk unit kompetensi yang belum punya 5 soal ============
+   Field: id (questionId unik), tm, kp, lv, kg (level kognitif), jn, s (rujukan). Pembahasan: diketahui, ditanya, konsep,
+   langkah, alasan, opsi lain. Hitungan dan logika diverifikasi ulang di tests/modul.js. */
+{
+const RS="Soal orisinal (tahap dua sumber). ";
+SETS.twk.push({id:"twk-kompetensi-1",title:"TWK Kompetensi · Set 1",desc:"10 soal: nasionalisme, bela negara, NKRI dan Bhinneka Tunggal Ika",qs:[
+{id:"twk-kompetensi-1-01",t:"Nasionalisme",tm:"nasionalisme",kp:"nasionalisme",lv:"dasar",kg:"C2",jn:"Pemahaman konsep",
+ q:"Wisatawan mancanegara di sebuah bandara langsung mengenali seragam batik petugas sebagai busana khas Indonesia, bukan busana negara lain.\n\nFungsi identitas nasional yang paling tampak dari peristiwa itu adalah ...",
+ o:["Alat interaksi antarwarga negara","Pembeda bangsa Indonesia dari bangsa lain","Alat pemersatu suku-suku bangsa","Sumber pendapatan dari pariwisata","Pedoman perilaku sehari-hari"],k:1,
+ e:"Diketahui: orang asing mengenali batik sebagai ciri Indonesia, berbeda dari negara lain.\nDitanya: fungsi identitas nasional.\nKonsep: identitas nasional berfungsi sebagai alat interaksi, pembeda dengan bangsa lain, pemersatu, dan jati diri.\nLangkah: kata kunci \"dikenali orang asing\" dan \"bukan negara lain\" menunjuk fungsi pembeda.\nOpsi lain: A tentang hubungan antarwarga sendiri; C tentang persatuan di dalam negeri; D manfaat ekonomi, bukan fungsi identitas; E adalah fungsi Pancasila sebagai pandangan hidup.",
+ s:RS+"Kompetensi nasionalisme · tema Nasionalisme (Al Faiz 2026) · konsep fungsi identitas nasional (The Master hlm. 6)"},
+{id:"twk-kompetensi-1-02",t:"Nasionalisme",tm:"nasionalisme",kp:"nasionalisme",lv:"menengah",kg:"C3",jn:"Analisis kasus",
+ q:"Sehari sebelum pemungutan suara, Anda menerima pesan berantai berisi tuduhan tanpa sumber terhadap salah satu calon, disertai ajakan untuk meneruskannya.\n\nSikap yang paling mencerminkan nasionalisme adalah ...",
+ o:["Meneruskan pesan agar orang lain berhati-hati","Mengecek kebenarannya lewat sumber resmi, tidak meneruskan, lalu memilih sesuai hati nurani","Tidak menggunakan hak pilih agar tidak terlibat","Membalas dengan pesan yang menyerang calon lain","Menghapus pesan tanpa memeriksa, lalu memilih calon yang dipilih keluarga"],k:1,
+ e:"Diketahui: ada informasi tanpa sumber yang berpotensi memecah belah menjelang pemilu.\nDitanya: sikap paling nasionalis.\nKonsep: nasionalisme menjaga persatuan dan kepentingan nasional; dalam pemilu berarti menyaring informasi dan memakai hak pilih secara bebas dan bertanggung jawab.\nLangkah: opsi terbaik harus (1) menahan penyebaran hoaks dan (2) tetap berpartisipasi.\nOpsi lain: A ikut menyebarkan; C tidak memakai hak pilih; D memperuncing konflik; E menghapus sudah baik, tetapi memilih karena ikut keluarga tidak sesuai hati nurani.",
+ s:RS+"Kompetensi nasionalisme · tema Nasionalisme"},
+{id:"twk-kompetensi-1-03",t:"Nasionalisme",tm:"nasionalisme",kp:"nasionalisme",lv:"hots",kg:"C5",jn:"Analisis kasus",
+ q:"Pemerintah melarang ekspor bijih mineral mentah dan mewajibkan pengolahan di dalam negeri. Kebijakan itu sempat digugat negara lain di forum perdagangan internasional, dan pemerintah menanggapinya melalui proses hukum di forum tersebut.\n\nPenilaian yang paling tepat terhadap sikap pemerintah adalah ...",
+ o:["Chauvinis, karena menganggap kepentingan bangsa sendiri paling unggul","Nasionalisme yang mengutamakan kepentingan nasional dengan tetap menghormati aturan internasional","Isolasionis, karena menutup diri dari perdagangan dunia","Kosmopolitan, karena mengikuti keinginan negara lain","Primordial, karena hanya menguntungkan daerah tambang"],k:1,
+ e:"Diketahui: kebijakan bertujuan menambah nilai sumber daya di dalam negeri, dan sengketa dihadapi lewat jalur hukum internasional.\nDitanya: penilaian sikap.\nKonsep: nasionalisme mewujudkan kepentingan nasional; nasionalisme yang sehat tidak merendahkan bangsa lain dan tetap menghormati tatanan internasional.\nLangkah: (1) ada kepentingan nasional (nilai tambah), (2) cara menghadapi gugatan adalah jalur hukum, bukan konfrontasi. Keduanya cocok dengan B.\nOpsi lain: A chauvinisme merendahkan bangsa lain, tidak tampak; C pemerintah tetap ikut forum dunia; D pemerintah justru mempertahankan kebijakannya; E kebijakan berlaku nasional.",
+ s:RS+"Kompetensi nasionalisme (kepentingan nasional dan peran global) · tema Nasionalisme"},
+{id:"twk-kompetensi-1-04",t:"Bela Negara",tm:"belanegara",kp:"belanegara",lv:"dasar",kg:"C1",jn:"Pemahaman konsep",
+ q:"Pasal UUD NRI 1945 yang menyatakan bahwa setiap warga negara berhak dan wajib ikut serta dalam upaya pembelaan negara adalah ...",
+ o:["Pasal 27 ayat 3","Pasal 28E ayat 1","Pasal 30 ayat 2","Pasal 31 ayat 1","Pasal 33 ayat 3"],k:0,
+ e:"Diketahui: yang ditanya hak dan kewajiban bela negara.\nKonsep: Pasal 27 ayat 3 mengatur hak dan kewajiban ikut serta dalam upaya pembelaan negara. Pasal 30 ayat 1 mengatur hak dan kewajiban dalam usaha pertahanan dan keamanan negara.\nOpsi lain: Pasal 28E(1) kebebasan beragama, memilih pendidikan, pekerjaan, dan tempat tinggal; Pasal 30(2) sistem pertahanan dan keamanan rakyat semesta oleh TNI dan Polri; Pasal 31(1) hak pendidikan; Pasal 33(3) sumber daya alam dikuasai negara.",
+ s:RS+"Kompetensi bela negara · UUD NRI 1945 Pasal 27 ayat 3"},
+{id:"twk-kompetensi-1-05",t:"Bela Negara",tm:"belanegara",kp:"belanegara",lv:"menengah",kg:"C3",jn:"Analisis kasus",
+ q:"Seorang pegawai menerima surel yang meniru alamat resmi kantornya. Surel itu meminta kata sandi sistem kepegawaian dengan alasan pembaruan data.\n\nWujud bela negara nonfisik yang paling tepat adalah ...",
+ o:["Memberikan kata sandi agar data segera diperbarui","Mengabaikan surel tanpa memberi tahu siapa pun","Tidak memberikan kata sandi, melaporkan surel ke tim keamanan TI, dan mengingatkan rekan kerja","Membalas surel dan memarahi pengirimnya","Menyebarkan tangkapan layar surel ke media sosial"],k:2,
+ e:"Diketahui: ada upaya pencurian data (phishing) terhadap sistem pemerintah.\nDitanya: wujud bela negara nonfisik.\nKonsep: ancaman siber termasuk ancaman nonmiliter; bela negara nonfisik di bidang ini berarti menjaga keamanan data dan memakai jalur pelaporan resmi.\nLangkah: tindakan terbaik harus mencegah kebocoran, melapor ke pihak yang berwenang, dan melindungi orang lain.\nOpsi lain: A membuka akses bagi penyerang; B aman bagi diri sendiri, tetapi rekan lain bisa tertipu; D tidak menyelesaikan; E bisa menyebarkan tautan berbahaya.",
+ s:RS+"Kompetensi bela negara (ancaman nonmiliter siber) · tema Bela Negara"},
+{id:"twk-kompetensi-1-06",t:"Bela Negara",tm:"belanegara",kp:"belanegara",lv:"hots",kg:"C4",jn:"Analisis kasus",
+ q:"Di sebuah desa perbatasan, harga beras lokal kalah bersaing dengan beras selundupan. Pemuda desa kemudian membentuk koperasi yang membeli gabah petani dengan harga layak dan memasarkan beras lokal secara daring.\n\nPasangan jenis ancaman dan bentuk bela negara yang paling tepat adalah ...",
+ o:["Ancaman militer · bela negara fisik","Ancaman nonmiliter bidang ekonomi · bela negara nonfisik","Ancaman nonmiliter bidang ideologi · bela negara fisik","Ancaman hibrida · bela negara fisik","Bukan ancaman · bukan bela negara"],k:1,
+ e:"Diketahui: barang selundupan melemahkan ekonomi petani; responsnya koperasi dan pemasaran.\nDitanya: jenis ancaman dan bentuk bela negara.\nKonsep: ancaman nonmiliter mencakup bidang ekonomi; bela negara nonfisik dilakukan lewat profesi, ekonomi, dan pendidikan, tanpa senjata.\nLangkah: (1) penyelundupan merugikan ketahanan ekonomi → nonmiliter ekonomi; (2) koperasi adalah kegiatan ekonomi → nonfisik.\nOpsi lain: A tidak ada kekuatan bersenjata; C bukan soal paham; D tidak ada gabungan militer-nonmiliter; E penyelundupan jelas mengancam ketahanan ekonomi.",
+ s:RS+"Kompetensi bela negara · UU 3/2002 (ancaman militer dan nonmiliter)"},
+{id:"twk-kompetensi-1-07",t:"Pilar Negara",tm:"pilar",kp:"konsensus",lv:"dasar",kg:"C1",jn:"Pemahaman konsep",
+ q:"Ketentuan UUD NRI 1945 bahwa Negara Kesatuan Republik Indonesia adalah negara kepulauan berciri Nusantara, dengan wilayah yang batas dan haknya ditetapkan dengan undang-undang, terdapat dalam ...",
+ o:["Pasal 1 ayat 1","Pasal 18 ayat 1","Pasal 25A","Pasal 33 ayat 3","Pasal 37 ayat 5"],k:2,
+ e:"Diketahui: yang ditanya pasal wilayah negara kepulauan.\nKonsep: Pasal 25A (Bab IXA Wilayah Negara, hasil Perubahan Kedua).\nOpsi lain: Pasal 1(1) bentuk negara kesatuan berbentuk republik; Pasal 18(1) pembagian daerah provinsi, kabupaten, dan kota; Pasal 33(3) sumber daya alam; Pasal 37(5) bentuk NKRI tidak dapat diubah. Catatan: sebagian ringkasan menyebut Pasal 18(1) sebagai pasal wilayah, itu kurang tepat.",
+ s:RS+"Kompetensi empat konsensus (NKRI) · UUD NRI 1945 Pasal 25A"},
+{id:"twk-kompetensi-1-08",t:"Pilar Negara",tm:"pilar",kp:"konsensus",lv:"menengah",kg:"C3",jn:"Analisis kasus",
+ q:"Sebuah pemerintah provinsi berencana menandatangani perjanjian kerja sama pertahanan sendiri dengan negara tetangga untuk menjaga perairan di wilayahnya.\n\nPenilaian yang paling tepat menurut prinsip NKRI dan otonomi daerah adalah ...",
+ o:["Boleh, karena otonomi daerah memberi kewenangan seluas-luasnya","Boleh, asalkan disetujui DPRD provinsi","Tidak boleh, karena pertahanan dan politik luar negeri adalah urusan pemerintah pusat","Tidak boleh, karena provinsi tidak boleh bekerja sama dengan pihak mana pun","Boleh, bila gubernur melapor kepada Presiden setelah perjanjian ditandatangani"],k:2,
+ e:"Diketahui: provinsi ingin membuat perjanjian pertahanan dengan negara lain.\nDitanya: penilaian sesuai NKRI dan otonomi.\nKonsep: otonomi daerah tetap di dalam negara kesatuan. Urusan absolut pemerintah pusat meliputi politik luar negeri, pertahanan, keamanan, yustisi, moneter dan fiskal nasional, serta agama (UU 23/2014 Pasal 10).\nLangkah: pertahanan adalah urusan absolut pusat, jadi provinsi tidak berwenang.\nOpsi lain: A otonomi tidak mencakup urusan absolut; B DPRD tidak bisa menambah kewenangan itu; D terlalu luas, daerah boleh bekerja sama dalam urusan yang menjadi kewenangannya; E melapor setelahnya tetap melampaui kewenangan.",
+ s:RS+"Kompetensi empat konsensus (NKRI, otonomi daerah) · UUD Pasal 18 · UU 23/2014 Pasal 10"},
+{id:"twk-kompetensi-1-09",t:"Pilar Negara",tm:"pilar",kp:"konsensus",lv:"menengah",kg:"C4",jn:"Analisis kasus",
+ q:"Dua kelompok pemuda dari suku berbeda berselisih karena sama-sama ingin memakai lapangan desa pada sore hari.\n\nLangkah yang paling sesuai dengan prinsip Bhinneka Tunggal Ika adalah ...",
+ o:["Memberikan lapangan kepada kelompok yang lebih banyak anggotanya","Melarang kedua kelompok memakai lapangan","Mengajak kedua kelompok bermusyawarah menyusun jadwal bergilir dan kegiatan bersama","Meminta kelompok pendatang mencari lapangan lain","Membiarkan sampai mereka berdamai sendiri"],k:2,
+ e:"Diketahui: konflik penggunaan fasilitas antarkelompok berbeda suku.\nDitanya: langkah sesuai Bhinneka Tunggal Ika.\nKonsep: menerapkan Bhinneka berarti inklusif (semua bagian dari satu kesatuan), mencari persamaan, dan konvergen (titik temu lewat musyawarah).\nLangkah: opsi terbaik menyelesaikan masalah dan menyatukan, bukan menyingkirkan salah satu pihak.\nOpsi lain: A dominasi mayoritas; B menghilangkan hak keduanya; D diskriminatif terhadap pendatang; E membiarkan konflik.",
+ s:RS+"Kompetensi empat konsensus (Bhinneka Tunggal Ika) · The Master hlm. 10 (inklusif, konvergen)"},
+{id:"twk-kompetensi-1-10",t:"Pilar Negara",tm:"pancasila",kp:"konsensus",lv:"sulit",kg:"C4",jn:"Analisis kasus",
+ q:"Pada 18 Agustus 1945, rumusan sila pertama dalam Piagam Jakarta diubah menjadi \"Ketuhanan Yang Maha Esa\" setelah para tokoh berunding dan menerima keberatan dari wakil wilayah timur.\n\nNilai yang paling tepat diteladani dari peristiwa itu adalah ...",
+ o:["Kelompok mayoritas berhak menentukan dasar negara","Kepentingan persatuan bangsa diutamakan di atas kepentingan golongan, melalui musyawarah","Agama harus dipisahkan sepenuhnya dari kehidupan bernegara","Keputusan penting cukup diambil oleh satu tokoh","Perbedaan pendapat sebaiknya dihindari agar tidak terjadi konflik"],k:1,
+ e:"Diketahui: ada keberatan, para tokoh berunding, rumusan diubah demi seluruh wilayah.\nDitanya: nilai yang diteladani.\nKonsep: perubahan tujuh kata menunjukkan musyawarah, toleransi, dan persatuan di atas kepentingan golongan.\nLangkah: tandai kata kunci \"berunding\" dan \"menerima keberatan\" → musyawarah dan rela mengalah demi persatuan.\nOpsi lain: A justru mayoritas mengalah; C Ketuhanan tetap menjadi sila pertama, jadi agama tidak dipisahkan; D keputusan diambil bersama; E perbedaan tidak dihindari, melainkan dimusyawarahkan.",
+ s:RS+"Kompetensi empat konsensus (Pancasila, sejarah perumusan) · tema Implementasi Pancasila"}
+]});
+
+SETS.tiu.push({id:"tiu-verbal-2",title:"TIU Verbal · Set 2",desc:"10 soal: silogisme dan penalaran induktif",qs:[
+{id:"tiu-verbal-2-01",t:"Silogisme",tm:"silogisme",kp:"v-silogisme",lv:"dasar",kg:"C3",jn:"Verbal",
+ q:"Jika hujan turun, jalan di depan kantor tergenang.\nHari ini jalan di depan kantor tidak tergenang.\n\nKesimpulan yang tepat adalah ...",
+ o:["Hari ini hujan turun","Hari ini hujan tidak turun","Jalan kering karena cuaca panas","Hari ini mungkin hujan turun","Tidak dapat ditarik kesimpulan"],k:1,
+ e:"Diketahui: p → q (hujan → tergenang), dan ~q (tidak tergenang).\nKonsep: modus tollens: p → q, ~q ⇒ ~p.\nLangkah: tidak tergenang berarti hujan tidak turun.\nOpsi lain: A bertentangan; C menambah sebab yang tidak ada di premis; D bertentangan dengan kesimpulan pasti; E kesimpulan pasti tersedia.",
+ s:RS+"Verbal silogisme · modus tollens (The Master hlm. 96–97: penalaran tidak langsung)"},
+{id:"tiu-verbal-2-02",t:"Silogisme",tm:"silogisme",kp:"v-silogisme",lv:"menengah",kg:"C3",jn:"Verbal",
+ q:"Semua pegawai yang lulus uji kompetensi mendapat tunjangan.\nSemua penerima tunjangan menyerahkan laporan kinerja.\nDina tidak menyerahkan laporan kinerja.\n\nKesimpulan yang tepat adalah ...",
+ o:["Dina lulus uji kompetensi","Dina mendapat tunjangan","Dina tidak mendapat tunjangan dan tidak lulus uji kompetensi","Dina mungkin mendapat tunjangan","Semua pegawai yang tidak lulus uji kompetensi tidak menyerahkan laporan"],k:2,
+ e:"Diketahui: L → T, T → W (penerima tunjangan menyerahkan laporan), dan ~W (Dina tidak menyerahkan).\nKonsep: silogisme berantai L → W; lalu modus tollens.\nLangkah: (1) T → W dan ~W ⇒ ~T (Dina tidak mendapat tunjangan). (2) L → T dan ~T ⇒ ~L (Dina tidak lulus).\nOpsi lain: A dan B bertentangan; D bertentangan dengan ~T yang pasti; E membalik arah implikasi (invers), tidak sah.",
+ s:RS+"Verbal silogisme · silogisme berantai + modus tollens"},
+{id:"tiu-verbal-2-03",t:"Silogisme",tm:"silogisme",kp:"v-silogisme",lv:"sulit",kg:"C4",jn:"Verbal",
+ q:"Tidak ada aplikasi tanpa uji keamanan yang boleh dipakai di kantor.\nSebagian aplikasi buatan vendor X tidak melalui uji keamanan.\n\nKesimpulan yang tepat adalah ...",
+ o:["Semua aplikasi vendor X tidak boleh dipakai di kantor","Sebagian aplikasi vendor X tidak boleh dipakai di kantor","Semua aplikasi yang lulus uji keamanan boleh dipakai di kantor","Sebagian aplikasi vendor X pasti boleh dipakai di kantor","Vendor X tidak pernah menguji aplikasinya"],k:1,
+ e:"Diketahui: premis 1 negatif (aplikasi tanpa uji → tidak boleh dipakai); premis 2 partikular (sebagian aplikasi X tanpa uji).\nKonsep: premis partikular → kesimpulan partikular; premis negatif → kesimpulan negatif.\nLangkah: aplikasi X yang tanpa uji pasti tidak boleh dipakai → sebagian aplikasi X tidak boleh dipakai.\nOpsi lain: A terlalu luas (hanya sebagian); C membalik premis (tidak ada premis yang menjamin aplikasi yang lulus uji pasti boleh); D tidak ada informasi tentang aplikasi X lainnya; E bertentangan dengan \"sebagian\".",
+ s:RS+"Verbal silogisme · aturan premis partikular dan negatif (The Master hlm. 97)"},
+{id:"tiu-verbal-2-04",t:"Silogisme",tm:"silogisme",kp:"v-silogisme",lv:"hots",kg:"C4",jn:"Verbal",
+ q:"Ingkaran dari pernyataan \"Semua berkas yang masuk hari ini sudah diverifikasi dan diarsipkan\" adalah ...",
+ o:["Semua berkas yang masuk hari ini belum diverifikasi dan belum diarsipkan","Ada berkas yang masuk hari ini yang belum diverifikasi dan belum diarsipkan","Ada berkas yang masuk hari ini yang belum diverifikasi atau belum diarsipkan","Tidak ada berkas yang masuk hari ini yang sudah diverifikasi","Semua berkas yang masuk hari ini sudah diverifikasi tetapi belum diarsipkan"],k:2,
+ e:"Diketahui: pernyataan berbentuk \"semua x: (p dan q)\".\nKonsep: ~(semua x: P) = ada x: ~P; dan ~(p ∧ q) = ~p ∨ ~q.\nLangkah: ingkaran = ada berkas hari ini yang tidak (diverifikasi dan diarsipkan) = ada berkas yang belum diverifikasi atau belum diarsipkan.\nOpsi lain: A mengubah \"semua\" tetap \"semua\"; B memakai \"dan\" (terlalu kuat); D dan E bukan ingkaran logis.",
+ s:RS+"Verbal silogisme · ingkaran pernyataan berkuantor"},
+{id:"tiu-verbal-2-05",t:"Silogisme",tm:"silogisme",kp:"v-silogisme",lv:"menengah",kg:"C3",jn:"Verbal",
+ q:"Pernyataan yang setara (ekuivalen) dengan \"Jika laporan terlambat, tunjangan kinerja dipotong\" adalah ...",
+ o:["Jika tunjangan kinerja dipotong, laporan terlambat","Jika laporan tidak terlambat, tunjangan kinerja tidak dipotong","Jika tunjangan kinerja tidak dipotong, laporan tidak terlambat","Laporan terlambat dan tunjangan kinerja tidak dipotong","Laporan terlambat atau tunjangan kinerja tidak dipotong"],k:2,
+ e:"Diketahui: p → q (terlambat → dipotong).\nKonsep: p → q setara dengan kontraposisi ~q → ~p dan dengan ~p ∨ q.\nLangkah: kontraposisi = jika tidak dipotong, maka tidak terlambat.\nOpsi lain: A konvers (q → p), tidak setara; B invers (~p → ~q), tidak setara; D ingkaran (p ∧ ~q); E sama dengan p ∨ ~q, setara dengan konvers, bukan dengan pernyataan awal.",
+ s:RS+"Verbal silogisme · kontraposisi"},
+{id:"tiu-verbal-2-06",t:"Penalaran induktif",tm:"analitis",kp:"v-induktif",lv:"dasar",kg:"C4",jn:"Verbal",
+ q:"Survei terhadap 300 pengguna layanan administrasi daring di Kota Mawar menunjukkan 78% responden lebih puas dibanding layanan tatap muka.\n\nKesimpulan yang paling tepat adalah ...",
+ o:["Sebagian besar responden di Kota Mawar lebih puas dengan layanan daring","Seluruh warga Indonesia lebih menyukai layanan daring","Layanan tatap muka di Kota Mawar sebaiknya dihapus","22% responden tidak pernah memakai layanan daring","Layanan daring pasti lebih murah daripada layanan tatap muka"],k:0,
+ e:"Diketahui: sampel 300 pengguna di satu kota, 78% lebih puas.\nKonsep: generalisasi induktif harus sebanding dengan data: cakupan tidak boleh melebihi sampel.\nLangkah: data hanya mendukung pernyataan tentang responden di Kota Mawar.\nOpsi lain: B generalisasi terlalu luas; C rekomendasi yang tidak didukung (22% belum lebih puas); D salah tafsir: 22% belum tentu tidak pernah memakai, mereka hanya tidak lebih puas; E tidak ada data biaya.",
+ s:RS+"Verbal penalaran induktif (generalisasi) · materi web sendiri"},
+{id:"tiu-verbal-2-07",t:"Penalaran induktif",tm:"analitis",kp:"v-induktif",lv:"menengah",kg:"C4",jn:"Verbal",
+ q:"Kota A, B, dan C berhasil menurunkan kemacetan setelah menerapkan jalur bus khusus dan tarif parkir progresif. Kota D memiliki jumlah penduduk dan kepadatan lalu lintas yang mirip, dan berencana menerapkan kebijakan yang sama.\n\nKesimpulan yang paling tepat adalah ...",
+ o:["Kemacetan di Kota D pasti hilang","Kebijakan itu berpeluang menurunkan kemacetan di Kota D","Kota D tidak perlu jalur bus khusus","Kemacetan di Kota A, B, dan C disebabkan tarif parkir murah","Kota D akan lebih berhasil daripada Kota A"],k:1,
+ e:"Diketahui: tiga kota serupa berhasil dengan kebijakan yang sama; Kota D mirip.\nKonsep: analogi induktif: bila kasus serupa berhasil, kasus baru berpeluang berhasil, tetapi tidak pasti.\nLangkah: pilih kesimpulan berbahasa peluang yang sesuai data.\nOpsi lain: A kata \"pasti hilang\" berlebihan; C bertentangan dengan kebijakan yang berhasil; D sebab kemacetan awal tidak dijelaskan; E tidak ada dasar perbandingan.",
+ s:RS+"Verbal penalaran induktif (analogi induktif)"},
+{id:"tiu-verbal-2-08",t:"Penalaran induktif",tm:"analitis",kp:"v-induktif",lv:"sulit",kg:"C5",jn:"Verbal",
+ q:"Data sekolah menunjukkan siswa yang mengikuti les malam memiliki nilai rata-rata lebih tinggi. Kepala sekolah menyimpulkan bahwa les malam menyebabkan nilai naik.\n\nInformasi yang paling melemahkan kesimpulan itu adalah ...",
+ o:["Les malam diadakan tiga kali seminggu","Sebagian besar siswa peserta les juga memiliki buku dan internet yang memadai di rumah, sedangkan siswa lain tidak","Guru les malam adalah guru sekolah itu sendiri","Nilai rata-rata seluruh siswa naik dibanding tahun lalu","Beberapa siswa peserta les mengaku lelah"],k:1,
+ e:"Diketahui: ada hubungan antara les malam dan nilai tinggi.\nDitanya: informasi yang paling melemahkan klaim sebab-akibat.\nKonsep: hubungan dua hal belum tentu sebab-akibat; bila ada faktor lain yang berbeda antar kelompok (akses belajar), faktor itu bisa menjadi penyebab.\nLangkah: cari opsi yang memberi penjelasan lain bagi perbedaan nilai. Opsi B memberi faktor pembeda.\nOpsi lain: A, C netral; D berlaku untuk semua siswa sehingga tidak menjelaskan perbedaan; E tidak menjelaskan perbedaan nilai.",
+ s:RS+"Verbal penalaran induktif (sebab-akibat dan faktor lain)"},
+{id:"tiu-verbal-2-09",t:"Penalaran induktif",tm:"analitis",kp:"v-induktif",lv:"menengah",kg:"C4",jn:"Verbal",
+ q:"Catatan dinas kesehatan selama tiga tahun: setiap kali curah hujan bulanan di atas 300 mm, kasus demam berdarah pada bulan berikutnya naik. Tahun ini curah hujan Januari 340 mm.\n\nKesimpulan yang paling tepat adalah ...",
+ o:["Kasus demam berdarah Februari pasti dua kali lipat","Kasus demam berdarah Februari kemungkinan naik, sehingga pencegahan perlu disiapkan","Curah hujan adalah satu-satunya penyebab demam berdarah","Kasus demam berdarah Januari sudah naik","Curah hujan Februari akan di atas 300 mm"],k:1,
+ e:"Diketahui: pola berulang tiga tahun (hujan > 300 mm → kasus bulan berikutnya naik); Januari 340 mm.\nKonsep: induksi dari pola: kejadian serupa berpeluang terulang.\nLangkah: terapkan pola ke Februari dan pakai bahasa peluang.\nOpsi lain: A besaran kenaikan tidak ada di data; C \"satu-satunya\" berlebihan; D pola menyangkut bulan berikutnya; E tidak ada data tentang hujan Februari.",
+ s:RS+"Verbal penalaran induktif (pola data)"},
+{id:"tiu-verbal-2-10",t:"Penalaran induktif",tm:"analitis",kp:"v-induktif",lv:"hots",kg:"C5",jn:"Verbal",
+ q:"Setelah jam buka perpustakaan daerah diperpanjang sampai pukul 20.00, kunjungan pelajar naik 40%, kunjungan pegawai naik 60%, dan kunjungan lansia tetap.\n\nKesimpulan yang paling didukung data adalah ...",
+ o:["Perpanjangan jam buka terutama menarik pengunjung yang sibuk pada jam sekolah atau jam kerja","Lansia tidak suka membaca","Semua perpustakaan di Indonesia harus buka sampai pukul 20.00","Pegawai lebih rajin membaca daripada pelajar","Total kunjungan naik 100%"],k:0,
+ e:"Diketahui: kenaikan pada kelompok yang beraktivitas siang (pelajar, pegawai), lansia tetap.\nKonsep: kesimpulan induktif harus menjelaskan pola tanpa melampaui data.\nLangkah: kelompok yang naik adalah yang biasanya sibuk di siang hari, jadi A paling sesuai.\nOpsi lain: B data hanya menunjukkan kunjungan tetap; C generalisasi berlebihan; D persentase kenaikan tidak menunjukkan siapa yang lebih rajin membaca (jumlah awalnya tidak diketahui); E persentase per kelompok tidak boleh dijumlahkan.",
+ s:RS+"Verbal penalaran induktif (menafsirkan data)"}
+]});
+
+SETS.tiu.push({id:"tiu-numerik-2",title:"TIU Numerik · Set 2",desc:"14 soal: berhitung, perbandingan kuantitatif, deret, tabel",qs:[
+{id:"tiu-numerik-2-01",t:"Pecahan dan desimal",tm:"pecahan",kp:"n-berhitung",lv:"dasar",kg:"C3",jn:"Numerik",
+ q:"√0,0144 + 1,2² − 3/5 = ...",o:["0,96","1,08","0,84","1,56","0,72"],k:0,
+ e:"Langkah: √0,0144 = 0,12 (karena 12² = 144 dan 0,0144 punya empat angka desimal). 1,2² = 1,44. 3/5 = 0,6.\n0,12 + 1,44 − 0,6 = 0,96 (A).\nOpsi lain: D adalah hasil sebelum dikurangi 0,6; B adalah hasil bila akar dihitung 0,24; C dan E salah hitung.",
+ s:RS+"Numerik berhitung · tema Pecahan dan Desimal"},
+{id:"tiu-numerik-2-02",t:"Pecahan dan desimal",tm:"pecahan",kp:"n-berhitung",lv:"menengah",kg:"C3",jn:"Numerik",
+ q:"Harga sebuah printer setelah diskon 20% lalu diskon tambahan 10% adalah Rp216.000. Harga awal printer itu adalah ...",o:["Rp270.000","Rp280.000","Rp300.000","Rp308.571","Rp320.000"],k:2,
+ e:"Diketahui: dua diskon berturut-turut, harga akhir Rp216.000.\nKonsep: diskon berturut-turut dikalikan, bukan dijumlahkan: sisa harga = 80% × 90% = 72%.\nLangkah: harga awal = 216.000 ÷ 0,72 = 300.000 (C).\nOpsi lain: D adalah hasil bila diskon dijumlahkan menjadi 30% (216.000 ÷ 0,7); A adalah 216.000 ÷ 0,8; B dan E salah hitung.",
+ s:RS+"Numerik berhitung (persen) · tema Pecahan dan Desimal"},
+{id:"tiu-numerik-2-03",t:"Pecahan dan desimal",tm:"pecahan",kp:"n-berhitung",lv:"sulit",kg:"C3",jn:"Numerik",
+ q:"(2,25 × 4 − 1,5²) ÷ 0,45 = ...",o:["12","15","18","20","25"],k:1,
+ e:"Langkah: 2,25 × 4 = 9. 1,5² = 2,25. 9 − 2,25 = 6,75.\n6,75 ÷ 0,45 = 675 ÷ 45 = 15 (B).\nCara cepat: 2,25 = 1,5², jadi isi kurung = 1,5² × (4 − 1) = 6,75.\nOpsi lain: D hasil 9 ÷ 0,45 (lupa mengurangi 1,5²); A, C, E salah hitung.",
+ s:RS+"Numerik berhitung · tema Pecahan dan Desimal"},
+{id:"tiu-numerik-2-04",t:"Hubungan X dan Y",tm:"xy",kp:"n-kuantitatif",lv:"dasar",kg:"C3",jn:"Numerik",
+ q:"X = harga 3 pena, bila harga 5 pena Rp17.500\nY = harga 2 buku, bila harga 4 buku Rp21.000\n\nHubungan X dan Y yang tepat adalah ...",o:["X > Y","X < Y","X = Y","X = 2Y","Hubungan X dan Y tidak dapat ditentukan"],k:2,
+ e:"Langkah: harga satu pena = 17.500 ÷ 5 = 3.500, jadi X = 3 × 3.500 = 10.500.\nHarga satu buku = 21.000 ÷ 4 = 5.250, jadi Y = 2 × 5.250 = 10.500.\nX = Y (C).\nOpsi lain: E salah karena kedua nilai pasti.",
+ s:RS+"Numerik perbandingan kuantitatif · tema Hubungan X dan Y"},
+{id:"tiu-numerik-2-05",t:"Hubungan X dan Y",tm:"xy",kp:"n-kuantitatif",lv:"menengah",kg:"C4",jn:"Numerik",
+ q:"x adalah bilangan bulat dengan 2 < x < 6.\nX = x²\nY = 4x\n\nHubungan X dan Y yang tepat adalah ...",o:["X > Y","X < Y","X = Y","X = 2Y","Hubungan X dan Y tidak dapat ditentukan"],k:4,
+ e:"Diketahui: x bisa 3, 4, atau 5.\nKonsep: bila nilai bergantung pada variabel bebas, uji semua (atau beberapa) nilai.\nLangkah: x = 3 → X = 9, Y = 12 (X < Y). x = 4 → X = 16, Y = 16 (X = Y). x = 5 → X = 25, Y = 20 (X > Y).\nHubungan berubah-ubah, jadi tidak dapat ditentukan (E).\nOpsi lain: A, B, C masing-masing hanya benar untuk satu nilai x.",
+ s:RS+"Numerik perbandingan kuantitatif (variabel) · tema Hubungan X dan Y"},
+{id:"tiu-numerik-2-06",t:"Hubungan X dan Y",tm:"xy",kp:"n-kuantitatif",lv:"sulit",kg:"C3",jn:"Numerik",
+ q:"Mobil A menempuh 150 km dalam 2 jam 30 menit. Mobil B menempuh 100 km dalam 1 jam 36 menit.\nX = kecepatan rata-rata mobil A\nY = kecepatan rata-rata mobil B\n\nHubungan X dan Y yang tepat adalah ...",o:["X > Y","X < Y","X = Y","X = 2Y","Hubungan X dan Y tidak dapat ditentukan"],k:1,
+ e:"Langkah: 2 jam 30 menit = 2,5 jam → X = 150 ÷ 2,5 = 60 km/jam.\n1 jam 36 menit = 1,6 jam (36 ÷ 60 = 0,6) → Y = 100 ÷ 1,6 = 62,5 km/jam.\nX < Y (B).\nJebakan: menulis 1 jam 36 menit sebagai 1,36 jam.",
+ s:RS+"Numerik perbandingan kuantitatif · tema Hubungan X dan Y"},
+{id:"tiu-numerik-2-07",t:"Pola bilangan",tm:"polabilangan",kp:"n-deret",lv:"dasar",kg:"C3",jn:"Numerik",
+ q:"3, 7, 11, 15, ...",o:["17","18","19","20","21"],k:2,
+ e:"Diketahui: deret naik dengan kenaikan kecil yang sama.\nKonsep: deret aritmetika, selisih antarsuku tetap.\nLangkah: 7 − 3 = 4, 11 − 7 = 4, 15 − 11 = 4. Selisih tetap +4, jadi suku berikutnya 15 + 4 = 19 (C). Rumus: Un = 3 + (n − 1) × 4, untuk n = 5 hasilnya 19.\nOpsi lain: A (+2) dan B (+3) memakai selisih yang salah; D dan E melewati pola.",
+ s:RS+"Numerik deret angka · tema Pola Bilangan"},
+{id:"tiu-numerik-2-08",t:"Pola bilangan",tm:"polabilangan",kp:"n-deret",lv:"menengah",kg:"C4",jn:"Numerik",
+ q:"2, 6, 3, 9, 6, 18, ...",o:["15","21","54","12","16"],k:0,
+ e:"Pola dua operasi bergantian: ×3, −3, ×3, −3, ×3, ... \n2 × 3 = 6; 6 − 3 = 3; 3 × 3 = 9; 9 − 3 = 6; 6 × 3 = 18; 18 − 3 = 15 (A).\nOpsi lain: C (54) bila hanya ×3; D (12) bila −6.",
+ s:RS+"Numerik deret angka (pola bergantian) · tema Pola Bilangan"},
+{id:"tiu-numerik-2-09",t:"Pola bilangan",tm:"polabilangan",kp:"n-deret",lv:"sulit",kg:"C4",jn:"Numerik",
+ q:"5, 40, 8, 35, 11, 30, ...",o:["25","14","13","15","33"],k:1,
+ e:"Pisahkan suku ganjil dan genap (deret lompat).\nSuku ke-1, 3, 5: 5, 8, 11 (+3).\nSuku ke-2, 4, 6: 40, 35, 30 (−5).\nSuku berikutnya adalah suku ke-7 (urutan ganjil): 11 + 3 = 14 (B).\nOpsi lain: A (25) adalah suku ke-8; E menambahkan 3 pada suku genap, padahal suku genap berkurang 5.",
+ s:RS+"Numerik deret angka (deret lompat) · tema Pola Bilangan"},
+{id:"tiu-numerik-2-10",t:"Pola bilangan",tm:"polabilangan",kp:"n-deret",lv:"hots",kg:"C4",jn:"Numerik",
+ q:"3, 4, 8, 17, 33, 58, ...",o:["83","90","94","96","100"],k:2,
+ e:"Selisih: 1, 4, 9, 16, 25 (bilangan kuadrat 1², 2², 3², 4², 5²).\nSelisih berikutnya 6² = 36, jadi 58 + 36 = 94 (C).\nOpsi lain: A (+25) mengulang selisih terakhir; B (+32) dan E (+42) memakai pola selisih yang salah.",
+ s:RS+"Numerik deret angka (selisih bertingkat) · tema Pola Bilangan"},
+{id:"tiu-numerik-2-11",t:"Tabel",tm:"tabel",kp:"n-cerita",lv:"menengah",kg:"C4",jn:"Numerik",
+ q:"Tabel anggaran dan realisasi empat kegiatan sebuah dinas (juta rupiah).\n\nKegiatan dengan persentase realisasi anggaran tertinggi adalah ...",
+ tb:{h:["Kegiatan","Anggaran","Realisasi"],r:[["Pelatihan","120","96"],["Sosialisasi","80","72"],["Pengadaan","200","150"],["Monitoring","50","46"]]},
+ o:["Pelatihan","Sosialisasi","Pengadaan","Monitoring","Semua kegiatan sama"],k:3,
+ e:"Diketahui: anggaran dan realisasi tiap kegiatan.\nKonsep: persentase realisasi = realisasi ÷ anggaran × 100%.\nLangkah: Pelatihan 96/120 = 80%; Sosialisasi 72/80 = 90%; Pengadaan 150/200 = 75%; Monitoring 46/50 = 92%.\nTertinggi: Monitoring (D).\nJebakan: Pengadaan punya realisasi rupiah terbesar, tetapi persentasenya terkecil.",
+ s:RS+"Numerik soal cerita (analisis tabel) · tema Tabel"},
+{id:"tiu-numerik-2-12",t:"Tabel",tm:"tabel",kp:"n-berhitung",lv:"dasar",kg:"C3",jn:"Numerik",
+ q:"Tabel anggaran dan realisasi empat kegiatan sebuah dinas (juta rupiah).\n\nTotal sisa anggaran (anggaran dikurangi realisasi) keempat kegiatan adalah ... juta rupiah.",
+ tb:{h:["Kegiatan","Anggaran","Realisasi"],r:[["Pelatihan","120","96"],["Sosialisasi","80","72"],["Pengadaan","200","150"],["Monitoring","50","46"]]},
+ o:["86","76","96","364","450"],k:0,
+ e:"Cara 1: total anggaran 120 + 80 + 200 + 50 = 450; total realisasi 96 + 72 + 150 + 46 = 364; sisa 450 − 364 = 86 (A).\nCara 2 (cek): sisa per kegiatan 24 + 8 + 50 + 4 = 86.\nOpsi lain: D total realisasi; E total anggaran.",
+ s:RS+"Numerik berhitung (tabel) · tema Tabel"},
+{id:"tiu-numerik-2-13",t:"Tabel",tm:"tabel",kp:"n-cerita",lv:"sulit",kg:"C4",jn:"Numerik",
+ q:"Nilai akhir seleksi dihitung dari tes tertulis (bobot 60%) dan wawancara (bobot 40%).\n\nPeserta dengan nilai akhir tertinggi adalah ...",
+ tb:{h:["Peserta","Tes tertulis","Wawancara"],r:[["Ari","80","70"],["Bima","66","92"],["Citra","75","80"],["Dewi","85","64"],["Eko","78","74"]]},
+ o:["Ari","Bima","Citra","Dewi","Eko"],k:2,
+ e:"Konsep: nilai akhir = 0,6 × tertulis + 0,4 × wawancara.\nLangkah: Ari 48 + 28 = 76; Bima 39,6 + 36,8 = 76,4; Citra 45 + 32 = 77; Dewi 51 + 25,6 = 76,6; Eko 46,8 + 29,6 = 76,4.\nTertinggi: Citra (C).\nJebakan: tanpa bobot, rata-rata Bima paling tinggi (79), tetapi bobot wawancara hanya 40%.",
+ s:RS+"Numerik soal cerita (rata-rata berbobot) · tema Tabel"},
+{id:"tiu-numerik-2-14",t:"Tabel",tm:"tabel",kp:"n-berhitung",lv:"menengah",kg:"C3",jn:"Numerik",
+ q:"Jumlah pengunjung mal pelayanan publik selama lima hari tercatat pada tabel.\n\nAgar rata-rata pengunjung enam hari (Senin–Sabtu) menjadi 135 orang, pengunjung hari Sabtu harus ... orang.",
+ tb:{h:["Hari","Pengunjung"],r:[["Senin","120"],["Selasa","135"],["Rabu","110"],["Kamis","145"],["Jumat","140"]]},
+ o:["135","150","155","160","170"],k:3,
+ e:"Konsep: jumlah = rata-rata × banyak data.\nLangkah: jumlah lima hari = 120 + 135 + 110 + 145 + 140 = 650.\nJumlah enam hari yang dibutuhkan = 135 × 6 = 810.\nSabtu = 810 − 650 = 160 (D).\nOpsi lain: A menganggap Sabtu cukup sama dengan target rata-rata; B dan E salah hitung.",
+ s:RS+"Numerik berhitung (rata-rata) · tema Tabel"}
+]});
+}
+
+/* ---- Tampilan modul ---- */
+MODUL["tiu-analitis"].kompOnly=true;MODUL["tiu-induktif"].kompOnly=true;
+for(const k in SUB)SUB[k].sections.forEach(s=>{const M=MODUL[s.id];if(M)M.contoh.forEach((c,j)=>{c.ex=s.id+"-"+j;prepFig(c,"modul "+s.id+" contoh "+(j+1))})});
+const modSub=id=>Object.keys(SUB).find(k=>SUB[k].sections.some(s=>s.id===id));
+/* Soal latihan yang terkait dengan modul: rujukan ke set aslinya (tanpa salinan). */
+function modPractice(k,M,bank){return (bank||bankRefs(k)).filter(r=>M.tema.includes(r.tag.tema)&&(!M.kompOnly||r.tag.komp===M.komp))}
+/* Bentuk data modul sesuai skema Phase 5.2 (moduleId, subject, officialCompetency, ...). Dipakai uji dan dokumentasi. */
+function modulData(id){const k=modSub(id),M=MODUL[id],S=k&&SUB[k].sections.find(s=>s.id===id);if(!M||!S)return null;
+  return {moduleId:id,subject:k,officialCompetency:M.komp,sourceTopics:M.tema.slice(),title:S.title,level:M.lv,learningObjectives:M.tujuan.slice(),
+    sections:["pengantar","konsep","strategi",...(M.rumus?["rumus"]:[]),"contoh","kesalahan","ringkasan","latihan"],
+    workedExamples:M.contoh,strategies:M.strategi,commonMistakes:M.salah,summary:M.ringkasan,
+    practiceQuestionIds:modPractice(k,M).map(r=>(r.q.id||r.set+"#"+(r.i+1))),sourceReferences:M.ref.slice()}}
+/* Bentuk data soal sesuai skema Phase 5.2. Soal lama tidak diubah: field yang tidak ada diturunkan (tagOf, set + nomor). */
+const KG_LV={dasar:"C2",menengah:"C3",sulit:"C4",hots:"C5"};
+function soalData(k,setId,i){const set=findSet(setId),q=set.qs[i],g=tagOf(k,q,setId);
+  return {questionId:q.id||setId+"#"+(i+1),subject:k,officialCompetency:g.komp,topic:g.tema,subtopic:q.t||"",difficulty:g.lv,cognitiveLevel:q.kg||KG_LV[g.lv]||"C3",
+    questionType:q.fig?"figural":q.sc?"tkp-rubrik":q.tb?"tabel":"pilihan-ganda",question:q.q,options:q.o,answerKey:q.k,scoreRubric:q.sc?q.sc.map((v,j)=>({skor:v,alasan:q.rb?q.rb[j]:null})):null,
+    explanation:q.e,visualAsset:q.fig?{tipe:q.fig.tp,panel:q._cells?q._cells.length:0,opsi:q._fo?q._fo.length:0}:null,accessibilityDescription:q.fig&&q._cells?figAlt(q):null,references:q.s||("Set "+set.title+" (soal buatan sendiri, tanpa rujukan tertulis)")}}
+let KOPEN=null;
+function modHtml(k,s,bank){
+  const M=MODUL[s.id];if(!M)return s.html;
+  const id=s.id,S=SUB[k],idx=S.sections.findIndex(x=>x.id===id),nx=S.sections[idx+1];
+  const temaNm=M.tema.map(t=>(KUR.tema[k].find(x=>x.id===t)||{nm:t}).nm);
+  const pr=modPractice(k,M,bank),done=pr.filter(r=>refStatus(r).d).length;
+  const byLv=KUR.lv.map(([lv,nm])=>({lv,nm,qs:pr.filter(r=>r.tag.lv===lv)})).filter(x=>x.qs.length);
+  const a=sec=>`m-${id}-${sec}`;
+  const toc=[["konsep","Konsep"],["strategi","Strategi"],["contoh","Contoh soal"],["ringkasan","Ringkasan"],["latihan","Latihan"]];
+  const ex=c=>{const tkp=!!c.sc;
+    return `<div class="mex card" data-ex="${c.ex}"><span class="ctitle">Contoh soal${tkp?" TKP":""}</span>
+    <div class="q">${esc(c.q)}</div>${tblHtml(c)}${figHtml(c)}
+    <div class="opts" role="group" aria-label="Pilihan jawaban contoh">${c.o.map((o,j)=>`<button class="opt mo" data-mx="${c.ex}|${j}"><span class="l">${L[j]}</span><span class="tx">${oHtml(c,j)}</span>${tkp?`<b class="sc msc" hidden>${c.sc[j]}</b>`:""}</button>`).join("")}</div>
+    <p class="mut" style="margin:8px 0 0">Coba pilih jawaban dulu, atau buka pembahasan langkah demi langkah. Contoh tidak dihitung ke progres.</p>
+    <ol class="mstep">
+      <li><b>Diketahui:</b> ${esc(c.tahu)}</li>
+      <li hidden><b>Ditanya:</b> ${esc(c.tanya)}</li>
+      <li hidden><b>Konsep:</b> ${esc(c.konsep)}</li>
+      ${c.langkah.map((x,j)=>`<li hidden><b>Langkah ${j+1}:</b> ${esc(x)}</li>`).join("")}
+      <li hidden class="mans"><b>Jawaban: ${L[tkp?c.sc.indexOf(5):c.k]}.</b> ${esc(c.alasan)}</li>
+      <li hidden><b>${tkp?"Skor dan alasan tiap opsi":"Mengapa opsi lain kurang tepat"}:</b><ul class="rb">${c.o.map((o,j)=>`<li><b>${L[j]}${tkp?" · skor "+c.sc[j]:""}</b>: ${esc(tkp?c.rb[j]:c.opsi[j])}</li>`).join("")}</ul>${tkp?`<div class="src">Rubrik latihan buatan sendiri, bukan kunci resmi BKN.</div>`:""}</li>
+    </ol>
+    <div class="mbtn"><button class="btn" data-mnext="${c.ex}">Langkah berikutnya</button><button class="btn ghost" data-mall="${c.ex}">Tampilkan semua</button></div></div>`};
+  return `<div class="mod">
+  <div class="mid"><span class="pill neutral">${S.code}</span><span class="pill neutral">${esc(KNM(k,M.komp))}</span><span class="pill neutral">Tingkat: ${esc(M.lv)}</span></div>
+  <p class="mut" style="margin:6px 0 0">Tema buku: ${esc(temaNm.join(", "))}</p>
+  <nav class="mtoc" aria-label="Isi modul">${toc.map(([x,n])=>`<button class="ch" data-mto="${a(x)}">${n}</button>`).join("")}</nav>
+  <h3>Tujuan pembelajaran</h3><ul>${M.tujuan.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+  <h3>Pengantar</h3><p>${M.pengantar}</p>
+  <h3 id="${a("konsep")}">Pemahaman konsep</h3>${s.html}
+  <h3 id="${a("strategi")}">Strategi penyelesaian</h3><ol>${M.strategi.map(x=>`<li>${x}</li>`).join("")}</ol>
+  ${M.rumus?`<div class="mrumus"><b>Rumus penting</b><ul>${M.rumus.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}
+  <div class="warn"><b>Kesalahan umum dan jebakan</b><ul>${M.salah.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>
+  <h3 id="${a("contoh")}">Contoh soal dan pembahasan</h3>${M.contoh.map(ex).join("")}
+  <h3 id="${a("ringkasan")}">Ringkasan</h3><div class="msum"><ul>${M.ringkasan.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>
+  <h3 id="${a("latihan")}">Latihan pemahaman</h3>
+  ${pr.length?`<p class="mut" style="margin:0 0 8px">${done}/${pr.length} soal latihan terkait sudah dijawab. Mulai dari tingkat yang sesuai:</p>
+  <div class="chips">${byLv.map(x=>{const f=x.qs.find(r=>!refStatus(r).d)||x.qs[0];return `<button class="ch" data-mq="${esc(f.set)}|${f.i}">${esc(x.nm)} (${x.qs.length})</button>`}).join("")}</div>
+  <p style="margin:10px 0 0"><button class="btn pri" data-kur="${k}|${esc(M.tema[0])}">Latihan Materi</button></p>`
+  :`<p class="mut">Soal latihan untuk modul ini belum ada.</p>`}
+  ${nx?`<p style="margin:10px 0 0"><button class="btn ghost" data-mnx="${nx.id}">Materi lanjutan: ${esc(nx.title)} →</button></p>`:""}
+  <div class="src">Rujukan: ${M.ref.map(esc).join(" · ")}</div>
+  </div>`;
+}
+function modBind(k){
+  const reveal=(ex,all)=>{const box=document.querySelector(`[data-ex="${ex}"]`);if(!box)return;const hid=[...box.querySelectorAll(".mstep > li[hidden]")];
+    (all?hid:hid.slice(0,1)).forEach(li=>li.hidden=false);if(all||hid.length<=1){box.querySelectorAll("[data-mnext],[data-mall]").forEach(b=>b.hidden=true);box.querySelectorAll(".msc").forEach(x=>x.hidden=false)}};
+  document.querySelectorAll("[data-mnext]").forEach(b=>b.onclick=()=>reveal(b.dataset.mnext,false));
+  document.querySelectorAll("[data-mall]").forEach(b=>b.onclick=()=>reveal(b.dataset.mall,true));
+  document.querySelectorAll("[data-mx]").forEach(b=>b.onclick=()=>{if(b.getAttribute("aria-disabled")==="true")return;const [ex,j]=b.dataset.mx.split("|"),[sid,ci]=[ex.slice(0,ex.lastIndexOf("-")),+ex.slice(ex.lastIndexOf("-")+1)],c=MODUL[sid].contoh[ci],best=c.sc?c.sc.indexOf(5):c.k;
+    const box=document.querySelector(`[data-ex="${ex}"]`);box.querySelectorAll("[data-mx]").forEach((x,i)=>{x.classList.toggle("key",i===best);x.classList.toggle("wrong",i===+j&&i!==best);x.classList.toggle("dim",i!==best&&i!==+j);x.setAttribute("aria-disabled","true")});
+    reveal(ex,true);toast(+j===best?(c.sc?"Skor 5, pilihan terbaik":"Benar"):(c.sc?"Skor "+c.sc[+j]+". Lihat rubriknya":"Belum tepat. Lihat pembahasannya"))});
+  document.querySelectorAll("[data-mto]").forEach(b=>b.onclick=()=>{const el=$(b.dataset.mto);if(el){el.scrollIntoView({block:"start"});el.setAttribute("tabindex","-1");focusEl(el)}});
+  document.querySelectorAll("[data-mq]").forEach(b=>b.onclick=()=>{const [s,i]=b.dataset.mq.split("|");P.pos[s]=+i;save();go("#soal-"+s)});
+  document.querySelectorAll("[data-kur]").forEach(b=>b.onclick=()=>{const [kk,t]=b.dataset.kur.split("|");KV="tema";KOPEN=t;go("#kurikulum-"+kk)});
+  document.querySelectorAll("[data-mnx]").forEach(b=>b.onclick=()=>{materi(k,b.dataset.mnx);const el=$("d-"+b.dataset.mnx);if(el){el.scrollIntoView({block:"start"});focusEl(el.querySelector("summary"))}});
+}
+
 let tick=null;
 const mmss=s=>{s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=s%60;return (h?h+":"+String(m).padStart(2,"0"):String(m).padStart(2,"0"))+":"+String(r).padStart(2,"0")};
 /* Sisa waktu dihitung dari jam mulai, jadi refresh atau menutup halaman tidak mengulang timer.
@@ -1904,7 +2658,7 @@ function left(T,st){const now=Date.now();
   if(st.seen&&now<st.seen)st.start-=st.seen-now;
   if(!(st.start<=now))st.start=Math.min(st.start||now,now);
   st.seen=Math.max(st.seen||0,now);
-  return T.min*60-(now-st.start)/1000}
+  return durTO(T,st)*60-(now-st.start)/1000}
 const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
 /* Penilaian: TWK/TIU benar 5, salah atau kosong 0. TKP 1–5 sesuai opsi. Tiap nomor soal dihitung sekali. */
 function scoreTO(T,st){const by={};let tot=0;T.parts.forEach(p=>by[p.sub]={s:0,c:0,n:p.qs.length,kosong:0});
@@ -1928,16 +2682,19 @@ function tryoutList(){
 }
 
 function toPage(id){
-  const T=findTO(id),st=P.to[id],jl=jalurOf(CFG.jalur),A=ambangTO(T,jl);
+  const T=findTO(id),st=P.to[id],full=fullTO(T),nt=full&&!!CFG.netra,jl=nt?"afirmasi":jalurOf(CFG.jalur),A=ambangTO(T,jl);
   if(st&&!st.end){if(left(T,st)<=0)return finishTO(id,true);return runTO(id)}
   if(st&&st.end)return toResult(id);
   setNav("tryout");
   app(`<header class="top slim"><div class="wrap narrow"><button class="back" data-go="#tryout">← Tryout</button><h1>${esc(T.title)}</h1><p>${esc(T.desc)}</p></div></header>
   <main class="wrap narrow" style="padding-top:16px">
-  <div class="kpi"><div><b>${T.n}</b><span>soal</span></div><div><b>${T.min}</b><span>menit</span></div><div><b>${T.parts.length}</b><span>subtes</span></div></div>
+  <div class="kpi"><div><b>${T.n}</b><span>soal</span></div><div><b>${durTO(T,{netra:nt})}</b><span>menit</span></div><div><b>${T.parts.length}</b><span>subtes</span></div></div>
   <div class="card" style="margin-top:14px"><span class="ctitle">Jalur formasi untuk ambang batas</span>
   <div class="chips" id="jalur" style="margin-top:8px">${Object.keys(PG.jalur).map(j=>`<button class="ch" data-jl="${j}" aria-pressed="${j===jl}">${esc(PG.jalur[j].nama)}</button>`).join("")}</div>
   <p class="mut" style="margin:8px 0 0">${esc(PG.jalur[jl].ket)} · ${esc(PG.dasar)}</p></div>
+  ${full?`<div class="card"><span class="ctitle">Durasi</span>
+  <div class="chips" style="margin-top:8px"><button class="ch" data-nt="0" aria-pressed="${!nt}">Umum · ${PG.durasi.umum} menit</button><button class="ch" data-nt="1" aria-pressed="${nt}">Disabilitas sensorik netra · ${PG.durasi.netra} menit</button></div>
+  <p class="mut" style="margin:8px 0 0">${esc(PG.durasi.ketNetra)}.${nt?" Ambang batas otomatis memakai jalur Disabilitas (Lampiran II).":""} Pilihan durasi disimpan di Pengaturan (ikut sinkron bila login) sampai Anda mengubahnya; ini hanya simulasi latihan, bukan data status disabilitas.</p></div>`:""}
   <div class="card"><span class="ctitle">Susunan soal dan ambang</span><div class="rows">${T.parts.map(p=>{const m=A.sub[p.sub];return `<div class="r c-${p.sub}"><span>${p.sub.toUpperCase()} · ${p.qs.length} soal</span><div class="bar"><i style="width:${m==null?0:Math.round(m/T.max[p.sub]*100)}%"></i></div><span>${m==null?"–":"≥"+m}</span></div>`}).join("")}</div>
   ${A.total!=null?`<p style="margin:8px 0 0"><b>Total SKD ≥${A.total}</b> dari ${Object.values(T.max).reduce((a,b)=>a+b,0)}</p>`:""}
   <p class="mut" style="margin:8px 0 0">Bar menunjukkan ambang dibanding nilai maksimum.${A.full?"":" Paket ini lebih pendek dari SKD asli, jadi ambang disetarakan proporsional (perkiraan)."}</p></div>
@@ -1948,8 +2705,9 @@ function toPage(id){
   <li>Jangan biarkan soal kosong, karena tidak ada nilai minus.</li></ul></div>
   <button class="btn pri full" id="startTO">${I_CLOCK}Mulai tryout</button>
   </main>`);
-  document.querySelectorAll("[data-jl]").forEach(b=>b.onclick=()=>{CFG.jalur=b.dataset.jl;save();toPage(id)});
-  $("startTO").onclick=()=>{const now=Date.now();P.to[id]={start:now,seen:now,ans:{},flag:{},cur:0,jalur:jl};save();runTO(id)};
+  document.querySelectorAll("[data-jl]").forEach(b=>b.onclick=()=>{CFG.jalur=b.dataset.jl;if(b.dataset.jl!=="afirmasi")CFG.netra=false;save();toPage(id)});
+  document.querySelectorAll("[data-nt]").forEach(b=>b.onclick=()=>{CFG.netra=b.dataset.nt==="1";if(CFG.netra)CFG.jalur="afirmasi";save();toPage(id)});
+  $("startTO").onclick=()=>{const now=Date.now();P.to[id]={start:now,seen:now,ans:{},flag:{},cur:0,jalur:jl};if(nt)P.to[id].netra=true;save();runTO(id)};
 }
 
 const timerCls=s=>s<300?"timer crit":s<600?"timer warn":"timer";
@@ -2016,7 +2774,7 @@ function finishTO(id,timeout){
   if(!st)return toPage(id);
   if(st.end){if(location.hash!=="#to-"+id)location.hash="#to-"+id;else toResult(id);return} // sudah selesai: jangan dihitung dua kali
   left(T,st);
-  st.end=Math.min(Date.now(),st.start+T.min*60000);st.timeout=!!timeout;
+  st.end=Math.min(Date.now(),st.start+durTO(T,st)*60000);st.timeout=!!timeout;
   const r=scoreTO(T,st),n=Object.keys(st.ans).length;
   const d=today();P.days[d]=(P.days[d]||0)+n;
   (P.toHist[id]=P.toHist[id]||[]).push({d,tot:r.tot,pass:r.pass,jalur:jalurOf(st.jalur),by:Object.fromEntries(Object.entries(r.by).map(([k,v])=>[k,v.s]))});
@@ -2052,7 +2810,7 @@ function toResult(id,filter){
   <div class="dash" style="margin-top:16px"><div class="col">
   <section class="o1 card hero-res">${ring(r.tot/maxTot,r.pass?"var(--okfill)":"var(--badfill)",r.tot+`<small>dari ${maxTot}</small>`,128,12)}<div><span class="pill ${r.pass?"ok":"no"}">${r.pass?I_OK:I_NO}${r.pass?"Memenuhi ambang batas":"Belum memenuhi ambang batas"}</span>
   <div class="score">${r.tot}<small> / ${maxTot}</small></div>
-  <div class="meta"><span>Waktu <b>${used}</b> dari ${mmss(T.min*60)}${st.timeout?" · waktu habis":""}</span><span>Jalur <b>${esc(r.amb.nama)}</b>${r.amb.total!=null?` · total ${r.tot}/${r.amb.total} <b style="color:${r.totOk?"var(--ok)":"var(--bad)"}">${r.totOk?"memenuhi":"belum"}</b>`:""}</span><span><b>${nAns}</b> dijawab · <b>${T.n-nAns}</b> kosong · <b>${Object.keys(st.flag).length}</b> ragu</span></div></div></section>
+  <div class="meta"><span>Waktu <b>${used}</b> dari ${mmss(durTO(T,st)*60)}${st.netra?" (durasi pelamar disabilitas sensorik netra)":""}${st.timeout?" · waktu habis":""}</span><span>Jalur <b>${esc(r.amb.nama)}</b>${r.amb.total!=null?` · total ${r.tot}/${r.amb.total} <b style="color:${r.totOk?"var(--ok)":"var(--bad)"}">${r.totOk?"memenuhi":"belum"}</b>`:""}</span><span><b>${nAns}</b> dijawab · <b>${T.n-nAns}</b> kosong · <b>${Object.keys(st.flag).length}</b> ragu</span></div></div></section>
   <section class="o2"><div class="subs3">${T.parts.map(p=>{const v=r.by[p.sub],ok=v.ok;return `<div class="sbox c-${p.sub}"><div class="h"><b>${p.sub.toUpperCase()}</b>${v.amb==null?`<span class="pill neutral">tanpa ambang sendiri</span>`:`<span class="pill ${ok?"ok":"no"}">${ok?I_OK:I_NO}${ok?"memenuhi":"belum"}</span>`}</div>
   <div class="v">${v.s}<small> / ${T.max[p.sub]}</small></div>
   <div class="tbar" role="img" aria-label="${p.sub.toUpperCase()} ${v.s} dari ${T.max[p.sub]}${v.amb==null?"":", ambang "+v.amb}"><i style="width:${Math.round(v.s/T.max[p.sub]*100)}%"></i>${v.amb==null?"":`<em style="left:${v.amb/T.max[p.sub]*100}%" title="Ambang ${v.amb}"></em>`}</div>
@@ -2862,19 +3620,20 @@ function seg(base,k){return `<div class="seg" role="group" aria-label="Pilih sub
 /* ============ MATERI ============ */
 function materi(k,openId){
   setNav("materi");
-  const S=SUB[k],r=readCount(k),n=S.sections.length;
+  const S=SUB[k],r=readCount(k),n=S.sections.length,bank=bankRefs(k);
   app(`<header class="top slim c-${k}" style="--hc:${COL[k][0]}"><div class="wrap narrow"><h1>Materi ${S.code}</h1><p>${S.name}</p><p class="lead">${S.info}</p></div></header>
   <main class="wrap narrow c-${k}" style="padding-top:16px">
   ${seg("materi",k)}
   <div class="card target">${ring(r/n,COL[k][0],Math.round(r/n*100)+"%",64,8)}<div class="txt"><b>${r} dari ${n} bab selesai</b><span>Ketuk bab untuk membuka, lalu tandai selesai.</span></div></div>
   <button class="setc c-${k} kur" data-go="#kurikulum-${k}"><span class="ico">${I_CHART}</span><div class="t"><b>Peta kurikulum & bank soal</b><span class="mut">Per tema buku, kompetensi resmi 2026, atau tingkat kesulitan</span></div><span class="arr">${CHEV}</span></button>
   ${S.sections.map((s,i)=>`<details id="d-${s.id}"${s.id===openId?" open":""}><summary><span class="num ${P.read[s.id]?"done":""}">${P.read[s.id]?"✓":i+1}</span><span class="ttl">${s.title}</span><span class="arr">${CHEV}</span></summary>
-  <div class="body">${s.html}<button class="btn full ${P.read[s.id]?"":"ok"}" style="margin-top:12px" data-read="${s.id}">${P.read[s.id]?"Tandai belum selesai":"Selesai dibaca ✓"}</button></div></details>`).join("")}
+  <div class="body">${modHtml(k,s,bank)}<button class="btn full ${P.read[s.id]?"":"ok"}" style="margin-top:12px" data-read="${s.id}">${P.read[s.id]?"Tandai belum selesai":"Selesai dibaca ✓"}</button></div></details>`).join("")}
   </main>`);
   document.querySelectorAll("details").forEach(d=>d.addEventListener("toggle",()=>{if(d.open){P.last={type:"materi",sub:k,id:d.id.slice(2)};save()}}));
   document.querySelectorAll("[data-read]").forEach(b=>b.onclick=()=>{const id=b.dataset.read;P.read[id]=!P.read[id];save();
     if(P.read[id]){toast("Bab selesai. Lanjut!");const i=S.sections.findIndex(x=>x.id===id),nx=S.sections[i+1];materi(k,nx?nx.id:null);const el=$("d-"+(nx?nx.id:id));if(el){el.scrollIntoView({block:"start"});focusEl(el.querySelector(nx?"summary":"[data-read]"))}}
     else{materi(k,id);$("d-"+id).scrollIntoView({block:"start"});focusEl($("d-"+id).querySelector("[data-read]"))}});
+  modBind(k);
   if(openId){const el=$("d-"+openId);if(el)setTimeout(()=>el.scrollIntoView({block:"start"}),0)}
 }
 
@@ -2910,7 +3669,7 @@ function kurikulum(k){
   const card=(g,gi)=>{
     const qs=bank.filter(g.f),tq=to.filter(g.f).length,st=qs.map(refStatus),done=st.filter(x=>x.d).length,val=st.reduce((a,x)=>a+x.v,0);
     const mods=g.mod.map(id=>S.sections.find(s=>s.id===id)).filter(Boolean),rd=mods.filter(m=>P.read[m.id]).length;
-    const contoh=mods.some(m=>/<h3>Contoh/.test(m.html));
+    const contoh=mods.some(m=>/<h3>Contoh/.test(m.html)||(MODUL[m.id]&&MODUL[m.id].contoh.length));
     const pct=qs.length?Math.round(done/qs.length*100):0;
     const chk=(ok,t)=>`<span class="ck ${ok?"y":"n"}">${ok?"✓":"–"} ${t}</span>`;
     return `<details id="kg-${esc(g.id)}"><summary><span class="num ${qs.length&&done===qs.length?"done":""}">${KV==="tema"?gi+1:qs.length}</span><span class="ttl">${esc(g.nm)}<small class="kmeta">${KV!=="lv"?`${rd}/${mods.length} bab dibaca · `:""}${done}/${qs.length} soal latihan dijawab${tq?` · ${tq} di tryout`:""}</small></span><span class="arr">${CHEV}</span></summary>
@@ -2935,6 +3694,7 @@ function kurikulum(k){
   <p class="mut">Soal latihan buatan sendiri. Tema mengikuti struktur buku sebagai referensi belajar; soal tidak disalin dari buku dan bukan soal asli BKN.</p>
   </main>`);
   document.querySelectorAll("[data-kv]").forEach(b=>b.onclick=()=>{KV=b.dataset.kv;kurikulum(k)});
+  if(KOPEN){const d=$("kg-"+KOPEN);KOPEN=null;if(d){d.open=true;setTimeout(()=>{d.scrollIntoView({block:"start"});focusEl(d.querySelector("summary"))},0)}}
   document.querySelectorAll("[data-qref]").forEach(b=>b.onclick=()=>{const [s,i]=b.dataset.qref.split("|");P.pos[s]=+i;save();go("#soal-"+s)});
 }
 
