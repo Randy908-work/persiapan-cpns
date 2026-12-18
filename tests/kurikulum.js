@@ -34,7 +34,7 @@ ok('K3 empat tingkat kesulitan dipakai',JSON.stringify(T.lv)===JSON.stringify(['
 ok('K14 verbal analitis punya minimal 6 soal latihan',await p.evaluate(()=>{const T=window.__T;return T.SETS.tiu.flatMap(s=>s.qs.filter(q=>T.tagOf('tiu',q,s.id).komp==='v-analitis')).length>=6}));
 ok('K14 figural serial, analogi, dan matriks masing-masing punya minimal 6 soal latihan',await p.evaluate(()=>{const T=window.__T,n={};T.SETS.tiu.forEach(s=>s.qs.forEach(q=>{const c=T.tagOf('tiu',q,s.id).komp;n[c]=(n[c]||0)+1}));return ['f-serial','f-analogi','f-matriks'].every(c=>n[c]>=6)}));
 ok('K4 data figural valid (tanpa elemen ditolak)',!T.figErr.length,T.figErr.join('; '));
-ok('K5 semua soal TKP punya rubrik eksplisit yang lolos validasi (60 lama + 31 baru)',T.nBaru===T.nTKP&&T.nBaru===91&&T.nLama===0&&!T.valBaru.length,T.nBaru+'/'+T.nTKP+' '+T.valBaru.join('; '));
+ok('K5 semua soal TKP punya rubrik eksplisit yang lolos validasi (91 sebelum Phase 5.3 + kasus baru)',T.nBaru===T.nTKP&&T.nBaru>=91&&T.nLama===0&&!T.valBaru.length,T.nBaru+'/'+T.nTKP+' '+T.valBaru.join('; '));
 ok('K5 skor rubrik baru tidak dinormalisasi (sama dengan yang ditulis)',T.rubRaw.join(',')==='31254,15324,52134,21453,12435,23514',T.rubRaw.join(','));
 ok('K5 tidak ada lagi soal TKP dengan skor kembar',T.lamaKembar===0,String(T.lamaKembar));
 ok('K5 setiap tema TKP punya minimal 6 soal latihan',T.tkpIds.length===6&&T.tkpIds.every(id=>(T.tkpTema[id]||0)>=6),JSON.stringify(T.tkpTema));
@@ -54,7 +54,7 @@ ok('K15 Tryout SKD 2 mencakup semua kompetensi resmi 674/2026',['nasionalisme','
 ok('K15 tiap soal SKD 2 muncul sekali dan tidak ada yang sama dengan SKD 1',S2.uniq===110&&S2.overlap1===0,S2.uniq+' / '+S2.overlap1);
 ok('K15 SKD 1 tidak berubah dan berada tetap di urutan pertama',S2.s1==='110/twk30/tiu35/tkp45'&&S2.idx.startsWith('skd-1,skd-2,kilat-1'),S2.idx);
 ok('K15 skor maksimal dan ambang batas sama dengan SKD 1 (150/175/225; 65/80/166)',S2.max==='{"twk":150,"tiu":175,"tkp":225}'&&S2.amb==='{"twk":65,"tiu":80,"tkp":166}'&&S2.full==='550/true',S2.max+' '+S2.amb+' '+S2.full);
-ok('K15 deskripsi SKD 2 jujur: disusun dari bank latihan',/Disusun dari bank latihan/.test(S2.desc));
+ok('K15 deskripsi SKD 2 jujur: disusun dari bank latihan',/Disusun ulang dari bank latihan/.test(S2.desc)&&/bukan tambahan soal unik/.test(S2.desc));
 // figural di layar HP
 await p.goto(U+'?tamu#soal-tiu-figural-1');await p.waitForTimeout(250);
 const f=await p.evaluate(()=>{const fig=document.querySelector('.fig');return {img:fig&&fig.getAttribute('role')==='img',alt:fig?fig.getAttribute('aria-label'):'',cells:document.querySelectorAll('.fig .pn').length,svgOpt:document.querySelectorAll('.opt .fo svg').length,sr:[...document.querySelectorAll('.opt .sr')].map(x=>x.textContent),hidden:[...document.querySelectorAll('.fig svg,.opt svg')].every(s=>s.getAttribute('aria-hidden')==='true'),ov:document.documentElement.scrollWidth>innerWidth,raw:document.querySelectorAll('.fig script,.fig foreignObject,.opt foreignObject').length}});
