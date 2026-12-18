@@ -73,7 +73,10 @@ function cekFigural(q){const A=q.aturan,F=q.fig,C=F?F.cells:[],O=q.fo,iss=[];
     const t1=kunciFig(A.baris,at(n-1,n-2)),t2=kunciFig(A.kolom,at(n-2,n-1));if(t1!==t2)iss.push('aturan baris dan kolom memberi jawaban berbeda');target=t1}
   else if(A.tp==='klasifikasi'){const P=A.ciri,lolos=O.map(p=>{const E=els(p);
       if(P.fl)return E.every(e=>(e.fl||'none')===P.fl);if(P.n)return E.length===P.n;if(P.sisi)return E.every(e=>({triangle:3,square:4,diamond:4,pentagon:5,hexagon:6}[e.sh]||0)%2===(P.sisi==='genap'?0:1));
-      if(P.dalam)return E.length===2&&Math.hypot((E[1].x||50)-(E[0].x||50),(E[1].y||50)-(E[0].y||50))<20;throw new Error('ciri tidak dikenal')});
+      if(P.dalam)return E.length===2&&Math.hypot((E[1].x||50)-(E[0].x||50),(E[1].y||50)-(E[0].y||50))<20;
+      if(P.totalSisi)return E.reduce((t,e)=>t+({triangle:3,square:4,diamond:4,pentagon:5,hexagon:6}[e.sh]||0),0)===P.totalSisi;
+      if(P.seragam)return E.every(e=>e.sh===E[0].sh);
+      if(P.cermin)return key({el:apOp({a:'mirp'},E.map(e=>({...e})))})===key({el:E});throw new Error('ciri tidak dikenal')});
     const beda=lolos.map((x,i)=>x?-1:i).filter(i=>i>=0);if(beda.length!==1||beda[0]!==q.k)iss.push('gambar berbeda bukan tepat satu / bukan kunci: '+beda);return iss}
   else if(A.tp==='ketaksamaan'){const ref=F.cells[0],rots=[0,45,90,135,180,225,270,315].map(d=>kunciFig([{a:'rotp',d}],ref));
     const bukan=O.map((p,i)=>rots.includes(key(p))?-1:i).filter(i=>i>=0);if(bukan.length!==1||bukan[0]!==q.k)iss.push('opsi yang bukan rotasi acuan harus tepat satu dan sama dengan kunci: '+bukan);return iss}
@@ -89,7 +92,13 @@ const D=await p.evaluate(()=>{const T=window.__T,out={};
   for(const k of ['twk','tiu','tkp']){out.q[k]=T.bankUnik(k).map(r=>{const q=r.q;return {id:r.id,latihan:r.latihan,sk:q.sk,pl:q.pl,lv:q.lv,dk:q.dk,lvLama:q.lvLama,t:q.t,q:q.q,o:q.o,k:q.k,sc:q.sc,rb:q.rb,e:q.e,s:q.s,ref:q.ref,cek:q.cek,ci:q.ci,dekat:q.dekat,cxy:q.cxy,lg:q.lg,aturan:q.aturan,fig:q.fig,fo:q.fo,p53:!!q.p53,ukur:q.ukur,kp:q.kp,tb:q.tb,pb:T.pbOK(k,q)}});
     const C=T.cakupan(k);out['ck_'+k]={pct:C.pct,unik:C.unik,unikLatihan:C.unikLatihan,pola:C.pola,polaTotal:C.polaTotal,lv:C.lv,pb:C.pb,kal:C.kal,dup:C.dup,rows:C.rows.map(r=>({id:r.id,nm:r.nm,kp:r.kp,st:r.st,n:r.n,materi:r.materi,contoh:r.contoh,pola:r.pola.length,polaTotal:r.polaTotal,lv:r.lv,pb:r.pb}))}}
   for(const id in T.MODUL){const M=T.MODUL[id];out.mods[id]={tujuan:M.tujuan.length,strategi:M.strategi.length,salah:M.salah.length,contoh:M.contoh.length,ring:M.ringkasan.length,tips:(M.tips||[]).length,sub:(T.SUBMAT[id]||[]).length,ex:M.contoh.map(c=>({sc:!!c.sc,k:c.k,o:c.o.length,opsi:c.opsi?c.opsi.length:0,rb:c.rb?c.rb.length:0,langkah:c.langkah.length}))}}
-  out.figErr=T.FIG_ERR;return out});
+  out.figErr=T.FIG_ERR;
+  /* Phase 5.3.1: kunci/skor soal yang diaudit, dibaca dari id kanonik (SETS lalu TRYOUTS tanpa skd-2) */
+  const peta={};for(const k in T.SETS)T.SETS[k].forEach(s=>s.qs.forEach((q,i)=>{const id=q.id||s.id+'#'+(i+1);if(!(id in peta))peta[id]=q}));
+  T.TRYOUTS.filter(t=>t.id!=='skd-2').forEach(t=>t.items.forEach((it,i)=>{const id=it.q.id||t.id+'#'+(i+1);if(!(id in peta))peta[id]=it.q}));
+  out.qa531={err:T.QA531_ERR,ids:T.QA531?Object.keys(T.QA531):[],q:{}};
+  out.qa531.ids.forEach(id=>{const q=peta[id];out.qa531.q[id]=q?{k:q.sc?'sc'+q.sc.join(''):q.k,st:q.qa531,eLama:!!q.eLama,e:q.e,o:q.o.length}:null});
+  out.unit=T.cakupan('twk').unit.map(u=>({id:u.id,kp:u.kp,sk:u.sk,target:u.target,n:u.n,ok:u.ok}));return out});
 /* C1 blueprint dan kalibrasi */
 const all=['twk','tiu','tkp'].flatMap(k=>D.q[k].map(q=>({...q,sub:k})));
 const skSet=k=>new Set(D.bp.sk[k].map(s=>s[0]));
@@ -173,5 +182,17 @@ const rk=await p.evaluate(()=>{const t=document.querySelector('#app').innerText;
 ok('C13 Statistik merekomendasikan subkonsep lemah (silogisme dijawab salah)',rk.ada&&rk.silo&&rk.btn>0,JSON.stringify(rk));
 for(const w of [360,1366]){await p.setViewportSize({width:w,height:800});await p.goto('http://localhost:8765/index.html?tamu#kurikulum-twk');await p.waitForTimeout(200);await p.click('[data-kv="sk"]');await p.waitForTimeout(200);
   const sx=await p.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);ok('C13 tanpa gulir samping di '+w+' px',sx<=1,String(sx))}
+/* C15 Phase 5.3.1: audit soal lama, kunci terkunci, unit TWK */
+const KS=JSON.parse(require('fs').readFileSync(require('path').join(__dirname,'kunci-531.json'),'utf8'));const QA=D.qa531;
+ok('C15 overlay audit 5.3.1 terpasang tanpa galat',QA.err&&!QA.err.length&&QA.ids.length>=180,(QA.err||['QA531 tidak ada']).slice(0,4).join('; ')+' · '+QA.ids.length+' entri');
+const hilang=Object.keys(KS).filter(id=>!QA.q[id]);ok('C15 setiap soal dalam snapshot kunci ikut diaudit',!hilang.length,hilang.slice(0,6).join(','));
+const kUbah=Object.keys(KS).filter(id=>QA.q[id]&&String(QA.q[id].k)!==String(KS[id]));ok('C15 audit tidak mengubah kunci atau skor TKP ('+Object.keys(KS).length+' soal dibandingkan dengan snapshot sebelum audit)',!kUbah.length,kUbah.map(id=>id+':'+KS[id]+'→'+QA.q[id].k).slice(0,6).join(','));
+const ST=['valid','koreksi-pembahasan','substantif','review-rubrik','ambigu-diperbaiki'];const stBad=QA.ids.filter(id=>!QA.q[id]||!ST.includes(QA.q[id].st)||!QA.q[id].eLama);
+ok('C15 setiap soal yang diaudit berstatus kategori audit dan menyimpan pembahasan lama',!stBad.length,stBad.slice(0,6).join(','));
+const lamaGagal=all.filter(q=>!q.p53&&!q.pb);ok('C15 semua soal lama lolos cek mutu pembahasan',!lamaGagal.length,lamaGagal.map(q=>q.id).slice(0,8).join(','));
+const stN={};QA.ids.forEach(id=>{const x=QA.q[id]&&QA.q[id].st;stN[x]=(stN[x]||0)+1});info('C15 kategori audit',JSON.stringify(stN));
+const skU=D.unit.flatMap(u=>u.sk),skT=D.bp.sk.twk.map(s=>s[0]);ok('C15 setiap subkonsep TWK masuk tepat satu unit pembelajaran',skU.length===new Set(skU).size&&skT.every(x=>skU.includes(x))&&skU.every(x=>skT.includes(x)),skT.filter(x=>!skU.includes(x)).join(','));
+ok('C15 setiap unit TWK memakai kompetensi resmi',D.unit.every(u=>['nasionalisme','integritas','belanegara','konsensus','bahasa'].includes(u.kp)),D.unit.map(u=>u.kp).join(','));
+info('C15 unit TWK memenuhi target',D.unit.filter(u=>u.ok).length+'/'+D.unit.length+' · '+D.unit.map(u=>u.id+' '+u.n+'/'+u.target).join(', '));
 ok('C14 tidak ada error JavaScript',!errs.length,errs.slice(0,3).join(' | '));
 console.log(res.join('\n'));await b.close();process.exitCode=res.some(r=>r.startsWith('GAGAL'))?1:0})().catch(e=>{console.log(res.join('\n'));console.error(e);process.exit(1)});

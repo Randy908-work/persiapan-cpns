@@ -2735,6 +2735,49 @@ const BP={
   }
 };
 const SK_OF=k=>BP.sk[k].map(([id,nm,kp,mod,kw])=>({id,nm,kp,mod,kw}));
+/* Phase 5.3.1: UNIT PEMBELAJARAN TWK. Ke-70 subkonsep tetap (id tidak berubah, riwayat dan rekomendasi aman), tetapi
+   subkonsep yang terlalu kecil atau tumpang tindih dikelompokkan menjadi 30 unit belajar. Target jumlah soal ditetapkan
+   per UNIT menurut kebutuhan belajar (bobot konsep, ragam pola, kebutuhan HOTS), bukan 10 soal × 70 subkonsep (700).
+   Target per subkonsep = target unit dibagi rata (dibulatkan ke atas). [id, nama, kompetensi, [subkonsep], target, alasan] */
+BP.unit={twk:[
+ ["u-nas-konsep","Konsep nasionalisme dan identitas nasional","nasionalisme",["nas-pengertian","nas-identitas","nas-tantangan"],8,"tiga subkonsep membahas definisi yang sama (nasionalisme sehat vs sempit, identitas)"],
+ ["u-nas-sejarah","Sejarah pergerakan nasional","nasionalisme",["nas-sejarah"],6,"fakta sejarah hanya konteks; cukup untuk ragam peristiwa"],
+ ["u-nas-sikap","Sikap nasionalisme di masyarakat","nasionalisme",["nas-cinta","nas-persatuan","nas-masyarakat"],8,"penerapan nilai yang mirip pada lingkup warga"],
+ ["u-nas-negara","Nasionalisme dalam pemerintahan dan pergaulan global","nasionalisme",["nas-kepentingan","nas-pemerintahan","nas-global"],8,"kepentingan nasional dan globalisasi diuji lewat kasus kebijakan"],
+ ["u-int-nilai","Sembilan nilai integritas","integritas",["int-pengertian","int-jujur","int-tanggungjawab","int-konsisten","int-asn"],10,"semua menguji pengenalan nilai dari perilaku"],
+ ["u-int-akuntabel","Akuntabilitas dan etika pelayanan","integritas",["int-akuntabilitas","int-etika"],8,"keterbukaan dan etika layanan saling terkait"],
+ ["u-int-wewenang","Konflik kepentingan dan penyalahgunaan wewenang","integritas",["int-konflik","int-wewenang"],8,"butuh dasar hukum UU 30/2014 yang sama"],
+ ["u-int-dilema","Dilema etika dalam pekerjaan","integritas",["int-dilema"],8,"unit HOTS: butuh banyak kasus berbeda"],
+ ["u-bn-dasar","Dasar hukum dan nilai dasar bela negara","belanegara",["bn-hukum","bn-nilai","bn-kesadaran","bn-setia","bn-rela"],10,"kesadaran, setia, dan rela berkorban adalah tiga dari lima nilai dasar (UU 23/2019 Pasal 7 ayat (3))"],
+ ["u-bn-ancaman","Ancaman dan ketahanan nasional","belanegara",["bn-ancaman","bn-nonmiliter","bn-tahanan"],8,"ancaman nonmiliter bagian dari jenis ancaman"],
+ ["u-bn-praktik","Bela negara dalam kehidupan dan pekerjaan","belanegara",["bn-harian","bn-kerja"],8,"penerapan nilai pada dua lingkup"],
+ ["u-pcs-sejarah","Sejarah perumusan Pancasila","konsensus",["pcs-sejarah"],6,"fakta sejarah sebagai konteks nilai"],
+ ["u-pcs-kedudukan","Kedudukan Pancasila dan hubungan antarsila","konsensus",["pcs-kedudukan","pcs-hubungan"],6,"konsep dasar, sedikit variasi pola"],
+ ["u-pcs-nilai","Nilai dan implementasi sila","konsensus",["pcs-nilai","pcs-implementasi"],8,"implementasi adalah penerapan nilai yang sama"],
+ ["u-pcs-kebijakan","Pancasila dalam pemerintahan dan kebijakan publik","konsensus",["pcs-pemerintahan","pcs-kebijakan"],8,"dua lingkup yang diuji lewat kasus kebijakan"],
+ ["u-uud-pembukaan","Pembukaan dan perubahan UUD 1945","konsensus",["uud-perubahan","uud-pembukaan"],6,"kesepakatan perubahan dan alinea Pembukaan"],
+ ["u-uud-hak","Hak dan kewajiban warga negara (pasal penting)","konsensus",["uud-pasal","uud-hakwajib"],8,"pasal penting yang paling sering diuji adalah pasal hak dan kewajiban"],
+ ["u-uud-lembaga","Lembaga negara dan kewenangannya","konsensus",["uud-lembaga","uud-kewenangan"],10,"materi luas (MPR, DPR, DPD, Presiden, MA, MK, KY, BPK), butuh banyak kasus"],
+ ["u-uud-kekuasaan","Pembagian kekuasaan, sistem pemerintahan, dan hubungan antarlembaga","konsensus",["uud-pembagian","uud-hubungan","uud-sistem"],10,"unit HOTS: checks and balances diuji lewat kasus antarlembaga"],
+ ["u-nkri-wilayah","Bentuk, kedaulatan, dan wilayah NKRI","konsensus",["nkri-bentuk","nkri-kedaulatan","nkri-wilayah"],8,"tiga unsur negara kesatuan"],
+ ["u-nkri-otda","Otonomi daerah dan hubungan pusat-daerah","konsensus",["nkri-otda","nkri-desentralisasi","nkri-pusatdaerah"],8,"ketiganya bersumber dari UUD Pasal 18 dan UU 23/2014"],
+ ["u-integrasi","Integrasi nasional dan persatuan dalam perbedaan","konsensus",["nkri-integrasi","bti-integrasi","bti-persatuan"],8,"integrasi nasional dan integrasi sosial tumpang tindih"],
+ ["u-bti-ragam","Keberagaman, toleransi, dan pluralisme","konsensus",["bti-keberagaman","bti-toleransi","bti-pluralisme"],8,"sikap terhadap perbedaan"],
+ ["u-bti-konflik","Pencegahan konflik sosial","konsensus",["bti-konflik"],6,"kasus konflik dan mediasi"],
+ ["u-bhs-gagasan","Gagasan utama dan kalimat utama","bahasa",["bhs-gagasan","bhs-idepokok","bhs-kalutama"],8,"ide pokok terletak di kalimat utama; tiga subkonsep menguji keterampilan yang sama"],
+ ["u-bhs-struktur","Kalimat penjelas dan hubungan antarparagraf","bahasa",["bhs-kalpenjelas","bhs-antarparagraf"],6,"struktur teks"],
+ ["u-bhs-simpulan","Simpulan, informasi tersirat, dan penalaran bacaan","bahasa",["bhs-simpulan","bhs-tersirat","bhs-penalaran"],10,"unit HOTS: mengevaluasi informasi (kisi-kisi 2026)"],
+ ["u-bhs-makna","Makna kata dalam konteks","bahasa",["bhs-makna"],6,"kosakata dalam konteks"],
+ ["u-bhs-efektif","Kalimat efektif","bahasa",["bhs-efektif"],8,"banyak jenis kesalahan (subjek, mubazir, konjungsi)"],
+ ["u-bhs-ejaan","Ejaan dan tanda baca (EYD V)","bahasa",["bhs-ejaan"],6,"kaidah huruf kapital, kata depan, tanda baca"]]};
+const UNIT_OF=(k,sk)=>(BP.unit[k]||[]).find(u=>u[3].includes(sk));
+/* Phase 5.3.1: subkonsep TIU berstatus "pendukung" (tidak disebut di kompetensi resmi Kepmen 674/2026: analogi kata,
+   pola kalimat, klasifikasi dan ketaksamaan gambar) memakai target kebutuhan 8 soal, cukup untuk setiap pola soal
+   muncul minimal sekali di dua tingkat kesulitan; target 15 tetap untuk subkonsep resmi. */
+const TARGET_PENDUKUNG=8;
+const TARGET_SK=(k,sk)=>{const u=UNIT_OF(k,sk);if(u)return Math.ceil(u[4]/u[3].length);
+  const x=BP.sk[k]&&BP.sk[k].find(s=>s[0]===sk);return x&&x[2]==="pendukung"?TARGET_PENDUKUNG:BP.target[k]};
+
 const SKNM=(k,id)=>{const x=BP.sk[k].find(s=>s[0]===id);return x?x[1]:id};
 const polaOf=(k,sk)=>BP.pola[k==="twk"?"twk":sk]||[];
 /* lv dari tujuh skor karakteristik (0–14): 0–3 dasar, 4–6 menengah, 7–9 sulit, 10–14 HOTS */
@@ -4470,6 +4513,276 @@ TW("p53-twk-52","bhs-tersirat","bacaan","2211211","Bacalah teks berikut.\n\n"+B3
 ]});
 }
 
+/*@@P531-SOAL@@*/
+/* ---- Phase 5.3.1: 16 soal TWK orisinal untuk unit dengan kesenjangan terbesar (dilema etika, hak dan kewajiban
+   konstitusional, hubungan antarlembaga, pencegahan konflik, kepentingan nasional, penalaran bacaan). Setiap pasal
+   yang dikutip sudah dicocokkan ke naskah resmi pada 18-12-2026 (lihat REF). ---- */
+SETS.twk.push({id:"twk-p531-hots",title:"TWK Kasus & HOTS · Phase 5.3.1",desc:"16 soal kasus dan HOTS untuk unit yang paling kurang: dilema etika, hak konstitusional, hubungan antarlembaga, pencegahan konflik, kepentingan nasional, penalaran bacaan",qs:[
+TW("p531-twk-01","int-dilema","kasus","2221211","Anda pegawai verifikasi pengadaan. Atasan langsung meminta Anda mendahulukan verifikasi berkas sebuah penyedia karena ‘berkasnya lengkap dan harganya paling murah’. Belakangan Anda mengetahui penyedia itu milik adik ipar atasan, dan atasan pula yang akan menandatangani penetapan pemenang.\n\nTindakan yang paling tepat adalah ...",
+ ["Mendahulukan verifikasi karena harga termurah menguntungkan negara","Menolak memverifikasi berkas penyedia itu agar Anda tidak terseret masalah","Memverifikasi semua berkas sesuai urutan dan prosedur biasa, lalu menyampaikan kepada atasan bahwa hubungan keluarga itu perlu dinyatakan sehingga penetapan pemenang dilakukan pejabat lain","Mengunggah dugaan itu ke media sosial agar publik ikut mengawasi","Meminta penyedia itu mengundurkan diri dari pengadaan"],2,
+ {k:"konflik kepentingan terjadi bila keputusan pejabat dilatarbelakangi hubungan dengan kerabat atau keluarga (UU 30/2014 Pasal 43 ayat (1) huruf b). Pejabat yang berpotensi konflik kepentingan dilarang menetapkan keputusan tersebut (Pasal 42 ayat (1)).",
+  p:"ada dua masalah terpisah: (1) prosedur verifikasi Anda sendiri harus tetap adil untuk semua penyedia; (2) atasan yang punya hubungan keluarga tidak boleh menetapkan pemenang. Harga murah tidak menghapus konflik kepentingan, dan penyedia itu sendiri tidak dilarang ikut.",
+  b:"C menjaga keadilan prosedur sekaligus menyalurkan konflik kepentingan ke mekanisme yang benar.",
+  o:"A mengistimewakan satu penyedia dan membiarkan konflik kepentingan; B mendiskriminasi penyedia yang berhak ikut; D melompati mekanisme internal dan berisiko mencemarkan nama; E tidak berdasar karena yang wajib menghindar adalah pejabatnya, bukan penyedianya.",
+  r:"UU 30/2014 Pasal 42 ayat (1) dan Pasal 43 ayat (1) huruf b.",a:"ASN yang menemukan konflik kepentingan atasan menyampaikannya secara santun dan tertulis, lalu tetap bekerja sesuai prosedur."},["uu30-2014"]),
+TW("p531-twk-02","int-dilema","kasus","2121211","Sahabat Anda di kantor bercerita bahwa ia berencana menambahkan jam lembur yang tidak ia kerjakan pada laporan bulan ini, yang belum diserahkan. Ia sedang membutuhkan biaya pengobatan anaknya dan meminta Anda tidak memberi tahu siapa pun.\n\nSikap yang paling tepat adalah ...",
+ ["Diam saja karena alasannya kemanusiaan","Langsung melapor ke inspektorat tanpa berbicara dengan sahabat Anda","Mengingatkannya bahwa lembur fiktif adalah kecurangan, membantu mencari jalan yang sah untuk biaya pengobatan, dan menyampaikan bahwa Anda akan melapor melalui mekanisme resmi bila ia tetap melakukannya","Ikut membantu mengisi laporan agar cepat selesai","Mengumpulkan sumbangan dari rekan kantor tanpa membahas rencana lembur fiktif"],2,
+ {k:"dilema etika: kesetiaan kepada sahabat dan rasa iba berbenturan dengan kejujuran dan tanggung jawab sebagai ASN.",
+  p:"kecurangan belum terjadi, jadi langkah pertama yang paling efektif adalah mencegahnya. Kebutuhan biaya yang nyata dijawab dengan jalan yang sah, bukan dengan menutupi kecurangan. Bila tetap dilakukan, pelaporan menjadi wajib.",
+  b:"C mencegah kecurangan, menunjukkan kepedulian, dan tetap tegas.",
+  o:"A membiarkan kecurangan; B tidak salah secara aturan, tetapi melewatkan kesempatan mencegah karena laporannya belum diserahkan; D ikut serta dalam kecurangan; E membantu biaya tetapi membiarkan rencana kecurangan.",
+  a:"ASN menolak ikut menutupi kecurangan sekecil apa pun dan tetap peduli pada kesulitan rekan."}),
+TW("p531-twk-03","int-dilema","kasus","1211110","Atasan meminta Anda segera mengirim rekap data penerima bantuan (nama, NIK, alamat) melalui grup percakapan pribadi agar cepat, karena aplikasi kantor sedang lambat.\n\nTindakan yang paling tepat adalah ...",
+ ["Mengirim lewat grup pribadi karena itu perintah atasan","Menolak mengirim data sama sekali","Menjelaskan risiko kebocoran data pribadi kepada atasan, lalu mengirim lewat kanal resmi instansi yang aksesnya terbatas tetap sebelum tenggat","Mengirim data tanpa kolom NIK tanpa memberi tahu atasan","Menunda pengiriman sampai ada surat resmi dari pimpinan tertinggi"],2,
+ {k:"integritas ASN mencakup kepatuhan pada perlindungan data pribadi warga; ketaatan pada atasan tidak berarti mengikuti cara yang berisiko melanggar aturan.",
+  b:"C tetap melaksanakan tugas tepat waktu dengan cara yang aman dan sah, sambil memberi masukan terbuka kepada atasan.",
+  o:"A mengabaikan keamanan data; B dan E menghambat tugas tanpa alasan yang cukup; D mengubah data secara sepihak sehingga atasan menerima data yang tidak sesuai permintaan.",
+  r:"UU 27/2022 tentang Pelindungan Data Pribadi (prinsip umum pengamanan data).",a:"ASN memakai kanal resmi untuk data warga dan menolak jalan pintas yang membuka akses tak terkendali."},["uu27-2022"]),
+TW("p531-twk-04","uud-hakwajib","kasus","2211211","Sebuah peraturan kepala daerah melarang warga menyampaikan kritik terhadap kebijakan daerah melalui media sosial, dengan alasan menjaga ketertiban.\n\nAnalisis yang paling tepat berdasarkan UUD NRI 1945 adalah ...",
+ ["Sah, karena kepala daerah berwenang menjaga ketertiban di wilayahnya","Tidak tepat, karena kebebasan mengeluarkan pendapat dijamin Pasal 28E ayat (3), dan pembatasan hak hanya boleh ditetapkan dengan undang-undang untuk tujuan yang disebut Pasal 28J ayat (2), sedangkan larangan kritik tidak memenuhi syarat itu","Sah, asalkan disetujui DPRD","Tidak tepat, karena hak asasi manusia sama sekali tidak boleh dibatasi","Sah, karena kritik di media sosial selalu menimbulkan hoaks"],1,
+ {k:"hak mengeluarkan pendapat dijamin (Pasal 28E ayat (3)), tetapi tidak mutlak: pembatasannya harus ditetapkan dengan undang-undang dan semata-mata untuk menghormati hak orang lain serta memenuhi tuntutan yang adil sesuai pertimbangan moral, nilai agama, keamanan, dan ketertiban umum dalam masyarakat demokratis (Pasal 28J ayat (2)).",
+  p:"uji dua syarat: (1) bentuk peraturan: peraturan kepala daerah bukan undang-undang; (2) tujuan: melarang semua kritik bukan pembatasan yang sempit untuk melindungi hak orang lain, melainkan menghapus haknya.",
+  b:"B memakai kedua pasal dan kedua syarat.",
+  o:"A dan C keliru karena kewenangan atau persetujuan DPRD tidak mengubah syarat ‘ditetapkan dengan undang-undang’; D jebakan: hak memang boleh dibatasi asal memenuhi Pasal 28J ayat (2); E menggeneralisasi tanpa dasar.",
+  r:"UUD NRI 1945 Pasal 28E ayat (3) dan Pasal 28J ayat (2).",a:"saat menyusun aturan daerah, ASN memeriksa apakah pembatasan hak warga punya dasar undang-undang dan tujuan yang sah."},["uud1945"]),
+TW("p531-twk-05","uud-hakwajib","nilai","1100110","Kerabat seorang pejabat ditilang karena melanggar lalu lintas. Ia meminta dibebaskan dengan alasan hubungan keluarganya dengan pejabat tersebut.\n\nSikap petugas yang paling sesuai dengan Pasal 27 ayat (1) UUD NRI 1945 adalah ...",
+ ["Membebaskannya demi menjaga hubungan baik dengan pejabat","Memproses pelanggarannya sama seperti pengendara lain","Menunda tilang sampai pejabat tersebut dimintai pendapat","Memberi teguran lisan saja karena ia kerabat pejabat","Menyerahkan keputusan kepada atasan agar tidak repot"],1,
+ {k:"Pasal 27 ayat (1): segala warga negara bersamaan kedudukannya di dalam hukum dan pemerintahan dan wajib menjunjung hukum dan pemerintahan itu dengan tidak ada kecualinya.",
+  b:"B memperlakukan semua pelanggar sama, sesuai prinsip persamaan di depan hukum.",
+  o:"A, C, dan D memberi keistimewaan karena hubungan keluarga; E melempar keputusan yang sebenarnya sudah jelas aturannya.",
+  r:"UUD NRI 1945 Pasal 27 ayat (1).",a:"petugas layanan tidak mendahulukan kenalan atau kerabat pejabat."},["uud1945"]),
+TW("p531-twk-06","bti-konflik","kasus","1211210","Setelah pertandingan sepak bola antarkampung, dua kelompok pemuda bentrok. Di media sosial, kejadian itu mulai disebarkan sebagai konflik antaragama karena mayoritas warga kedua kampung berbeda agama. Anda camat di wilayah itu.\n\nLangkah awal yang paling tepat adalah ...",
+ ["Melarang semua pertandingan antarkampung","Mempertemukan tokoh kedua kampung dan tokoh agama untuk dialog, menyampaikan klarifikasi bahwa pemicunya adalah pertandingan, dan berkoordinasi dengan aparat keamanan","Menunggu situasi reda dengan sendirinya","Meminta warga salah satu kampung meminta maaf di depan umum","Menutup akses media sosial di kecamatan"],1,
+ {k:"pencegahan konflik sosial di masyarakat majemuk: lokalisasi masalah pada pemicunya, cegah pelebaran isu ke SARA, libatkan tokoh, dan koordinasikan keamanan.",
+  p:"bahaya terbesar bukan bentrokannya, melainkan pembingkaian sebagai konflik agama. Karena itu klarifikasi dan dialog tokoh lintas agama harus berjalan bersama penanganan keamanan.",
+  b:"B menangani ketiga unsur: dialog, klarifikasi, dan keamanan.",
+  o:"A menghukum semua pihak dan tidak menyentuh akar masalah; C membiarkan isu SARA meluas; D memihak sebelum duduk perkara jelas; E di luar kewenangan camat dan tidak menyelesaikan konflik.",
+  a:"ASN di wilayah rawan menjaga komunikasi rutin dengan tokoh lintas kelompok sebelum terjadi konflik."}),
+TW("p531-twk-07","bti-konflik","nilai","1100110","Upaya pencegahan konflik sosial yang paling mendasar di lingkungan masyarakat yang majemuk adalah ...",
+ ["Memisahkan permukiman warga menurut kelompoknya","Membangun ruang perjumpaan dan saluran dialog lintas kelompok sebelum terjadi gesekan","Melarang semua kegiatan keagamaan di ruang publik","Menyerahkan semua masalah kepada aparat keamanan","Menyeragamkan budaya semua warga"],1,
+ {k:"konflik dicegah dengan membangun saling kenal dan kepercayaan lintas kelompok, sehingga gesekan kecil bisa diselesaikan lewat dialog sebelum membesar.",
+  b:"B bersifat preventif dan menghargai perbedaan.",
+  o:"A memperlebar jarak sosial; C membatasi kebebasan beragama; D hanya responsif setelah konflik; E bertentangan dengan Bhinneka Tunggal Ika.",
+  a:"kantor kelurahan menyelenggarakan kegiatan warga yang melibatkan semua kelompok secara rutin."}),
+TW("p531-twk-08","uud-hubungan","kasus","2221210","Sebuah pasal undang-undang yang dibentuk DPR bersama Presiden dinyatakan bertentangan dengan UUD NRI 1945 oleh Mahkamah Konstitusi. Seorang menteri kemudian menyatakan bahwa pemerintah akan tetap melaksanakan pasal itu karena undang-undang tersebut dibuat bersama DPR.\n\nPenilaian yang paling tepat adalah ...",
+ ["Tepat, karena kekuasaan membentuk undang-undang ada di tangan DPR dan Presiden","Tepat, karena putusan MK hanya bersifat saran","Keliru, karena putusan MK bersifat final, sehingga pembentuk undang-undang semestinya menindaklanjutinya, bukan tetap memberlakukan pasal yang dibatalkan","Keliru, karena MK berwenang membentuk undang-undang pengganti","Tepat, asalkan pemerintah meminta pendapat MPR"],2,
+ {k:"checks and balances: DPR memegang kekuasaan membentuk undang-undang dan membahasnya bersama Presiden (Pasal 20 ayat (1)–(2)), sedangkan MK berwenang menguji undang-undang terhadap UUD dengan putusan yang bersifat final (Pasal 24C ayat (1)).",
+  p:"pembentuk undang-undang dan penguji undang-undang adalah lembaga berbeda. Putusan final MK menjadi batas yang harus dihormati pembentuk undang-undang; menindaklanjuti berarti mengubah atau menyesuaikan undang-undang, bukan memberlakukan pasal yang sudah dinyatakan bertentangan.",
+  b:"C menempatkan kedua kewenangan pada posisinya.",
+  o:"A mencampurkan kewenangan membentuk dengan kewenangan menguji; B bertentangan dengan sifat final; D keliru karena MK tidak membentuk undang-undang; E keliru karena MPR tidak berwenang atas putusan MK.",
+  r:"UUD NRI 1945 Pasal 20 ayat (1)–(2) dan Pasal 24C ayat (1).",a:"instansi pelaksana memantau putusan MK yang terkait peraturan yang dijalankannya."},["uud1945"]),
+TW("p531-twk-09","uud-sistem","kasus","2211210","DPR menilai kinerja seorang menteri buruk dan sebagian anggota DPR ingin ‘menjatuhkan’ menteri tersebut.\n\nLangkah yang sesuai dengan sistem pemerintahan menurut UUD NRI 1945 adalah ...",
+ ["DPR mengeluarkan mosi tidak percaya yang langsung memberhentikan menteri","DPR menjalankan fungsi pengawasan, misalnya meminta keterangan atau memakai hak interpelasi, lalu menyampaikan rekomendasi; pemberhentian menteri tetap menjadi kewenangan Presiden","DPR meminta MK memberhentikan menteri","DPR membekukan anggaran seluruh kementerian sampai menteri mundur","MPR memberhentikan menteri atas usul DPR"],1,
+ {k:"sistem presidensial: menteri diangkat dan diberhentikan Presiden (Pasal 17 ayat (2)). DPR memiliki fungsi pengawasan serta hak interpelasi, hak angket, dan hak menyatakan pendapat (Pasal 20A ayat (1)–(2)).",
+  p:"DPR mengawasi, tetapi tidak dapat menjatuhkan menteri seperti dalam sistem parlementer. Saluran yang sah adalah pengawasan dan rekomendasi; keputusan memberhentikan ada pada Presiden.",
+  b:"B memadukan dua pasal dengan benar.",
+  o:"A adalah ciri sistem parlementer; C keliru karena MK tidak berwenang memberhentikan menteri; D menyalahgunakan fungsi anggaran dan merugikan layanan publik; E keliru karena MPR tidak berwenang atas menteri.",
+  r:"UUD NRI 1945 Pasal 17 ayat (2) dan Pasal 20A ayat (1)–(2).",a:"kementerian menyiapkan data yang jelas saat dipanggil rapat kerja oleh DPR."},["uud1945"]),
+TW("p531-twk-10","uud-pembagian","kasus","2221211","BPK menyerahkan laporan hasil pemeriksaan atas sebuah pemerintah daerah. Laporan itu memuat rekomendasi perbaikan pengelolaan kas daerah.\n\nPernyataan yang paling tepat tentang tindak lanjut laporan itu adalah ...",
+ ["Laporan BPK cukup diarsipkan karena BPK hanya memeriksa","BPK sendiri yang wajib melaksanakan perbaikan pengelolaan kas daerah","Hasil pemeriksaan diserahkan kepada lembaga perwakilan (antara lain DPRD) untuk ditindaklanjuti sesuai undang-undang, dan pejabat daerah wajib menindaklanjuti rekomendasinya serta memberi jawaban kepada BPK","Rekomendasi BPK hanya wajib dilaksanakan bila disetujui kepala daerah","Tindak lanjut hasil pemeriksaan BPK menjadi kewenangan Mahkamah Agung"],2,
+ {k:"BPK adalah lembaga pemeriksa keuangan negara yang bebas dan mandiri (Pasal 23E ayat (1)). Hasil pemeriksaan diserahkan kepada DPR, DPD, dan DPRD (Pasal 23E ayat (2)) dan ditindaklanjuti oleh lembaga perwakilan dan/atau badan sesuai dengan undang-undang (Pasal 23E ayat (3)).",
+  p:"UUD menetapkan alur penyerahan; kewajiban pejabat yang diperiksa diatur rinci dalam UU Nomor 15 Tahun 2004 Pasal 20: pejabat wajib menindaklanjuti rekomendasi dan memberi jawaban atau penjelasan kepada BPK paling lambat 60 hari setelah laporan diterima, dan BPK memantau tindak lanjutnya.",
+  b:"C menggabungkan ketentuan UUD dan undang-undang pelaksananya.",
+  o:"A mengabaikan kewajiban tindak lanjut; B keliru karena BPK memeriksa dan memantau, bukan menjalankan perbaikan; D keliru karena kewajiban menindaklanjuti tidak bergantung pada persetujuan; E keliru lembaga.",
+  r:"UUD NRI 1945 Pasal 23E ayat (1)–(3); UU Nomor 15 Tahun 2004 Pasal 20 ayat (1)–(4).",a:"di unit keuangan daerah, rekomendasi BPK dicatat dalam rencana aksi beserta tenggat 60 hari."},["uud1945","uu15-2004"]),
+TW("p531-twk-11","int-wewenang","kasus","2110210","Pengadilan tata usaha negara telah membatalkan sebuah izin usaha dengan putusan yang berkekuatan hukum tetap. Beberapa bulan kemudian, kepala dinas menerbitkan kembali izin yang sama untuk pemohon yang sama tanpa dasar baru.\n\nMenurut UU 30/2014, tindakan kepala dinas tersebut termasuk ...",
+ ["melampaui wewenang","mencampuradukkan wewenang","bertindak sewenang-wenang","diskresi yang sah","pendelegasian wewenang"],2,
+ {k:"UU 30/2014 Pasal 17 ayat (2) membagi penyalahgunaan wewenang menjadi tiga. Pasal 18 ayat (3) menyebut bertindak sewenang-wenang bila keputusan tanpa dasar kewenangan, dan/atau bertentangan dengan putusan pengadilan yang berkekuatan hukum tetap.",
+  b:"C: izin diterbitkan bertentangan dengan putusan PTUN yang sudah berkekuatan hukum tetap.",
+  o:"A (melampaui) berkaitan dengan masa jabatan, batas wilayah, atau bertentangan dengan peraturan (Pasal 18 ayat (1)); B (mencampuradukkan) berkaitan dengan bertindak di luar cakupan materi atau tujuan wewenang (Pasal 18 ayat (2)); D keliru karena diskresi tidak boleh bertentangan dengan putusan pengadilan; E tidak relevan.",
+  r:"UU 30/2014 Pasal 17 ayat (2) dan Pasal 18 ayat (1)–(3).",a:"sebelum menerbitkan keputusan, pejabat memeriksa ada tidaknya putusan pengadilan atas objek yang sama."},["uu30-2014"]),
+TW("p531-twk-12","int-konflik","kasus","1110110","Anda anggota panitia seleksi pegawai kontrak. Di daftar peserta wawancara, Anda menemukan nama keponakan Anda sendiri.\n\nTindakan yang paling tepat adalah ...",
+ ["Tetap menilai karena Anda yakin bisa objektif","Memberi nilai lebih rendah kepada keponakan agar tidak dituduh memihak","Menyatakan hubungan keluarga itu kepada ketua panitia dan tidak ikut menilai peserta tersebut","Meminta keponakan mengundurkan diri dari seleksi","Merahasiakan hubungan keluarga agar seleksi tidak terganggu"],2,
+ {k:"konflik kepentingan karena hubungan keluarga (UU 30/2014 Pasal 43 ayat (1) huruf b) harus dinyatakan, dan pejabat yang berpotensi konflik kepentingan tidak menetapkan keputusan atas perkara itu (Pasal 42 ayat (1)).",
+  b:"C menyatakan konflik secara terbuka dan menarik diri dari penilaian peserta tersebut.",
+  o:"A mengandalkan keyakinan pribadi padahal konfliknya nyata; B justru tidak adil bagi peserta; D merugikan hak peserta yang tidak bersalah; E menyembunyikan konflik.",
+  r:"UU 30/2014 Pasal 42 ayat (1) dan Pasal 43 ayat (1) huruf b.",a:"panitia seleksi meminta setiap anggota mengisi pernyataan bebas konflik kepentingan sebelum menilai."},["uu30-2014"]),
+TW("p531-twk-13","nas-kepentingan","kasus","2121210","Sebuah negara mitra menawarkan investasi besar untuk memperluas pelabuhan, dengan syarat data kepabeanan dan lalu lintas kapal disimpan di server milik negara mitra.\n\nSikap yang paling mencerminkan nasionalisme dalam menjaga kepentingan nasional adalah ...",
+ ["Menolak semua investasi asing di sektor pelabuhan","Menerima tawaran apa adanya karena investasi menciptakan lapangan kerja","Membuka perundingan agar investasi tetap masuk, tetapi data strategis tetap disimpan dan dikendalikan di Indonesia","Menunda keputusan tanpa batas waktu","Menyerahkan keputusan sepenuhnya kepada investor"],2,
+ {k:"nasionalisme yang terbuka: bekerja sama dengan bangsa lain sambil menjaga kepentingan nasional, termasuk kedaulatan atas data strategis.",
+  p:"pilihan terbaik bukan menolak atau menerima mentah-mentah, melainkan mencari kesepakatan yang memberi manfaat ekonomi tanpa melepas kendali atas hal strategis.",
+  b:"C menyeimbangkan manfaat investasi dan kedaulatan.",
+  o:"A tertutup dan merugikan pembangunan; B mengabaikan risiko kedaulatan data; D menghindari keputusan; E menyerahkan kepentingan nasional kepada pihak lain.",
+  a:"ASN di bidang kerja sama internasional memeriksa klausul yang menyangkut data dan aset strategis sebelum perjanjian disepakati."}),
+TW("p531-twk-14","nas-global","nilai","1110110","Sebuah tarian tradisional Indonesia ditampilkan dalam promosi wisata negara lain seolah-olah berasal dari negara tersebut.\n\nTanggapan yang paling tepat adalah ...",
+ ["Menyerang akun media sosial lembaga promosi negara itu","Mendokumentasikan dan mendaftarkan warisan budaya tersebut, menyampaikan keberatan melalui jalur diplomatik, dan lebih aktif mempromosikan tarian itu","Melarang seniman Indonesia tampil di negara itu","Membiarkan karena budaya milik semua orang","Memboikot semua produk negara tersebut"],1,
+ {k:"nasionalisme di era global dijalankan dengan cara yang beradab: memperkuat bukti kepemilikan budaya, diplomasi, dan promosi.",
+  b:"B menempuh jalur dokumentasi, diplomasi, dan promosi sekaligus.",
+  o:"A dan E reaktif dan bisa memperburuk hubungan; C merugikan seniman sendiri; D abai terhadap identitas budaya bangsa.",
+  a:"dinas kebudayaan mendata dan mengarsipkan seni tradisi daerah secara digital."}),
+TW("p531-twk-15","bhs-penalaran","bacaan","1221211","Bacalah teks berikut!\n\nPada awal 2026, Kota Lestari memasang 200 kamera tilang elektronik di jalan-jalan utama. Sepanjang 2026, jumlah kecelakaan lalu lintas di kota itu turun 18% dibanding 2025. Wali kota menyimpulkan bahwa kamera tilang elektronik adalah penyebab utama turunnya kecelakaan.\n\nInformasi berikut yang paling MELEMAHKAN simpulan wali kota adalah ...",
+ ["Jumlah pelanggaran yang tertangkap kamera meningkat pada triwulan pertama 2026","Pada 2026, jalan lingkar baru mengalihkan sebagian besar truk dari pusat kota, tempat mayoritas kecelakaan 2025 terjadi","Kota-kota lain yang memasang kamera serupa juga mencatat penurunan kecelakaan","Warga merasa lebih tertib setelah kamera dipasang","Anggaran pemasangan kamera berasal dari APBD 2025"],1,
+ {k:"mengevaluasi argumen sebab-akibat: simpulan melemah bila ada penjelasan lain yang masuk akal untuk hasil yang sama.",
+  p:"wali kota menghubungkan dua kejadian pada waktu yang sama. Bila pada tahun yang sama ada perubahan lain yang langsung menyentuh sumber kecelakaan (truk di pusat kota), kamera belum tentu penyebab utamanya.",
+  b:"B memberi penyebab alternatif yang kuat dan spesifik.",
+  o:"A, C, dan D justru cenderung mendukung peran kamera; E tidak berkaitan dengan hubungan sebab-akibat.",
+  a:"saat menilai keberhasilan program, ASN memeriksa perubahan lain yang terjadi bersamaan sebelum menyimpulkan dampak program."}),
+TW("p531-twk-16","bhs-tersirat","bacaan","1111110","Bacalah teks berikut!\n\nSejak pendaftaran layanan kependudukan dapat dilakukan daring, antrean di kantor kecamatan memendek. Namun, petugas kini menerima lebih banyak telepon dari warga yang menanyakan cara mengisi formulir di aplikasi.\n\nInformasi tersirat yang paling tepat dari teks tersebut adalah ...",
+ ["Layanan daring sebaiknya dihentikan","Sebagian warga masih kesulitan memakai layanan daring sehingga perlu panduan atau pendampingan","Petugas kecamatan tidak mau melayani warga secara langsung","Antrean memendek karena jumlah penduduk berkurang","Semua warga sudah mahir memakai aplikasi"],1,
+ {k:"informasi tersirat adalah kesimpulan yang tidak ditulis langsung tetapi didukung oleh isi teks.",
+  b:"B: banyaknya pertanyaan tentang cara mengisi formulir menunjukkan sebagian warga kesulitan, sehingga perlu panduan.",
+  o:"A berlawanan dengan manfaat yang disebut (antrean memendek); C tidak didukung teks; D memberi sebab yang tidak disebut; E bertentangan dengan banyaknya pertanyaan.",
+  a:"saat membaca laporan layanan, ASN menangkap kebutuhan warga yang tidak tertulis langsung."})
+]});
+SETS.twk.find(s=>s.id==="twk-p531-hots").qs.forEach(q=>{q.s=q.s.replace("(Phase 5.3)","(Phase 5.3.1)")});
+
+/* ============ PHASE 5.3.1: TIU — menutup celah subkonsep pendukung dan figural ============
+   Pola kalimat (6), klasifikasi gambar (3), ketaksamaan gambar (5), matriks (2), serial (2), analogi gambar (3).
+   Semua orisinal. Kunci figural dibuktikan mesin pola independen di tests/cakupan.js (C7); variasi tidak hanya warna. */
+{
+const G=(sh,fl,o)=>Object.assign({sh,fl},o||{}),P=(...el)=>({el}),FR=(...el)=>({fr:true,el});
+const FG=(id,sk,pl,dk,q,fig,fo,k,aturan,e)=>Q53("tiu",id,sk,pl,dk,q,undefined,k,e,{fig,fo,aturan});
+const ar=(fl,o)=>G("arrow",fl,o);
+const L2=[[28,50],[72,50]],L3=[[50,27],[27,72],[73,72]],L4=[[28,28],[72,28],[28,72],[72,72]],LY={1:[[50,50]],2:L2,3:L3,4:L4};
+const grp=(sh,fl,s,pos,r)=>({el:pos.map(([x,y])=>G(sh,fl,Object.assign({s,x,y},r?{r}:{})))});
+/* putar seluruh gambar d derajat searah jarum jam terhadap pusat kotak; cerminkan terhadap garis tegak di tengah */
+const rotE=(e,d)=>{const a=d*Math.PI/180,dx=(e.x==null?50:e.x)-50,dy=(e.y==null?50:e.y)-50;
+  return Object.assign({},e,{x:50+dx*Math.cos(a)-dy*Math.sin(a),y:50+dx*Math.sin(a)+dy*Math.cos(a),r:(e.r||0)+d})};
+const mirE=e=>Object.assign({},e,{x:100-(e.x==null?50:e.x),r:e.sh==="arrow"?180-(e.r||0):-(e.r||0)});
+const rot=(p,d)=>({el:p.el.map(e=>rotE(e,d))}),mir=p=>({el:p.el.map(mirE)});
+const QM3="Perhatikan matriks 3 × 3 berikut. Gambar yang tepat untuk mengisi kotak bertanda tanya adalah ...",
+ QSR="Perhatikan deret gambar berikut dari kiri ke kanan. Gambar yang tepat untuk mengisi kotak bertanda tanya adalah ...",
+ QAN="Perhatikan analogi gambar berikut. Gambar yang tepat untuk mengisi tanda tanya adalah ...",
+ QKL="Empat gambar berikut memiliki satu kesamaan aturan. Gambar yang berbeda dari keempat gambar lainnya adalah ...",
+ QKT="Perhatikan gambar acuan. Empat pilihan adalah gambar acuan yang diputar (tanpa dibalik). Pilihan yang BUKAN hasil perputaran gambar acuan adalah ...";
+
+SETS.tiu.push({id:"tiu-p531-polakalimat",title:"TIU Pola Kalimat · Phase 5.3.1",desc:"6 soal: fungsi unsur kalimat (S, P, O, Pel, K) dan pola kalimat; uji objek lawan pelengkap dengan kalimat pasif",qs:[
+VB("p531-pk-01","v-polakalimat","fungsi","0100100","Dalam kalimat “Panitia seleksi mengumumkan hasil ujian kemarin sore”, frasa “hasil ujian” berfungsi sebagai ...",["Subjek","Predikat","Objek","Pelengkap","Keterangan"],2,
+ {d:"kalimat aktif dengan predikat “mengumumkan” (kata kerja berawalan me-).",m:"objek adalah unsur sesudah predikat transitif yang dapat menjadi subjek bila kalimat dipasifkan; pelengkap tidak dapat.",
+  l:"Uji pasif: “Hasil ujian diumumkan panitia seleksi kemarin sore.” Kalimatnya tetap wajar, jadi “hasil ujian” adalah objek. “Panitia seleksi” = S, “mengumumkan” = P, “kemarin sore” = K waktu.",h:"Objek (C).",
+  o:"A: subjeknya “panitia seleksi”; B: predikatnya “mengumumkan”; D: pelengkap tidak bisa dipindah menjadi subjek pasif; E: keterangan di kalimat ini hanya “kemarin sore”."}),
+VB("p531-pk-02","v-polakalimat","fungsi","1100110","Dalam kalimat “Pegawai baru itu menjadi bendahara kantor”, frasa “bendahara kantor” berfungsi sebagai ...",["Subjek","Objek","Pelengkap","Keterangan","Predikat"],2,
+ {d:"predikat “menjadi”, diikuti frasa benda “bendahara kantor”.",m:"bedakan objek dan pelengkap dengan uji pasif. Kata kerja seperti menjadi, merupakan, berupa, dan kata kerja berawalan ber- tidak dapat dipasifkan, sehingga unsur sesudahnya adalah pelengkap.",
+  l:"Uji pasif: “Bendahara kantor dijadikan …” mengubah makna dan predikatnya, bukan bentuk pasif dari “menjadi”. Jadi “bendahara kantor” tidak bisa menjadi subjek pasif → pelengkap. Pola kalimat: S (pegawai baru itu) – P (menjadi) – Pel (bendahara kantor).",h:"Pelengkap (C).",
+  o:"A: subjeknya “pegawai baru itu”; B: jebakan utama, frasa benda sesudah predikat tidak selalu objek; D: tidak menjelaskan waktu, tempat, cara, atau sebab; E: predikatnya “menjadi”."}),
+VB("p531-pk-03","v-polakalimat","pola","0110100","Kalimat yang berpola S-P-O-K adalah ...",["Warga desa bergotong royong setiap Minggu.","Rapat koordinasi berlangsung di aula.","Kepala dinas meresmikan gedung baru pada hari Senin.","Pemerintah daerah memberi warga bantuan bibit.","Petugas loket itu sangat ramah."],2,
+ {d:"lima kalimat; dicari yang memiliki objek dan keterangan.",m:"tandai predikat lebih dulu, lalu uji unsur sesudahnya: bisa dipasifkan (objek), tidak bisa (pelengkap), atau menerangkan waktu/tempat/cara (keterangan).",
+  l:"C: Kepala dinas (S) meresmikan (P) gedung baru (O, bisa menjadi “Gedung baru diresmikan kepala dinas”) pada hari Senin (K waktu).",h:"C.",
+  o:"A: S-P-K (bergotong royong tidak berobjek); B: S-P-K; D: S-P-O-Pel (warga = O, bantuan bibit = Pel); E: S-P (sangat ramah = predikat sifat)."}),
+VB("p531-pk-04","v-polakalimat","pola","1110110","Pola kalimat “Setiap pagi, petugas kebersihan menyapu halaman kantor dengan teliti” adalah ...",["K-S-P-O-K","S-P-O-K","K-S-P-Pel-K","K-S-P-O","S-P-Pel-K"],0,
+ {d:"kalimat diawali keterangan waktu yang dipisah koma.",m:"keterangan dapat berada di awal kalimat; pola ditulis sesuai urutan unsur dalam kalimat.",
+  l:"Setiap pagi (K waktu), petugas kebersihan (S) menyapu (P) halaman kantor (O; uji pasif: “Halaman kantor disapu petugas kebersihan”) dengan teliti (K cara).",h:"K-S-P-O-K (A).",
+  o:"B: melewatkan keterangan di awal kalimat; C dan E: “halaman kantor” objek, bukan pelengkap; D: melewatkan keterangan cara “dengan teliti”."}),
+VB("p531-pk-05","v-polakalimat","fungsi","1100110","Kalimat yang predikatnya berupa frasa benda (nomina) adalah ...",["Ibu sedang memasak di dapur.","Harga beras naik minggu ini.","Rumah dinas itu sangat luas.","Ayahnya seorang petani.","Mereka bekerja di kantor kecamatan."],3,
+ {d:"lima kalimat dengan jenis predikat berbeda.",m:"predikat tidak selalu kata kerja; bisa kata sifat, frasa benda, frasa bilangan, atau frasa depan. Tentukan predikat, lalu jenis katanya.",
+  l:"D: Ayahnya (S) seorang petani (P). Predikatnya frasa benda; kalimat seperti ini tidak memiliki kata kerja.",h:"D.",
+  o:"A: predikat “sedang memasak” (kerja); B: “naik” (kerja); C: “sangat luas” (sifat); E: “bekerja” (kerja)."}),
+VB("p531-pk-06","v-polakalimat","fungsi","1211100","Kalimat yang memiliki pelengkap (bukan objek) adalah ...",["Kepala desa membagikan sembako kepada warga.","Petugas menanyai pemohon dengan ramah.","Kegiatan itu bertujuan meningkatkan literasi warga.","Masyarakat menolak rencana pembangunan itu.","Panitia menyiapkan ruangan sejak pagi."],2,
+ {d:"lima kalimat, semuanya memiliki unsur sesudah predikat.",m:"uji pasif untuk setiap kalimat. Unsur yang bisa menjadi subjek pasif = objek; unsur yang tidak bisa = pelengkap.",
+  l:"C: “bertujuan” berawalan ber- dan tidak dapat dipasifkan (*Meningkatkan literasi warga ditujukan kegiatan itu* bukan pasif dari kalimat itu), jadi “meningkatkan literasi warga” pelengkap. Kalimat lain lolos uji pasif: sembako dibagikan, pemohon ditanyai, rencana ditolak, ruangan disiapkan.",h:"C.",
+  o:"A, B, D, E: unsur sesudah predikat bisa menjadi subjek kalimat pasif, jadi semuanya objek."})
+]});
+
+SETS.tiu.push({id:"tiu-p531-figural",title:"TIU Figural · Phase 5.3.1",desc:"15 soal gambar: klasifikasi (simetri, keseragaman, jumlah sisi), ketaksamaan (putaran lawan cerminan), matriks, serial, dan analogi dengan dua aturan sekaligus",qs:[
+/* ---------- klasifikasi ---------- */
+FG("p531-fig-01","f-klasifikasi","simetri","1110110",QKL,{tp:"klasifikasi"},
+ [G("triangle","solid",{s:.7}),ar("none",{s:.6,r:90}),P(G("square","none",{s:.8}),G("circle","solid",{s:.25})),grp("circle","solid",.25,L2),ar("solid",{s:.6})],4,
+ {tp:"klasifikasi",ciri:{cermin:true}},
+ {d:"lima gambar dengan bentuk, isian, dan jumlah unsur yang berbeda-beda.",m:"aturan pengelompokan: uji sifat demi sifat. Bila bentuk, isian, dan jumlah tidak membentuk kelompok empat, uji simetri: lipat gambar pada garis tegak di tengah kotak.",
+  l:"Isian (3 hitam, 2 putih) dan jumlah unsur (1, 1, 2, 2, 1) tidak menghasilkan satu gambar yang menyendiri. Uji lipatan tegak: segitiga berujung atas simetris; panah ke bawah simetris; persegi dengan lingkaran di tengah simetris; dua lingkaran kiri–kanan simetris. Panah yang menunjuk ke kanan tidak simetris terhadap garis tegak (ujungnya hanya di kanan).",h:"E.",
+  o:"A, B, C, D sama-sama simetris terhadap garis tegak. B dan E sama-sama panah, tetapi arahnya menentukan simetri, bukan bentuknya."}),
+FG("p531-fig-02","f-klasifikasi","beda","1110110",QKL,{tp:"klasifikasi"},
+ [grp("circle","solid",.25,L3),grp("square","none",.25,L2),grp("triangle","solid",.25,L3),{el:[G("circle","none",{s:.25,x:50,y:27}),G("square","none",{s:.25,x:27,y:72}),G("circle","none",{s:.25,x:73,y:72})]},grp("star","solid",.22,L2)],3,
+ {tp:"klasifikasi",ciri:{seragam:true}},
+ {d:"lima kelompok bangun kecil.",m:"aturan pengelompokan: periksa jumlah, isian, lalu jenis bangun di dalam setiap gambar.",
+  l:"Jumlah unsur (3, 2, 3, 3, 2) dan isian (hitam, putih, hitam, putih, hitam) tidak menghasilkan satu gambar yang menyendiri. Jenis bangun: A semuanya lingkaran, B semuanya persegi, C semuanya segitiga, E semuanya bintang. Hanya D yang mencampur lingkaran dan persegi.",h:"D.",
+  o:"A, B, C, E masing-masing tersusun dari satu jenis bangun saja; perbedaan jumlah dan isian di antara mereka bukan dasar pengelompokan."}),
+FG("p531-fig-03","f-klasifikasi","aturan","1221210",QKL,{tp:"klasifikasi"},
+ [{el:[G("triangle","none",{s:.22,x:50,y:27}),G("triangle","solid",{s:.22,x:27,y:72}),G("hexagon","none",{s:.22,x:73,y:72})]},
+  {el:[G("triangle","solid",{s:.22,x:50,y:27}),G("square","none",{s:.22,x:27,y:72}),G("pentagon","solid",{s:.22,x:73,y:72})]},
+  {el:[G("square","none",{s:.22,x:50,y:27}),G("square","solid",{s:.22,x:27,y:72}),G("square","none",{s:.22,x:73,y:72})]},
+  {el:[G("hexagon","solid",{s:.22,x:28,y:50}),G("hexagon","none",{s:.22,x:72,y:50})]},
+  {el:[G("hexagon","none",{s:.22,x:28,y:50}),G("pentagon","solid",{s:.22,x:72,y:50})]}],4,
+ {tp:"klasifikasi",ciri:{totalSisi:12}},
+ {d:"lima gambar berisi dua atau tiga bangun bersisi lurus dengan isian campuran.",m:"bila sifat yang tampak (jumlah unsur, isian, jenis bangun) tidak mengelompokkan empat gambar, hitung sifat gabungan: jumlah seluruh sisi dalam satu gambar.",
+  l:"Jumlah unsur (3, 3, 3, 2, 2) dan isian (semua campuran) tidak menyendirikan satu gambar; setiap jenis bangun juga muncul di lebih dari satu gambar. Jumlah sisi: A 3+3+6 = 12; B 3+4+5 = 12; C 4+4+4 = 12; D 6+6 = 12; E 6+5 = 11.",h:"E.",
+  o:"A–D sama-sama berjumlah 12 sisi. Soal ini sulit karena aturannya baru terlihat setelah menjumlahkan beberapa unsur sekaligus."}),
+/* ---------- ketaksamaan: satu pilihan adalah cerminan ---------- */
+(()=>{const R=P(G("circle","none",{s:1}),G("circle","solid",{s:.18,x:50,y:30}),G("square","solid",{s:.18,x:70,y:50}));
+return Object.assign(FG("p531-fig-04","f-ketaksamaan","posisi","1110210",QKT,{tp:"ketaksamaan",cells:[R]},[rot(R,90),rot(R,225),rot(mir(R),180),rot(R,180),rot(R,315)],2,
+ {tp:"ketaksamaan"},
+ {d:"gambar acuan: lingkaran besar dengan dua penanda, titik hitam di atas dan persegi hitam di kanan.",m:"perputaran tidak mengubah urutan penanda searah jarum jam; pencerminan membaliknya. Patokan: dari titik hitam, bergerak searah jarum jam seperempat putaran, apakah bertemu persegi?",
+  l:"Acuan: dari titik (atas) bergerak searah jarum jam seperempat putaran sampai di kanan, tempat persegi. A, B, D, E memenuhi patokan itu walaupun letaknya berpindah. C: titik di bawah, persegi di kanan; dari titik bergerak searah jarum jam seperempat putaran sampai di KIRI, padahal persegi di kanan. Jadi C adalah cerminan.",h:"C.",
+  o:"A, B, D, E adalah acuan yang diputar 90°, 225°, 180°, dan 315°."}),{o:["Lingkaran besar; titik hitam di kanan, persegi hitam di bawah","Lingkaran besar; titik hitam di kiri bawah, persegi hitam miring di kiri atas","Lingkaran besar; titik hitam di bawah, persegi hitam di kanan","Lingkaran besar; titik hitam di bawah, persegi hitam di kiri","Lingkaran besar; titik hitam di kiri atas, persegi hitam miring di kanan atas"]})})(),
+(()=>{const R=P(G("circle","none",{s:1}),G("circle","solid",{s:.17,x:50,y:31}),G("star","solid",{s:.17,x:66,y:59}),G("square","none",{s:.17,x:34,y:59}));
+return FG("p531-fig-05","f-ketaksamaan","hubungan","1211210",QKT,{tp:"ketaksamaan",cells:[R]},[rot(R,90),rot(R,180),rot(R,270),rot(mir(R),90),rot(R,45)],3,
+ {tp:"ketaksamaan"},
+ {d:"gambar acuan: tiga penanda dalam lingkaran, yaitu titik hitam (atas), bintang hitam (kanan bawah), dan persegi putih (kiri bawah).",m:"catat urutan ketiga penanda searah jarum jam. Urutan itu tetap pada perputaran, terbalik pada pencerminan.",
+  l:"Acuan searah jarum jam: titik → bintang → persegi. Periksa setiap pilihan mulai dari titik: A (90°), B (180°), C (270°), dan E (45°) tetap titik → bintang → persegi. D: titik → persegi → bintang, urutannya terbalik sehingga D adalah cerminan.",h:"D.",
+  o:"A, B, C, E adalah putaran 90°, 180°, 270°, dan 45°. Letak penanda boleh berpindah, yang menentukan adalah urutannya."})})(),
+(()=>{const R=P(G("circle","solid",{s:.26,x:28,y:28}),G("triangle","none",{s:.26,x:72,y:28}),G("square","solid",{s:.26,x:72,y:72}));
+return FG("p531-fig-06","f-ketaksamaan","samabeda","1211210",QKT,{tp:"ketaksamaan",cells:[R]},[rot(R,90),rot(mir(R),90),rot(R,180),rot(R,270),R],1,
+ {tp:"ketaksamaan"},
+ {d:"gambar acuan: kotak 2 × 2 berisi lingkaran hitam (kiri atas), segitiga putih (kanan atas), persegi hitam (kanan bawah); sudut kiri bawah kosong.",m:"jadikan sudut kosong sebagai patokan, lalu baca isi sudut lain searah jarum jam.",
+  l:"Acuan: dari sudut kosong searah jarum jam → lingkaran → segitiga → persegi. A, C, D adalah putaran 90°, 180°, 270° dan E acuan itu sendiri; urutannya tetap. B: dari sudut kosong searah jarum jam → persegi → segitiga → lingkaran, urutannya terbalik.",h:"B.",
+  o:"A, C, D, E tetap mengikuti urutan lingkaran → segitiga → persegi dari sudut kosong. Arah ujung segitiga juga ikut berputar dan bisa dipakai sebagai pemeriksa kedua."})})(),
+(()=>{const R=P(ar("solid",{s:.5}),G("circle","none",{s:.18,x:28,y:30}));
+return FG("p531-fig-07","f-ketaksamaan","transformasi","1211210",QKT,{tp:"ketaksamaan",cells:[R]},[rot(R,45),rot(R,135),rot(mir(R),90),rot(R,225),rot(R,315)],2,
+ {tp:"ketaksamaan"},
+ {d:"gambar acuan: panah hitam ke kanan dan lingkaran kecil putih di dekat pangkal panah, di sisi atas.",m:"bayangkan berjalan mengikuti arah panah. Pada acuan, lingkaran berada di sisi KIRI dan di dekat PANGKAL. Hubungan ini tetap pada perputaran berapa pun, termasuk putaran miring 45°.",
+  l:"A (45°), B (135°), D (225°), E (315°): bila berjalan searah panah, lingkaran tetap di sisi kiri dekat pangkal. C: panah menunjuk ke atas dan lingkaran berada di dekat pangkal (bawah), tetapi di sisi KANAN arah jalan. Itu hasil pencerminan.",h:"C.",
+  o:"Putaran miring (45°, 135°, 225°, 315°) sengaja dipakai agar tidak bisa dijawab hanya dengan mencocokkan posisi atas–bawah atau kiri–kanan."})})(),
+(()=>{const R=P(ar("none",{s:.5,x:50,y:38}),ar("solid",{s:.3,x:50,y:72,r:90}));
+return FG("p531-fig-08","f-ketaksamaan","orientasi","1210110",QKT,{tp:"ketaksamaan",cells:[R]},[rot(mir(R),270),rot(R,90),rot(R,180),rot(R,270),rot(R,315)],0,
+ {tp:"ketaksamaan"},
+ {d:"gambar acuan: panah putih besar ke kanan, di bawahnya panah hitam kecil ke bawah.",m:"bandingkan arah kedua panah. Pada acuan, panah kecil menunjuk seperempat putaran SEARAH jarum jam dari arah panah besar (kanan → bawah). Perputaran mempertahankan hubungan ini.",
+  l:"B: besar ke bawah, kecil ke kiri (bawah → kiri searah jarum jam). C: besar ke kiri, kecil ke atas. D: besar ke atas, kecil ke kanan. E: besar ke kanan atas, kecil ke kanan bawah. Semuanya searah jarum jam. A: besar ke bawah, kecil ke kanan; dari bawah ke kanan berlawanan arah jarum jam (searah jarum jam dari bawah adalah kiri, seperti B), jadi A adalah cerminan.",h:"A.",
+  o:"B, C, D, E adalah putaran 90°, 180°, 270°, dan 315°."})})(),
+/* ---------- matriks ---------- */
+FG("p531-fig-09","f-matriks","kurang","1110110",QM3,{tp:"matriks",cells:[grp("circle","none",.25,L3),grp("circle","none",.25,L2),grp("circle","none",.25,[[50,50]]),
+  grp("square","none",.25,L3),grp("square","none",.25,L2),grp("square","none",.25,[[50,50]]),grp("triangle","none",.25,L3),grp("triangle","none",.25,L2),null]},
+ [grp("triangle","none",.25,L2),grp("triangle","none",.25,[[50,50]]),grp("square","none",.25,[[50,50]]),grp("triangle","solid",.25,[[50,50]]),grp("circle","none",.25,[[50,50]])],1,
+ {tp:"matriks",baris:[{a:"n",d:-1}],kolom:[{a:"sh",c:["circle","square","triangle"]}]},
+ {d:"setiap baris berisi bangun yang sama (lingkaran, persegi, segitiga) dengan jumlah 3, 2, 1.",m:"aturan baris dan aturan kolom ditentukan terpisah, lalu dipastikan memberi jawaban yang sama.",
+  l:"Baris: jumlah berkurang satu (3 → 2 → 1), bentuk tetap. Kolom: bentuk berganti lingkaran → persegi → segitiga, jumlah tetap. Kotak kanan bawah: kolom ketiga berisi satu bangun, baris ketiga berisi segitiga → satu segitiga putih.",h:"B.",
+  o:"A jumlahnya belum berkurang; C dan E bentuknya dari baris lain; D isiannya berubah padahal tidak ada aturan isian."}),
+FG("p531-fig-10","f-matriks","gabungan","1211210",QM3,{tp:"matriks",cells:(()=>{const S=[.4,.6,.8],F=["none","solid","none"],c=[];for(let r=0;r<3;r++)for(let k=0;k<3;k++)c.push(r===2&&k===2?null:ar(F[r],{s:S[r],r:45*k}));return c})()},
+ [ar("solid",{s:.8,r:90}),ar("none",{s:.8,r:135}),ar("none",{s:.8,r:90}),ar("none",{s:.6,r:90}),ar("none",{s:.8,r:45})],2,
+ {tp:"matriks",baris:[{a:"r",d:45}],kolom:[{a:"s",c:[.4,.6,.8]},{a:"inv"}]},
+ {d:"matriks panah: baris 1 panah putih kecil, baris 2 panah hitam sedang, baris 3 panah putih besar; arah panah berubah dari kiri ke kanan.",m:"pisahkan tiga sifat: arah (berubah di baris), ukuran dan isian (berubah di kolom).",
+  l:"Baris: panah berputar 45° searah jarum jam (kanan → kanan bawah → bawah). Kolom: ukuran membesar (kecil → sedang → besar) dan isian bergantian putih → hitam → putih. Kotak kanan bawah: arah bawah (kolom 3), ukuran besar dan isian putih (baris 3).",h:"Panah putih besar ke bawah (C).",
+  o:"A jebakan: isian hitam bila mengira isian terus berubah satu arah; B diputar 90° dari kotak kirinya; D ukurannya belum membesar; E arahnya belum berputar. Soal ini sulit karena tiga sifat berubah sekaligus dengan dua aturan kolom."}),
+/* ---------- serial ---------- */
+FG("p531-fig-11","f-serial","bentuk","1211210",QSR,{tp:"serial",cells:[G("triangle","none",{s:.7}),G("square","dot",{s:.7}),G("pentagon","solid",{s:.7}),null]},
+ [G("hexagon","solid",{s:.7}),G("hexagon","dot",{s:.7}),G("pentagon","none",{s:.7}),G("hexagon","none",{s:.7}),G("triangle","none",{s:.7})],3,
+ {tp:"serial",ops:[{a:"sh",c:["triangle","square","pentagon","hexagon"]},{a:"fl",c:["none","dot","solid"]}]},
+ {d:"segitiga putih, persegi bertitik, segi lima hitam, lalu tanda tanya.",m:"dua aturan berjalan bersamaan dengan panjang siklus berbeda: bentuk (jumlah sisi) dan isian (putih → bertitik → hitam).",
+  l:"Bentuk: sisi bertambah satu tiap langkah (3 → 4 → 5 → 6), jadi gambar keempat segi enam. Isian: putih → bertitik → hitam lalu kembali ke awal, jadi gambar keempat putih.",h:"Segi enam putih (D).",
+  o:"A meneruskan isian hitam; B salah menghitung siklus isian; C bentuknya tidak bertambah sisi; E bentuknya kembali ke awal padahal siklus bentuk belum selesai."}),
+FG("p531-fig-12","f-serial","arah","1210110",QSR,{tp:"serial",cells:[grp("arrow","none",.25,LY[1]),grp("arrow","none",.25,LY[2],90),grp("arrow","none",.25,LY[3],180),null]},
+ [grp("arrow","none",.25,L4,270),grp("arrow","none",.25,L4),grp("arrow","none",.25,L4,180),grp("arrow","none",.25,L3,270),grp("arrow","none",.25,L4,90)],0,
+ {tp:"serial",ops:[{a:"n",d:1},{a:"r",d:90}]},
+ {d:"satu panah ke kanan, dua panah ke bawah, tiga panah ke kiri, lalu tanda tanya.",m:"periksa jumlah dan arah sebagai dua aturan terpisah.",
+  l:"Jumlah bertambah satu (1 → 2 → 3 → 4). Arah berputar 90° searah jarum jam (kanan → bawah → kiri → atas). Gambar keempat: empat panah ke atas.",h:"A.",
+  o:"B arahnya kembali ke awal; C arahnya belum berputar; D jumlahnya belum bertambah; E diputar ke arah sebaliknya."}),
+/* ---------- analogi ---------- */
+FG("p531-fig-13","f-analogi","posisi","1110110",QAN,{tp:"analogi",cells:[FR(G("circle","solid",{s:.2,x:28,y:28}),G("square","none",{s:.2,x:72,y:72})),FR(G("circle","solid",{s:.2,x:72,y:28}),G("square","none",{s:.2,x:28,y:72})),
+  FR(G("triangle","solid",{s:.2,x:72,y:28}),G("star","none",{s:.2,x:28,y:72})),null]},
+ [FR(G("triangle","solid",{s:.2,x:28,y:72}),G("star","none",{s:.2,x:72,y:28})),FR(G("triangle","solid",{s:.2,x:72,y:28}),G("star","none",{s:.2,x:28,y:72})),FR(G("triangle","solid",{s:.2,x:72,y:72}),G("star","none",{s:.2,x:28,y:28})),
+  FR(G("triangle","solid",{s:.2,x:72,y:72}),G("star","solid",{s:.2,x:28,y:28})),FR(G("triangle","solid",{s:.2,x:28,y:28}),G("star","none",{s:.2,x:72,y:72}))],2,
+ {tp:"analogi",ops:[{a:"pos",c:["TL","TR","BR","BL"]}]},
+ {d:"dua unsur di sudut bingkai; dari gambar 1 ke gambar 2 keduanya berpindah sudut.",m:"lacak setiap unsur satu per satu: dari sudut mana ke sudut mana.",
+  l:"Gambar 1 → 2: lingkaran kiri atas → kanan atas, persegi kanan bawah → kiri bawah. Keduanya bergeser satu sudut searah jarum jam. Gambar 3: segitiga kanan atas → kanan bawah, bintang kiri bawah → kiri atas.",h:"C.",
+  o:"A digeser berlawanan arah jarum jam; B tidak bergeser; D posisinya benar tetapi isian bintang berubah; E digeser dua sudut."}),
+FG("p531-fig-14","f-analogi","arah","1211210",QAN,{tp:"analogi",cells:[P(ar("none",{s:.5}),G("circle","solid",{s:.2,x:30,y:72})),P(ar("none",{s:.5,r:180}),G("circle","solid",{s:.2,x:70,y:72})),
+  P(ar("solid",{s:.5,r:90}),G("square","none",{s:.2,x:75,y:30})),null]},
+ [P(ar("solid",{s:.5,r:270}),G("square","none",{s:.2,x:25,y:70})),P(ar("solid",{s:.5,r:90}),G("square","none",{s:.2,x:75,y:30})),P(ar("solid",{s:.5,r:90}),G("square","none",{s:.2,x:25,y:30})),
+  P(ar("solid",{s:.5,r:270}),G("square","none",{s:.2,x:25,y:30})),P(ar("none",{s:.5,r:90}),G("square","none",{s:.2,x:25,y:30}))],2,
+ {tp:"analogi",ops:[{a:"mirp"}]},
+ {d:"gambar 1: panah ke kanan, lingkaran di kiri bawah. Gambar 2: panah ke kiri, lingkaran di kanan bawah.",m:"bedakan pencerminan dan perputaran. Putaran 180° akan memindahkan lingkaran ke atas; di sini lingkaran tetap di bawah, jadi perubahannya adalah cerminan terhadap garis tegak.",
+  l:"Cermin tegak: kiri ↔ kanan, atas–bawah tetap. Gambar 3: panah hitam ke bawah tetap ke bawah (arah bawah tidak berubah oleh cermin tegak), persegi kanan atas pindah ke kiri atas.",h:"C.",
+  o:"A diputar 180° (jebakan bila menganggap gambar 1 → 2 putaran); B tidak berubah; D membalik arah panah, padahal cermin tegak tidak membalik arah atas–bawah; E isian panah berubah."}),
+FG("p531-fig-15","f-analogi","kombinasi","1110110",QAN,{tp:"analogi",cells:[grp("circle","solid",.22,L3),grp("circle","none",.22,L2),grp("hexagon","solid",.2,L4),null]},
+ [grp("hexagon","solid",.2,L3),grp("hexagon","none",.2,L2),grp("hexagon","none",.2,L3),grp("hexagon","none",.2,L4),grp("square","none",.2,L3)],2,
+ {tp:"analogi",ops:[{a:"n",d:-1},{a:"inv"}]},
+ {d:"tiga lingkaran hitam menjadi dua lingkaran putih; gambar ketiga empat segi enam hitam.",m:"catat semua sifat yang berubah dari gambar 1 ke 2 (jumlah dan isian), lalu terapkan keduanya.",
+  l:"Gambar 1 → 2: jumlah berkurang satu dan isian dibalik (hitam → putih); bentuk tetap. Empat segi enam hitam → tiga segi enam putih.",h:"C.",
+  o:"A isiannya belum dibalik; B jumlahnya berkurang dua; D jumlahnya belum berkurang; E bentuknya berubah."})
+]});
+for(const id of ["tiu-p531-polakalimat","tiu-p531-figural"])SETS.tiu.find(s=>s.id===id).qs.forEach((q,i)=>{q.s=q.s.replace("(Phase 5.3)","(Phase 5.3.1)");prepFig(q,id+" #"+(i+1))});
+}
+
+/*@@P531-SOAL-END@@*/
 for(const k in SETS)SETS[k].forEach(s=>{if(/-p53-/.test(s.id))s.qs.forEach((q,i)=>prepFig(q,s.id+" #"+(i+1)))});
 }
 /*@@P53-SOAL-END@@*/
@@ -5130,6 +5443,29 @@ Object.assign(QA531,{
  p:"keabsahan dokumen dipastikan lewat koordinasi langsung dengan pemiliknya sebelum dipakai."}}
 });
 
+/* ---- Tahap 4: soal yang berpotensi ambigu (Phase 5.3.1). Kunci tetap; yang diperbaiki redaksi soal (bila perlu)
+   dan prosedur pembulatan di pembahasan. st "ambigu-diperbaiki". ---- */
+Object.assign(QA531,{
+"p53-ana-10":{st:"ambigu-diperbaiki",e:{d:"KERAN : ... = SAKELAR : ... (dua rumpang).",
+ m:"pada analogi dua rumpang, susun SATU kalimat hubungan lalu uji kalimat yang sama pada kedua pasangan. Kalimat uji: ‘X mengatur aliran Y’.",
+ l:"Keran mengatur aliran air ✓; sakelar mengatur aliran listrik ✓. Uji opsi lain dengan kalimat yang sama: ‘sakelar mengatur aliran lampu’ ✗ (lampu adalah alat yang dinyalakan, bukan yang dialirkan); ‘keran mengatur aliran ember’ ✗; ‘keran mengatur aliran bocor’ ✗; ‘keran mengatur aliran pipa’ ✗ (pipa adalah saluran).",
+ h:"Air : Listrik (A), satu-satunya pasangan yang lolos kalimat uji di kedua sisi.",
+ o:"B adalah pengecoh terkuat: keran–air benar, tetapi sakelar–lampu memakai hubungan lain (alat → benda yang dinyalakan). C (wadah dan sumber), D (keadaan rusak), E (saluran dan hasil) tidak sejajar."}},
+"p53-ana-15":{st:"ambigu-diperbaiki",soal:"TERMOMETER : SUHU = INDIKATOR KINERJA : ...\n\nKata yang tepat untuk melengkapi analogi di atas adalah ...",e:{d:"termometer adalah alat ukur, suhu adalah hal yang diukurnya.",
+ m:"hubungan alat ukur → besaran yang diukur. Bedakan ‘yang diukur’ dari ‘patokan pembanding’.",
+ l:"Termometer mengukur suhu. Indikator kinerja mengukur capaian (tingkat keberhasilan) kinerja.",
+ h:"Capaian (B).",
+ o:"A (target) adalah patokan yang dibandingkan dengan hasil ukur, bukan yang diukur, sama seperti suhu ideal bukan hal yang diukur termometer; C (laporan) media penyajian hasil; D dan E unsur organisasi. Catatan revisi: soal lama memakai KOMPAS : ARAH, yang dapat dibaca ‘indikator kinerja menunjukkan arah atau target’, sehingga target ikut masuk akal. Pasangan termometer–suhu menutup tafsir itu; kuncinya tetap B."}},
+"p53-xy-02":{st:"ambigu-diperbaiki",tambah:"Perbandingan tanpa pembulatan: Y = 0,018 = 18/1.000 = 9/500. Bandingkan 1/56 dengan 9/500 secara silang: 1 × 500 = 500 dan 9 × 56 = 504. Karena 500 < 504, maka 1/56 < 9/500, jadi X < Y secara pasti. Jangan membulatkan 0,017857... menjadi 0,018, karena pembulatan bisa mengubah hubungan X dan Y."},
+"p53-hit-05":{st:"ambigu-diperbaiki",tambah:"Pembulatan: nilai sebenarnya 49,8 × 20,3 = 1.010,94, lalu ÷ 9,9 = 102,11... Jarak ke opsi: |102,11 − 100| = 2,11; ke 50 = 52,11; ke 200 = 97,89. Opsi terdekat jelas 100, jadi estimasi tidak mengubah jawaban."},
+"p53-per-10":{st:"ambigu-diperbaiki",tambah:"Pembulatan: 101,2 ÷ 95 = 1,06526..., jadi kenaikan 6,526...%. Dibulatkan ke satu desimal: angka desimal kedua 2 (< 5), jadi 6,5%. Jarak ke opsi terdekat lain (7%) adalah 0,47 poin, jauh lebih besar daripada jarak ke 6,5% (0,03 poin)."},
+"p53-tab-03":{st:"ambigu-diperbaiki",tambah:"Pembulatan: 25 ÷ 70 = 0,357142... = 35,714...%. Ke satu desimal: angka desimal kedua 1 (< 5), jadi 35,7%. Opsi E (36,8%) berjarak 1,1 poin, jadi tidak ada dua opsi yang sama dekat."},
+"p53-tab-04":{st:"ambigu-diperbaiki",tambah:"Pembulatan: 55 ÷ 320 = 0,171875 = 17,1875%. Ke satu desimal: angka desimal kedua 8 (≥ 5), jadi angka desimal pertama naik: 17,2%. Opsi terdekat lain (16,4% dan 18,3%) berjarak lebih dari 0,8 poin."},
+"p53-tab-05":{st:"ambigu-diperbaiki",tambah:"Pembulatan: 320 × 320 ÷ 295 = 347,118... Dibulatkan ke bilangan bulat: angka desimal pertama 1 (< 5), jadi 347. Jarak ke 345 adalah 2,1 dan ke 350 adalah 2,9, jadi 347 tetap paling dekat."},
+"p53-tab-09":{st:"ambigu-diperbaiki",tambah:"Pembulatan: 1.365 ÷ 1.600 = 0,853125 = 85,3125%. Ke satu desimal: angka desimal kedua 1 (< 5), jadi 85,3%. Rata-rata biasa 84,25% dibulatkan menjadi 84,3% (opsi A), sehingga pengecoh A memang berasal dari cara hitung yang salah, bukan dari pembulatan."},
+"p53-tab-10":{st:"ambigu-diperbaiki",tambah:"Pembulatan: 1.410 ÷ 1.600 = 0,88125 = 88,125%. Ke satu desimal: angka desimal kedua 2 (< 5), jadi 88,1%. Opsi D (88,5%) berjarak 0,375 poin, sedangkan C hanya 0,025 poin."}
+});
+
 const QA531_ERR=[];
 {const peta=new Map();
  for(const k in SETS)SETS[k].forEach(s=>s.qs.forEach((q,i)=>{const id=soalIdOf(q,s.id,i);if(!peta.has(id))peta.set(id,[k,q])}));
@@ -5137,7 +5473,7 @@ const QA531_ERR=[];
  Object.keys(QA531).forEach(id=>{const v=QA531[id],x=peta.get(id);if(!x){QA531_ERR.push("QA531 tanpa soal: "+id);return}
    const [k,q]=x;if("k" in v||"sc" in v||"rb" in v){QA531_ERR.push("QA531 mencoba mengubah kunci/skor: "+id);return}
    if(v.ganti)Object.entries(v.ganti).forEach(([a,b])=>{const i=q.o.indexOf(a);if(i<0)QA531_ERR.push("QA531 opsi tidak ditemukan: "+id+" — "+a);else q.o[i]=b});
-   q.eLama=q.e;q.e=QA531_EX(k,v.e);if(v.ref)q.ref=v.ref;q.qa531=v.st||"valid"});
+   if(v.soal){q.qLama=q.q;q.q=v.soal}q.eLama=q.e;if(v.e)q.e=QA531_EX(k,v.e);if(v.tambah)q.e+="\n"+v.tambah;if(v.ref)q.ref=v.ref;q.qa531=v.st||"valid"});
  KAL_ERR.push(...QA531_ERR)}
 
 /*@@P531-QA-END@@*/
@@ -5174,7 +5510,7 @@ function duplikasi(k){const B=bankUnik(k),ex={},near=[];
     if(j>=.8)near.push([tx[a].r.id,tx[b].r.id,Math.round(j*100)])}
   return {persis:Object.values(ex).filter(v=>v.length>1),mirip:near}}
 function cakupan(k){
-  const B=bankUnik(k),T=BP.target[k];
+  const B=bankUnik(k);
   const rows=SK_OF(k).map(s=>{
     const qs=B.filter(r=>r.q.sk===s.id),sm=(SUBMAT[s.mod]||[]).find(x=>x.sk===s.id);
     const teks=modTeks(s.mod),kwOK=String(s.kw).split("|").some(w=>teks.includes(w.toLowerCase()));
@@ -5182,13 +5518,17 @@ function cakupan(k){
     const PL=polaOf(k,s.id),pola=[...new Set(qs.map(r=>r.q.pl))].filter(p=>PL.some(x=>x[0]===p));
     const lv={};KUR.lv.forEach(([x])=>lv[x]=qs.filter(r=>r.q.lv===x).length);
     const pb=qs.filter(r=>pbOK(k,r.q)).length,kal=qs.filter(r=>kalOK(r.q)).length;
+    const T=TARGET_SK(k,s.id);
     const valid=materi&&contoh&&qs.length>=T&&pola.length>=Math.min(3,PL.length)&&pb===qs.length&&kal===qs.length;
     const st=!materi?0:!contoh?1:!qs.length?2:valid?4:3;
     return {...s,materi,contoh,n:qs.length,nLatihan:qs.filter(r=>r.latihan).length,target:T,pola,polaTotal:PL.length,lv,pb,kal,st,qs}});
   const n=rows.length,sum=f=>rows.reduce((a,r)=>a+f(r),0);
   const komp=KUR.komp[k].map(([id,nm])=>{const rs=rows.filter(r=>r.kp===id);return {id,nm,n:rs.length,ada:rs.filter(r=>r.st>=3).length,valid:rs.filter(r=>r.st===4).length}}).filter(x=>x.n);
-  return {k,rows,komp,
-    pct:{materi:Math.round(sum(r=>r.materi?1:0)/n*100),latihan:Math.round(sum(r=>r.n?1:0)/n*100),target:Math.round(sum(r=>r.n>=T?1:0)/n*100),valid:Math.round(sum(r=>r.st===4?1:0)/n*100),
+  const unit=(BP.unit[k]||[]).map(([id,nm,kp,sks,target,alasan])=>{const rs=rows.filter(r=>sks.includes(r.id)),qs=rs.flatMap(r=>r.qs);
+    const pola=[...new Set(qs.map(r=>r.q.pl))],lv={};KUR.lv.forEach(([x])=>lv[x]=qs.filter(r=>r.q.lv===x).length);
+    return {id,nm,kp,sk:sks,target,alasan,n:qs.length,pola,lv,ok:qs.length>=target}});
+  return {k,rows,komp,unit,
+    pct:{materi:Math.round(sum(r=>r.materi?1:0)/n*100),latihan:Math.round(sum(r=>r.n?1:0)/n*100),target:Math.round(sum(r=>r.n>=r.target?1:0)/n*100),valid:Math.round(sum(r=>r.st===4?1:0)/n*100),
       kompetensi:Math.round(komp.filter(c=>c.ada===c.n).length/komp.length*100)},
     unik:B.length,unikLatihan:B.filter(r=>r.latihan).length,
     pola:sum(r=>r.pola.length),polaTotal:sum(r=>r.polaTotal),
@@ -5225,10 +5565,13 @@ function cakupanHtml(k){
     <div class="chips" style="margin-top:8px"><button class="ch" data-go="#materi-${k}" data-open="${r.mod}">Buka materi</button>${(()=>{const L=r.qs.filter(x=>x.latihan),x=L.find(x=>(P.ans[x.set]||{})[x.i]==null)||L[0];return x?`<button class="ch" data-qref="${esc(x.set)}|${x.i}">${(P.ans[x.set]||{})[x.i]==null?"Mulai latihan":"Tinjau soal"}</button>`:""})()}</div>
     </div></details>`};
   return `<div class="card"><span class="ctitle">Cakupan blueprint ${SUB[k].code}</span>
-  <div class="kpi" style="margin-top:8px"><div><b>${C.pct.materi}%</b><span>subkonsep bermateri</span></div><div><b>${C.pct.latihan}%</b><span>subkonsep punya soal</span></div><div><b>${C.pct.target}%</b><span>memenuhi target ${BP.target[k]} soal</span></div></div>
+  <div class="kpi" style="margin-top:8px"><div><b>${C.pct.materi}%</b><span>subkonsep bermateri</span></div><div><b>${C.pct.latihan}%</b><span>subkonsep punya soal</span></div><div><b>${C.pct.target}%</b><span>subkonsep memenuhi target${C.unit.length?" unit":" "+BP.target[k]+" soal"}</span></div></div>
   <p class="mut" style="margin:10px 0 0">${C.rows.length} subkonsep · ${C.unik} soal unik (${C.unikLatihan} di set latihan, sisanya hanya di tryout) · ${C.pola}/${C.polaTotal} pola soal terwakili · pembahasan lolos cek mutu ${C.pb}/${C.unik} · duplikasi persis ${C.dup.persis.length}, sangat mirip ${C.dup.mirip.length}.</p>
   <p class="mut" style="margin:6px 0 0">Distribusi kesulitan: ${dist}.</p>
   <p class="mut" style="margin:6px 0 0">Kompetensi lengkap (semua subkonsep punya materi, contoh, dan soal): ${C.komp.filter(c=>c.ada===c.n).length}/${C.komp.length}. Target jumlah soal adalah target editorial, bukan ketentuan BKN.</p></div>
+  ${C.unit.length?`<div class="card"><span class="ctitle">Unit pembelajaran ${SUB[k].code} <small>· ${C.unit.filter(u=>u.ok).length}/${C.unit.length} unit memenuhi target</small></span>
+  <p class="mut" style="margin:6px 0 0">Subkonsep yang tumpang tindih dikelompokkan menjadi ${C.unit.length} unit. Target ditetapkan per unit menurut kebutuhan belajar (total ${C.unit.reduce((a,u)=>a+u.target,0)} soal), bukan jumlah subkonsep × 10.</p>
+  ${C.unit.map(u=>`<p style="margin:8px 0 0"><b>${u.n}/${u.target}</b> ${esc(u.nm)} <small class="mut">· ${u.sk.length} subkonsep · pola ${u.pola.length} · HOTS ${u.lv.hots||0}${u.ok?" · ✓ target":""}</small></p>`).join("")}</div>`:""}
   ${C.komp.map(c=>`<h2 class="kh">${esc(c.nm)} <small>${c.valid}/${c.n} divalidasi</small></h2>${C.rows.filter(r=>r.kp===c.id).map(row).join("")}`).join("")}`}
 
 /* ---- Tampilan modul ---- */
