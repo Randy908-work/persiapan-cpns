@@ -14,7 +14,7 @@ Tanggal: 18-12-2026 · Branch: `feature/phase-5-3-1-quality-assurance` (dibuat d
 | Soal ambigu | 10 soal Phase 5.3 diperbaiki (analogi, X–Y, prosedur pembulatan) |
 | Blueprint TWK | 70 subkonsep dikelompokkan ke 30 unit pembelajaran bertarget kebutuhan (total 234 soal) |
 | Soal baru | 37 (16 TWK kasus/HOTS, 6 pola kalimat, 15 figural); bank unik 478 → 515 |
-| Uji regresi | `bash tests/jalankan.sh`: **214 LULUS, 0 GAGAL** |
+| Uji regresi | `bash tests/jalankan.sh`: **215 LULUS, 0 GAGAL** |
 
 ## 1. Daftar 170 soal yang diperiksa
 
@@ -52,7 +52,7 @@ Tabel B (lampiran) memuat setiap soal TWK yang memakai dasar hukum.
 |---|---|---|
 | p53-ana-10 | Hubungan analogi bisa dibaca dua arah | Pembahasan memuat uji kalimat hubungan untuk setiap opsi |
 | p53-ana-15 | KOMPAS : ARAH punya lebih dari satu jawaban wajar | Batang soal diganti TERMOMETER : SUHU = INDIKATOR KINERJA : …; kunci (Capaian) tetap |
-| p53-xy-02 | "Nilai paling mendekati" | Perbandingan dibuat eksak dengan perkalian silang (500 < 504) |
+| p53-xy-02 | Membulatkan 1/56 menjadi 0,018 sebelum dibandingkan dengan Y membuat X dan Y tampak sama | Batang soal tetap; pembahasan ditambah pemeriksaan eksak dengan perkalian silang (500 < 504) |
 | p53-hit-05, p53-per-10, p53-tab-03/04/05/09/10, tiu-numerik-1#8 | Pembulatan tidak dijelaskan | Prosedur pembulatan ditulis langkah demi langkah dan dicek ulang |
 
 Tidak ada soal yang masih ambigu sehingga tidak ada yang ditandai untuk diganti.
@@ -103,7 +103,7 @@ Tidak diubah: id soal lama, key localStorage, Firebase, riwayat belajar, sistem 
 
 ## 12. Uji regresi
 
-`bash tests/jalankan.sh` → **214 LULUS, 0 GAGAL** (Phase 5.3: 207). Termasuk bank soal, e2e tamu/tryout/penilaian, akun (Firebase tiruan), kurikulum, modul, aksesibilitas, dan cakupan (blueprint, kalibrasi kesulitan, verifikasi kunci hitungan/logika/figural, rubrik TKP, rujukan, mutu pembahasan, C15).
+`bash tests/jalankan.sh` → **215 LULUS, 0 GAGAL** (Phase 5.3: 207). Termasuk bank soal, e2e tamu/tryout/penilaian, akun (Firebase tiruan), kurikulum, modul, aksesibilitas, dan cakupan (blueprint, kalibrasi kesulitan, verifikasi kunci hitungan/logika/figural, rubrik TKP, rujukan, mutu pembahasan, C15).
 
 ## 13. Masalah yang belum selesai
 
@@ -135,7 +135,7 @@ Tidak diubah: id soal lama, key localStorage, Firebase, riwayat belajar, sistem 
 | twk-dasar-1#2 | UUD 1945 — Pasal 1 ayat (3), Pasal 24A ayat (1), Pasal 24C ayat (1) | Terverifikasi ke naskah resmi | Rujukan resmi ditambahkan ke pembahasan baru |
 | twk-dasar-1#5 | UUD 1945; UU 3/2002 — Pasal 27 ayat (3) | UU 3/2002: rujukan umum tanpa kutipan pasal | Rujukan resmi ditambahkan ke pembahasan baru |
 | twk-dasar-1#9 | UUD 1945 — Pasal 28J, Pasal 28J ayat (1) | Terverifikasi ke naskah resmi | Rujukan resmi ditambahkan ke pembahasan baru |
-| twk-dasar-1#10 | UUD 1945; UU 24/2009 — Pasal 36A, Pasal 57 huruf b, Pasal 57 huruf d | Terverifikasi ke naskah resmi | Rujukan resmi ditambahkan ke pembahasan baru |
+| twk-dasar-1#10 | UUD 1945 Pasal 36A; UU 24/2009 Pasal 57 huruf b dan c (huruf d hanya disebut sebagai catatan: tidak mengikat menurut Putusan MK 4/PUU-X/2012, pembahasan tidak bertumpu padanya) | Terverifikasi ke naskah resmi | Rujukan resmi ditambahkan ke pembahasan baru |
 | twk-hots-1#2 | UU 24/2009 — Pasal 48 ayat (2), Pasal 48 ayat (2) huruf a | Terverifikasi ke naskah resmi | Rujukan resmi ditambahkan ke pembahasan baru; opsi B diperjelas (koreksi substantif) |
 | twk-hots-1#8 | UU 23/2019 — Pasal 7 ayat (3) | Terverifikasi ke naskah resmi | Rujukan resmi ditambahkan ke pembahasan baru |
 | twk-gaya-buku#1 | UU 15/2004 — Pasal 20 ayat (1), Pasal 20 ayat (3), Pasal 20 ayat (5), Pasal 23E, Pasal 26 ayat (2) | Terverifikasi ke naskah resmi | — |
@@ -181,7 +181,7 @@ Tidak diubah: id soal lama, key localStorage, Firebase, riwayat belajar, sistem 
 | skd-1#3 | UUD 1945; UU 12/2011 — Pasal 7 ayat (1), Pasal 24A ayat (1), Pasal 24C ayat (1) | Terverifikasi ke naskah resmi | Rujukan resmi ditambahkan ke pembahasan baru |
 | skd-1#5 | UUD 1945 — Pasal 1 ayat (1), Pasal 18, Pasal 37 ayat (5) | Terverifikasi ke naskah resmi | Rujukan resmi ditambahkan ke pembahasan baru |
 | skd-1#10 | UU 24/2009 — Pasal 33 ayat (1) | Terverifikasi ke naskah resmi | Rujukan resmi ditambahkan ke pembahasan baru |
-| skd-1#14 | UU 31/1999 jo. 20/2001 — Pasal 12B | Gratifikasi: dicocokkan ke laman resmi KPK; teks pasal belum dibaca langsung | Rujukan resmi ditambahkan ke pembahasan baru |
+| skd-1#14 | UU 31/1999 jo. 20/2001 — Pasal 12B dan Pasal 12C (tenggat lapor) | Gratifikasi: dicocokkan ke laman resmi KPK; teks pasal belum dibaca langsung | Rujukan resmi ditambahkan ke pembahasan baru |
 | skd-1#19 | UU 28/1999 — Pasal 3, Pasal 5 | Terverifikasi ke naskah resmi | Rujukan resmi ditambahkan ke pembahasan baru |
 | skd-1#20 | UUD 1945; UU 3/2002 — Pasal 27 ayat (3), Pasal 30 ayat (1), Pasal 30 ayat (2) | UU 3/2002: rujukan umum tanpa kutipan pasal | Rujukan resmi ditambahkan ke pembahasan baru |
 | skd-1#22 | UUD 1945 — Pasal 27 ayat (3) | Terverifikasi ke naskah resmi | Rujukan resmi ditambahkan ke pembahasan baru |

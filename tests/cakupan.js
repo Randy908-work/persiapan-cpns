@@ -185,6 +185,7 @@ for(const w of [360,1366]){await p.setViewportSize({width:w,height:800});await p
 /* C15 Phase 5.3.1: audit soal lama, kunci terkunci, unit TWK */
 const KS=JSON.parse(require('fs').readFileSync(require('path').join(__dirname,'kunci-531.json'),'utf8'));const QA=D.qa531;
 ok('C15 overlay audit 5.3.1 terpasang tanpa galat',QA.err&&!QA.err.length&&QA.ids.length>=180,(QA.err||['QA531 tidak ada']).slice(0,4).join('; ')+' · '+QA.ids.length+' entri');
+const idKS=Object.keys(KS).sort(),idQA=[...QA.ids].sort();ok('C15 snapshot kunci dan overlay audit memuat id yang persis sama',JSON.stringify(idKS)===JSON.stringify(idQA),idKS.filter(x=>!idQA.includes(x)).concat(idQA.filter(x=>!idKS.includes(x))).slice(0,6).join(','));
 const hilang=Object.keys(KS).filter(id=>!QA.q[id]);ok('C15 setiap soal dalam snapshot kunci ikut diaudit',!hilang.length,hilang.slice(0,6).join(','));
 const kUbah=Object.keys(KS).filter(id=>QA.q[id]&&String(QA.q[id].k)!==String(KS[id]));ok('C15 audit tidak mengubah kunci atau skor TKP ('+Object.keys(KS).length+' soal dibandingkan dengan snapshot sebelum audit)',!kUbah.length,kUbah.map(id=>id+':'+KS[id]+'→'+QA.q[id].k).slice(0,6).join(','));
 const ST=['valid','koreksi-pembahasan','substantif','review-rubrik','ambigu-diperbaiki'];const stBad=QA.ids.filter(id=>!QA.q[id]||!ST.includes(QA.q[id].st)||!QA.q[id].eLama);
