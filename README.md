@@ -37,6 +37,16 @@ Mencoba hasil susunan di komputer: `bash scripts/build-pages.sh` lalu buka folde
 
 Di **Settings** > **Pages**, bagian **Build and deployment** > **Source** harus berisi **GitHub Actions**.
 
+## Memasang sebagai aplikasi
+
+Situs ini adalah PWA, jadi bisa dipasang tanpa file `.exe` atau toko aplikasi. Isinya sama dengan situs live dan ikut terbarui otomatis.
+
+- **Laptop Windows:** buka situs live di Edge atau Chrome, lalu klik **Pasang** di Beranda (atau **Pengaturan > Aplikasi**), atau ikon pasang di ujung kanan kolom alamat. Aplikasi muncul di Start dan bisa disematkan ke taskbar. Klik kanan ikonnya untuk pintasan Tryout, Latihan, Materi, dan Update.
+- **Android (Chrome):** menu titik tiga > Tambahkan ke layar utama > Instal. **iPhone (Safari):** Bagikan > Tambah ke Layar Utama.
+- **Menghapus:** Windows Settings > Apps > Installed apps > Belajar SKD CPNS.
+
+Jangan ubah `id` di `netlify/manifest.webmanifest`. Bila berubah, browser menganggapnya aplikasi baru dan aplikasi yang sudah terpasang tidak ikut terbarui.
+
 ## Review kode (CodeRabbit)
 
 Setiap pull request ke `main` direview otomatis oleh **CodeRabbit** dalam Bahasa Indonesia. Pengaturannya ada di `.coderabbit.yaml`.

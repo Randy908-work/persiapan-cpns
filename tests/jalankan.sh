@@ -19,6 +19,7 @@ echo "== Kurikulum Al Faiz, figural, rubrik TKP (Phase 5.2) =="; node tests/kuri
 echo "== Modul dua sumber, soal baru, profil SKD 2026, 130 menit =="; node tests/modul.js
 echo "== Aksesibilitas, dialog, fokus, tata letak (temuan QA Phase 4) =="; node tests/aksesibilitas.js
 echo "== Phase 5.3: blueprint, cakupan subkonsep, kalibrasi, verifikasi kunci, rubrik, rujukan, modul =="; node tests/cakupan.js
+echo "== Aplikasi terpasang (PWA) =="; bash scripts/build-pages.sh "$D/situs" >/dev/null; node tests/aplikasi.js "$D/situs"
 } 2>&1 | tee "$LOG"
 [ "${PIPESTATUS[0]}" = 0 ] || { echo "Uji berhenti karena error."; exit 1; }
 NL=$(grep -c '^LULUS' "$LOG" || true); NG=$(grep -c '^GAGAL' "$LOG" || true)
