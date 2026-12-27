@@ -7,7 +7,10 @@ self.addEventListener("fetch",e=>{if(e.request.method!=="GET")return;
   const u=e.request.url,lokal=u.startsWith(self.location.origin),buka=e.request.mode==="navigate";
   if(!lokal&&!u.includes("fonts.g")&&!u.includes("/firebasejs/"))return;
   const simpanan=()=>caches.match(e.request).then(m=>m||(buka?caches.match("./index.html"):undefined));
-  const jaringan=fetch(e.request,lokal?{cache:"no-cache"}:undefined).then(r=>{if(r.ok){const cp=r.clone();e.waitUntil(caches.open(C).then(c=>c.put(e.request,cp)))}return r});
+  let salinan=null;
+  const jaringan=fetch(e.request,lokal?{cache:"no-cache"}:undefined).then(r=>{if(r.ok)salinan=r.clone();return r});
+  // Didaftarkan langsung supaya unduhan dan penyimpanan versi baru selesai walau halaman sudah dijawab dari salinan.
+  e.waitUntil(jaringan.then(()=>salinan&&caches.open(C).then(c=>c.put(e.request,salinan))).catch(()=>{}));
   // Membuka aplikasi saat sinyal lemah: setelah 4 detik pakai salinan di perangkat, versi baru tetap diunduh di belakang.
   const lambat=buka?new Promise(ok=>setTimeout(ok,4000)).then(simpanan).then(m=>m||jaringan):null;
   e.respondWith((lambat?Promise.race([jaringan,lambat]):jaringan).catch(()=>simpanan().then(m=>m||Response.error())))});

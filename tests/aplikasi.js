@@ -3,12 +3,13 @@ const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),pat
 const DIR=process.argv[2],PRE='/persiapan-cpns/';
 const TIPE={'.html':'text/html','.js':'text/javascript','.png':'image/png','.webmanifest':'application/manifest+json'};
 const res=[];const ok=(n,c,i='')=>res.push((c?'LULUS ':'GAGAL ')+n+(i?' — '+i:''));
+let tunda=0,sisip=''; // tunda jawaban (ms) dan isi tambahan untuk meniru versi baru
 let gantung=false; // true = server tidak pernah menjawab (sinyal lemah)
 const srv=http.createServer((q,r)=>{if(gantung)return;
   const u=new URL(q.url,'http://x').pathname;if(!u.startsWith(PRE)){r.writeHead(404);return r.end()}
   const f=path.join(DIR,u.slice(PRE.length)||'index.html');
   if(!fs.existsSync(f)){r.writeHead(404);return r.end()}
-  r.writeHead(200,{'content-type':TIPE[path.extname(f)]||'text/plain'});fs.createReadStream(f).pipe(r)});
+  setTimeout(()=>{r.writeHead(200,{'content-type':TIPE[path.extname(f)]||'text/plain'});r.end(f.endsWith('index.html')?fs.readFileSync(f,'utf8')+sisip:fs.readFileSync(f))},tunda)});
 (async()=>{await new Promise(k=>srv.listen(0,'127.0.0.1',k));
 const U=`http://localhost:${srv.address().port}${PRE}`;
 const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:1366,height:768}});
@@ -39,10 +40,13 @@ if(process.env.SHOT){await p.click('#pasangS summary');await p.screenshot({path:
 // service worker: di situs live didaftarkan otomatis lewat https
 await p.evaluate(async()=>{await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready});
 await p.waitForFunction(()=>!!navigator.serviceWorker.controller);
-await ctx.setOffline(true);await p.goto(U+'?tamu#tryout');await p.waitForTimeout(200);
-ok('P terbuka tanpa internet',(await p.locator('#app').innerText()).includes('Tryout'));
+await ctx.setOffline(true);await p.goto(U+'?tamu#tryout');await p.evaluate(()=>{window.__lama=1});await p.reload();await p.waitForTimeout(200);
+ok('P terbuka tanpa internet (dokumen dimuat ulang)',await p.evaluate(()=>!window.__lama)&&(await p.locator('#app').innerText()).includes('Tryout'));
 await ctx.setOffline(false);gantung=true;const t=Date.now();await p.goto(U+'?tamu#materi-twk',{waitUntil:'commit'});await p.reload({waitUntil:'domcontentloaded'});
 ok('P terbuka dari salinan saat server tidak menjawab',(await p.locator('#app').innerText()).includes('TWK')&&Date.now()-t<15000,(Date.now()-t)+' ms');
-gantung=false;ok('P tidak ada error JavaScript',errs.length===0,errs.join('|'));
+gantung=false;tunda=6000;sisip='<!--versi-baru-->';await p.reload({waitUntil:'domcontentloaded'});
+const dariSalinan=!(await p.content()).includes('versi-baru');tunda=0;await p.waitForTimeout(3500);
+ok('P jawaban server yang terlambat tetap disimpan untuk pembukaan berikutnya',dariSalinan&&await p.evaluate(async()=>{const m=await caches.match(location.href.split('#')[0]);return !!m&&(await m.text()).includes('versi-baru')}));
+ok('P tidak ada error JavaScript',errs.length===0,errs.join('|'));
 console.log(res.join('\n'));await b.close();srv.closeAllConnections();srv.close();process.exit(res.some(x=>x.startsWith('GAGAL'))?1:0);
 })().catch(e=>{console.log(res.join('\n'));console.log('GAGAL aplikasi.js: '+e.message);process.exit(1)});

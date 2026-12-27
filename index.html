@@ -5997,7 +5997,7 @@ function pasangBeranda(){
 function pasangCard(){
   if(!bisaPasang())return "";
   if(modeApp())return `<h2 style="margin-top:8px">Aplikasi</h2><div class="card"><b>Aplikasi sudah terpasang</b><p class="mut" style="margin:6px 0 0">Versi baru diambil otomatis saat aplikasi dibuka dengan internet. Di laptop Windows, klik kanan ikonnya di taskbar untuk menyematkan atau membuka Tryout langsung.</p></div>`;
-  return `<h2 style="margin-top:8px">Aplikasi</h2><div class="card"><b>Pasang di perangkat ini</b><p class="mut" style="margin:6px 0 0">Dibuka lewat ikon sendiri, tetap bisa dipakai tanpa internet, dan progresnya sama dengan web di browser ini.</p>
+  return `<h2 style="margin-top:8px">Aplikasi</h2><div class="card"><b>Pasang di perangkat ini</b><p class="mut" style="margin:6px 0 0">Dibuka lewat ikon sendiri, dan tetap bisa dipakai tanpa internet. Di Windows dan Android, progresnya sama dengan web di browser ini. Di iPhone, masuk dengan akun Google agar progres ikut; progres mode tamu mulai dari awal.</p>
     ${PASANG.ev?`<button class="btn pri full" data-pasang style="margin-top:12px">Pasang aplikasi</button>`:""}
     <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:600">Cara manual bila tombol tidak muncul</summary>
     <ul style="margin:0;padding:0 16px 14px 36px"><li><b>Windows, Edge:</b> klik ikon pasang aplikasi di ujung kanan kolom alamat, lalu Instal.</li><li><b>Windows, Chrome:</b> klik ikon pasang di ujung kanan kolom alamat, lalu Instal.</li><li><b>Android, Chrome:</b> menu titik tiga, lalu Tambahkan ke layar utama, lalu Instal.</li><li><b>iPhone, Safari:</b> tombol Bagikan, lalu Tambah ke Layar Utama.</li></ul></details></div>`;
