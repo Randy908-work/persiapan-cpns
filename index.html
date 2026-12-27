@@ -5984,12 +5984,42 @@ function updates(){
   document.querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>$("u-"+b.dataset.u).scrollIntoView({behavior:"smooth",block:"start"}));
 }
 
+/* ============ PASANG SEBAGAI APLIKASI (PWA) ============
+   Tombol hanya muncul bila browser menawarkan pemasangan (Edge/Chrome). Panduan manual hanya tampil di situs yang punya manifest. */
+const PASANG={ev:null,tutup:"skd-pasang-tutup"};
+const modeApp=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+const bisaPasang=()=>!!document.querySelector('link[rel="manifest"]');
+function pasangBeranda(){
+  let tutup=false;try{tutup=localStorage.getItem(PASANG.tutup)==="1"}catch(e){}
+  if(!PASANG.ev||modeApp()||tutup)return "";
+  return `<div class="notice"><span><b>Pasang sebagai aplikasi</b><span>Buka dari Start atau layar utama, tanpa tab browser.</span></span><div class="chips" style="flex:none"><button class="ch" data-pasang>Pasang</button><button class="ch" data-pasang-tutup>Nanti</button></div></div>`;
+}
+function pasangCard(){
+  if(!bisaPasang())return "";
+  if(modeApp())return `<h2 style="margin-top:8px">Aplikasi</h2><div class="card"><b>Aplikasi sudah terpasang</b><p class="mut" style="margin:6px 0 0">Versi baru diambil otomatis saat aplikasi dibuka dengan internet. Di laptop Windows, klik kanan ikonnya di taskbar untuk menyematkan atau membuka Tryout langsung.</p></div>`;
+  return `<h2 style="margin-top:8px">Aplikasi</h2><div class="card"><b>Pasang di perangkat ini</b><p class="mut" style="margin:6px 0 0">Dibuka lewat ikon sendiri, tetap bisa dipakai tanpa internet, dan progresnya sama dengan web di browser ini.</p>
+    ${PASANG.ev?`<button class="btn pri full" data-pasang style="margin-top:12px">Pasang aplikasi</button>`:""}
+    <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:600">Cara manual bila tombol tidak muncul</summary>
+    <ul style="margin:0;padding:0 16px 14px 36px"><li><b>Windows, Edge:</b> klik ikon pasang aplikasi di ujung kanan kolom alamat, lalu Instal.</li><li><b>Windows, Chrome:</b> klik ikon pasang di ujung kanan kolom alamat, lalu Instal.</li><li><b>Android, Chrome:</b> menu titik tiga, lalu Tambahkan ke layar utama, lalu Instal.</li><li><b>iPhone, Safari:</b> tombol Bagikan, lalu Tambah ke Layar Utama.</li></ul></details></div>`;
+}
+function pasangSegarkan(){const a=$("pasangB"),b=$("pasangS");if(a)a.innerHTML=pasangBeranda();if(b)b.innerHTML=pasangCard()}
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();PASANG.ev=e;pasangSegarkan()});
+addEventListener("appinstalled",()=>{PASANG.ev=null;pasangSegarkan();toast("Aplikasi terpasang")});
+document.addEventListener("click",async e=>{
+  if(e.target.closest("[data-pasang-tutup]")){try{localStorage.setItem(PASANG.tutup,"1")}catch(x){}pasangSegarkan();toast("Bisa dipasang nanti lewat Pengaturan");return}
+  if(!e.target.closest("[data-pasang]")||!PASANG.ev)return;
+  const ev=PASANG.ev;PASANG.ev=null; // satu event hanya bisa dipakai sekali; browser mengirim yang baru bila dibatalkan
+  try{await ev.prompt()}catch(x){}
+  pasangSegarkan();
+});
+
 function settings(focus){
   setNav(null);
   const cards=allCards();
   app(`<div class="qbar"><div class="wrap narrow"><div class="qrow"><button class="iconbtn" id="sBack" aria-label="Kembali">←</button><b style="font-size:18px">Pengaturan</b></div></div></div>
   <main class="wrap narrow">
   ${akunCard()}
+  <div id="pasangS">${pasangCard()}</div>
   <h2 style="margin-top:8px">Tampilan</h2>
   <div class="card">
     <label class="fl">Jenis huruf</label>
@@ -6602,6 +6632,7 @@ function home(){
   </div></header>
   <main class="wrap lift"><h1 class="sr">Beranda</h1>
   ${TAMU?`<div class="notice"><span><b>Mode tamu</b><span>Progres hanya tersimpan di browser ini.</span></span><button class="ch" data-go="#pengaturan" style="flex:none">Detail</button></div>`:""}
+  <div id="pasangB">${pasangBeranda()}</div>
   <div class="dash">
    <div class="col">
     <section class="o1 card focus"><div class="head">${ring(t/TGT(),done?"var(--okfill)":"var(--brand)",Math.min(t,999)+`<small>dari ${TGT()}</small>`,84,9)}<div><span class="lbl">Target harian</span><b>${done?"Target hari ini tercapai!":`Sisa ${TGT()-t} soal lagi hari ini`}</b><p>${done?"Mantap. Tambah lagi kalau masih kuat.":`Jawab ${TGT()} soal hari ini untuk menjaga hari beruntun.`}</p></div></div>
